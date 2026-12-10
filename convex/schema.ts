@@ -228,6 +228,54 @@ export default defineSchema({
     .index("by_tokenHash", ["tokenHash"])
     .index("by_user", ["userId"]),
 
+  // --- connector sign-in (OAuth 2.1 with PKCE), so the Claude app can
+  // connect by letting the user log in and approve, instead of a key.
+  // Codes and tokens are stored as SHA-256 hashes only. ---
+  oauthClients: defineTable({
+    clientId: v.string(),
+    clientName: v.optional(v.string()),
+    redirectUris: v.array(v.string()),
+    createdAt: v.number(),
+  }).index("by_clientId", ["clientId"]),
+
+  oauthRequests: defineTable({
+    requestId: v.string(),
+    clientId: v.string(),
+    clientName: v.string(),
+    redirectUri: v.string(),
+    codeChallenge: v.string(),
+    state: v.optional(v.string()),
+    scope: v.optional(v.string()),
+    expiresAt: v.number(),
+  }).index("by_requestId", ["requestId"]),
+
+  oauthCodes: defineTable({
+    codeHash: v.string(),
+    userId: v.id("users"),
+    clientId: v.string(),
+    clientName: v.string(),
+    redirectUri: v.string(),
+    codeChallenge: v.string(),
+    scope: v.optional(v.string()),
+    expiresAt: v.number(),
+  }).index("by_codeHash", ["codeHash"]),
+
+  oauthTokens: defineTable({
+    userId: v.id("users"),
+    clientId: v.string(),
+    clientName: v.string(),
+    accessHash: v.string(),
+    accessExpiresAt: v.number(),
+    refreshHash: v.string(),
+    refreshExpiresAt: v.number(),
+    scope: v.optional(v.string()),
+    createdAt: v.number(),
+    lastUsedAt: v.optional(v.number()),
+  })
+    .index("by_accessHash", ["accessHash"])
+    .index("by_refreshHash", ["refreshHash"])
+    .index("by_user", ["userId"]),
+
   // --- food: daily nutrient limits (one row per user; missing row falls
   // back to DEFAULT_LIMITS) ---
   nutritionLimits: defineTable({

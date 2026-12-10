@@ -30,7 +30,7 @@ const TABS = [
 export function BottomNav() {
 	const pathname = usePathname();
 
-	if (pathname === "/login") return null;
+	if (pathname === "/login" || pathname === "/koppelen") return null;
 
 	return (
 		<nav

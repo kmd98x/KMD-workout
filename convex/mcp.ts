@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { httpAction, type ActionCtx } from "./_generated/server";
 import { sha256Hex } from "./connector";
+import { RESOURCE_METADATA_PATH } from "./oauthHttp";
 
 /**
  * A small Model Context Protocol (MCP) server, so the Claude app can read
@@ -321,12 +322,20 @@ async function handle(ctx: ActionCtx, userId: Id<"users">, req: RpcRequest) {
 }
 
 export const mcpPost = httpAction(async (ctx, request) => {
+  // Signed in through OAuth (the normal way), or a fixed key from the app.
   const auth = request.headers.get("Authorization") ?? "";
   const key = auth.match(/^Bearer\s+(\S+)$/i)?.[1];
-  const userId = key ? await ctx.runMutation(internal.connector.userForKey, { tokenHash: await sha256Hex(key) }) : null;
+  let userId: Id<"users"> | null = null;
+  if (key) {
+    const hash = await sha256Hex(key);
+    userId = key.startsWith("kmda_")
+      ? await ctx.runMutation(internal.oauth.userForAccessToken, { accessHash: hash })
+      : await ctx.runMutation(internal.connector.userForKey, { tokenHash: hash });
+  }
   if (!userId) {
-    return json(rpcError(null, -32001, "Geen geldige koppelcode. Maak een nieuwe code in de app (Voeding → Claude)."), 401, {
-      "WWW-Authenticate": 'Bearer realm="kmd-voeding"',
+    const metadata = `${(process.env.CONVEX_SITE_URL ?? "").replace(/\/$/, "")}${RESOURCE_METADATA_PATH}`;
+    return json(rpcError(null, -32001, "Niet ingelogd. Koppel de connector opnieuw in Claude."), 401, {
+      "WWW-Authenticate": `Bearer resource_metadata="${metadata}"`,
     });
   }
 
