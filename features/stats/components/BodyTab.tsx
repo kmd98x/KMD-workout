@@ -30,7 +30,7 @@ export function BodyTab({
         <>
           <BodyMap mode="load" load={normalize(data.fine)} />
 
-          <div className="mt-4 flex items-center justify-between text-[11.5px] font-bold uppercase tracking-wide text-muted-2">
+          <div className="mt-4 flex items-center justify-between text-[12.5px] font-medium text-muted">
             <span>Spier</span>
             <span>Sets</span>
           </div>

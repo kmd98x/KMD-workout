@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { Info, Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DEMO_CREDIT, demoFor } from "../library/demoArt";
 
@@ -11,13 +11,15 @@ function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** A short line-drawing animation of how the exercise is done, with the
- * credit the drawings' license asks for. Renders nothing if there is no
- * drawing for this exercise. */
+/** A short line-drawing animation of how the exercise is done. The credit
+ * the drawings' license asks for sits behind the small (i) button, so the
+ * picture stays clean. Renders nothing if there is no drawing for this
+ * exercise. */
 export function ExerciseDemo({ name }: { name: string }) {
   const demo = demoFor(name);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
+  const [showCredit, setShowCredit] = useState(false);
 
   const order = demo ? sequence(demo.frames) : [1];
   useEffect(() => {
@@ -30,12 +32,12 @@ export function ExerciseDemo({ name }: { name: string }) {
   const frame = order[step % order.length];
 
   return (
-    <div className="mb-3 overflow-hidden rounded-card bg-surface">
+    <div className="relative mb-4 overflow-hidden rounded-card bg-surface">
       <button
         type="button"
         onClick={() => setPlaying((p) => !p)}
         aria-label={playing ? "Animatie pauzeren" : "Animatie afspelen"}
-        className="relative block w-full"
+        className="relative block w-full py-2"
       >
         <div className="relative mx-auto aspect-square w-full max-w-64">
           {Array.from({ length: demo.frames }, (_, i) => (
@@ -55,12 +57,26 @@ export function ExerciseDemo({ name }: { name: string }) {
           {playing ? <Pause className="h-4 w-4" strokeWidth={2.2} /> : <Play className="h-4 w-4" strokeWidth={2.2} />}
         </span>
       </button>
-      <p className="border-t border-line px-4 py-2 text-[11px] leading-snug text-muted-2">
-        {DEMO_CREDIT.text} ·{" "}
-        <a href={DEMO_CREDIT.licenseUrl} target="_blank" rel="noreferrer" className="underline">
-          {DEMO_CREDIT.license}
-        </a>
-      </p>
+
+      <button
+        type="button"
+        onClick={() => setShowCredit((v) => !v)}
+        aria-label="Over deze tekening"
+        aria-expanded={showCredit}
+        className="absolute bottom-3 left-3 flex h-8 w-8 items-center justify-center rounded-full text-muted-2 hover:text-muted"
+      >
+        <Info className="h-4 w-4" strokeWidth={2} />
+      </button>
+
+      {showCredit && (
+        <p className="absolute inset-x-3 bottom-13 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
+          {DEMO_CREDIT.text}.{" "}
+          <a href={DEMO_CREDIT.licenseUrl} target="_blank" rel="noreferrer" className="underline">
+            {DEMO_CREDIT.license}
+          </a>
+          , lijnen opnieuw getekend in één dikte.
+        </p>
+      )}
     </div>
   );
 }

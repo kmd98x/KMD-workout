@@ -136,7 +136,7 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
 
           {months.map((m) => (
             <Fragment key={m.key}>
-              <div className="mt-5 mb-2 ml-1 text-[12px] font-bold uppercase tracking-wider text-muted">
+              <div className="mt-5 mb-2 ml-1 text-[15px] font-semibold text-ink">
                 {m.label}
               </div>
               <div className="overflow-hidden rounded-card bg-surface">

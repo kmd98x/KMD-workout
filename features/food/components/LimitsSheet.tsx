@@ -53,7 +53,7 @@ export function LimitsSheet({ initial }: { initial: Nutrients }) {
       <div className="mb-2 grid grid-cols-2 gap-2.5">
         {NUTRIENT_KEYS.map((k) => (
           <label key={k} className="block">
-            <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-muted-2">
+            <span className="mb-1 block text-[12.5px] font-medium text-muted">
               {NUTRIENT_LABEL[k]} ({NUTRIENT_UNIT[k]})
             </span>
             <input

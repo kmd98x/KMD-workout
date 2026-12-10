@@ -26,7 +26,7 @@ export function OverviewTab({ day, onDayChange }: { day: string; onDayChange: (d
       <DayNav day={day} onChange={onDayChange} />
 
       {entries === undefined || limits === undefined ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {NUTRIENT_KEYS.map((k) => (
             <Skeleton key={k} className="h-48 rounded-card" />
           ))}
@@ -35,12 +35,12 @@ export function OverviewTab({ day, onDayChange }: { day: string; onDayChange: (d
         (() => {
           const totals = sumNutrients(entries);
           return (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {NUTRIENT_KEYS.map((k) => {
                 const over = totals[k] > limits[k];
                 return (
-                  <div key={k} className="flex flex-col items-center rounded-card bg-surface px-3 py-4">
-                    <div className="mb-3 text-[13px] font-bold text-muted">{NUTRIENT_LABEL[k]}</div>
+                  <div key={k} className="flex flex-col items-center rounded-card bg-surface px-3 py-5">
+                    <div className="mb-3.5 text-[13px] font-medium text-muted">{NUTRIENT_LABEL[k]}</div>
                     <Ring value={totals[k]} max={limits[k]}>
                       <span className={`text-[19px] font-extrabold tabular-nums ${over ? "text-danger" : ""}`}>
                         {formatAmount(totals[k])}
@@ -60,7 +60,7 @@ export function OverviewTab({ day, onDayChange }: { day: string; onDayChange: (d
         })()
       )}
 
-      <div className="mt-4 flex items-center justify-between rounded-card bg-surface px-4 py-3.5">
+      <div className="mt-6 flex items-center justify-between rounded-card bg-surface px-5 py-4.5">
         <div>
           <div className="text-[14.5px] font-bold">Daglimieten</div>
           <div className="text-[12.5px] text-muted-2">

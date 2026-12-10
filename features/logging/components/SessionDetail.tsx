@@ -130,7 +130,7 @@ export function SessionDetail({
 
       {session.notes && (
         <>
-          <div className="mb-2 text-[12.5px] font-bold uppercase tracking-wide text-muted">
+          <div className="mb-3 text-[17px] font-semibold tracking-tight text-ink">
             Notitie
           </div>
           <p className="mb-6 text-[14px] leading-snug text-muted">
@@ -141,7 +141,7 @@ export function SessionDetail({
 
       {hasMuscleData && (
         <>
-          <div className="mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">
+          <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
             Getrainde spieren
           </div>
           <MusclePanel

@@ -26,7 +26,7 @@ export function MonthGrid({
     <div>
       <div
         style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}
-        className="pb-1.5 text-center text-[10.5px] font-bold uppercase tracking-wide text-muted-2"
+        className="pb-1.5 text-center text-[11.5px] font-medium text-muted-2"
       >
         {DAY_LABELS.map((label, i) => (
           <span key={i}>{label}</span>

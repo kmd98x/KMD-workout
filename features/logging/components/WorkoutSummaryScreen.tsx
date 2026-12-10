@@ -99,7 +99,7 @@ export function WorkoutSummaryScreen({
                   {report.previousSessionTs ? ` · vorige ${title}: ${longDate(report.previousSessionTs)}` : ""}
                 </div>
               </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_64px_64px_68px] gap-x-1.5 border-t border-line px-4 py-2 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+              <div className="grid grid-cols-[minmax(0,1fr)_64px_64px_68px] gap-x-1.5 border-t border-line px-4 py-2 text-[11.5px] font-medium text-muted-2">
                 <span>Oefening</span>
                 <span className="text-right">Vorige</span>
                 <span className="text-right">Nu</span>

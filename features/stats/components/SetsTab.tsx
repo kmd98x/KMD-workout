@@ -31,16 +31,16 @@ export function SetsTab({
         <div className="h-105 animate-pulse rounded-card bg-surface" />
       ) : (
         <>
-          <div className="mb-5 flex gap-2.5">
+          <div className="mb-10 flex gap-3">
             <StatTile label="sets totaal" value={data.totalSets} />
             <StatTile label="reps totaal" value={data.totalReps} />
           </div>
 
-          <div className="mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">
+          <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
             Sets per spiergroep
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="overflow-hidden rounded-card bg-surface">
             {GROUP_ORDER.map((grp) => {
               const sets = Math.round((data.groups[grp] ?? 0) * 10) / 10;
               const reps = Math.round(data.reps[grp] ?? 0);
@@ -48,45 +48,35 @@ export function SetsTab({
               const target = targets[grp] ?? { min: fallback[0], max: fallback[1] };
               const status = sets < target.min ? "Under" : sets > target.max ? "Over" : "On track";
               const statusColor =
-                status === "Over"
-                  ? "text-danger"
-                  : status === "On track"
-                    ? "text-green"
-                    : "text-muted-2";
-              const barColor =
-                status === "Over" ? "bg-danger" : status === "On track" ? "bg-green" : "bg-blue";
+                status === "Over" ? "text-danger" : status === "On track" ? "text-green" : "text-muted-2";
+              const barColor = status === "Over" ? "bg-danger" : status === "On track" ? "bg-green" : "bg-blue";
               const pct = target.max ? Math.min(100, Math.round((sets / target.max) * 100)) : 0;
 
               return (
-                <div key={grp} className="rounded-card bg-surface p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[15px] font-bold text-ink">{nl(grp)}</span>
-                    <span className={`text-[12px] font-bold ${statusColor}`}>{STATUS_LABEL[status]}</span>
-                  </div>
-                  <div className="mt-1.5 flex items-center justify-between text-[13px] text-muted-2">
-                    <span>{sets} sets</span>
-                    <span>
-                      {target.min}&ndash;{target.max}
-                    </span>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
-                    <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-[12px] text-muted-2">
-                    <span>Reps totaal</span>
-                    <span>{reps}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setEditingGroup(grp)}
-                    className="mt-3 text-[12.5px] font-bold text-blue"
-                  >
-                    Doel aanpassen
-                  </button>
-                </div>
+                <button
+                  key={grp}
+                  type="button"
+                  onClick={() => setEditingGroup(grp)}
+                  aria-label={`${nl(grp)}: doel aanpassen`}
+                  className="block w-full border-b border-line/70 px-5 py-4 text-left last:border-b-0"
+                >
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="text-[15.5px] font-semibold text-ink">{nl(grp)}</span>
+                    <span className={`text-[12.5px] font-semibold ${statusColor}`}>{STATUS_LABEL[status]}</span>
+                  </span>
+                  <span className="mt-1 block text-[13px] text-muted tabular-nums">
+                    {formatSets(sets)} van {target.min}&ndash;{target.max} sets · {reps} reps
+                  </span>
+                  <span className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-surface-2">
+                    <span className={`block h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
+                  </span>
+                </button>
               );
             })}
           </div>
+          <p className="mt-3 px-1 text-[12.5px] leading-snug text-muted-2">
+            Tik op een spiergroep om je doel aan te passen. Een hulpspier telt als een halve set.
+          </p>
         </>
       )}
 
@@ -107,9 +97,11 @@ export function SetsTab({
   );
 }
 
+const formatSets = (n: number) => String(n).replace(".", ",");
+
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex-1 rounded-card bg-surface p-4">
+    <div className="flex-1 rounded-card bg-surface p-5">
       <div className="text-2xl font-extrabold tracking-tight">{value}</div>
       <div className="mt-1 text-[12px] text-muted-2">{label}</div>
     </div>

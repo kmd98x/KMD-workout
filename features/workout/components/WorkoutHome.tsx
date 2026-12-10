@@ -50,7 +50,7 @@ export function WorkoutHome({
       <div className="lg:grid lg:grid-cols-[360px_1fr] lg:items-start lg:gap-6 xl:grid-cols-[380px_1fr]">
         <div>
           <GreetingHeader sessionsThisWeek={weekSummary?.count} />
-          <div className="mt-2">
+          <div className="mt-4">
             <QuickStartButton
               onClick={() => {
                 const startTs = Date.now();
@@ -64,8 +64,8 @@ export function WorkoutHome({
         </div>
 
         <div>
-          <div className="mt-6 mb-3 flex items-center justify-between lg:mt-0">
-            <span className="text-[12.5px] font-bold uppercase tracking-wide text-muted">
+          <div className="mt-10 mb-3.5 flex items-center justify-between lg:mt-0">
+            <span className="text-[17px] font-semibold tracking-tight text-ink">
               Schema&apos;s
             </span>
             <button
@@ -80,7 +80,7 @@ export function WorkoutHome({
           <button
             type="button"
             onClick={() => push("routine-editor", <RoutineEditorSheet />)}
-            className="mb-3 w-full rounded-card border-[1.6px] border-dashed border-line py-4 text-center text-[14.5px] font-bold text-blue"
+            className="mb-4 w-full rounded-card border-[1.6px] border-dashed border-line py-4.5 text-center text-[14.5px] font-semibold text-blue"
           >
             + Nieuw schema
           </button>
@@ -105,7 +105,7 @@ export function WorkoutHome({
             ungrouped.length > 0 && (
               <>
                 {data.folders.length > 0 && (
-                  <div className="mb-3 border-t border-line pt-4 text-[12.5px] font-bold uppercase tracking-wide text-muted">
+                  <div className="mt-10 mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
                     Mijn schema&apos;s
                   </div>
                 )}

@@ -28,7 +28,7 @@ export function SessionHistoryList() {
   }
 
   return (
-    <div>
+    <div className="overflow-hidden rounded-card bg-surface">
       {results.map((s) => (
         <SessionRow key={s._id} session={s} />
       ))}
@@ -36,13 +36,13 @@ export function SessionHistoryList() {
         <button
           type="button"
           onClick={() => loadMore(20)}
-          className="mt-1 w-full rounded-xl bg-surface py-3 text-[13.5px] font-bold text-blue"
+          className="w-full py-3.5 text-[14px] font-semibold text-blue"
         >
           Meer laden
         </button>
       )}
       {status === "LoadingMore" && (
-        <div className="mt-1 h-11 animate-pulse rounded-xl bg-surface" />
+        <div className="h-12 animate-pulse bg-surface-2" />
       )}
     </div>
   );
@@ -75,7 +75,7 @@ function SessionRow({ session }: { session: Doc<"sessions"> }) {
   return (
     <Link
       href={`/sessions/${session._id}`}
-      className="mb-2 flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3"
+      className="flex items-center gap-3.5 border-b border-line/70 px-5 py-3.5 last:border-b-0"
     >
       <div
         className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full ${

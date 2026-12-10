@@ -40,7 +40,7 @@ export function MusclePanel({
   return (
     <div>
       <BodyMap mode="load" load={load} />
-      <div className="mt-4 mb-2.5 flex justify-between px-0.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-2">
+      <div className="mt-4 mb-2.5 flex justify-between px-0.5 text-[11.5px] font-medium text-muted-2">
         <span>Spier</span>
         <span>Effectieve sets</span>
       </div>

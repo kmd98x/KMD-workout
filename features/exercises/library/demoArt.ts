@@ -5,8 +5,9 @@
  * (https://github.com/bryllim/workout-guide), which builds on pose artwork
  * from Everkinetic (https://github.com/everkinetic/data). Both are licensed
  * under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
- * Change made here: the SVG files were optimised with svgo (smaller file,
- * same picture). See public/exercise-art/LICENSE.md.
+ * Change made here: every frame was redrawn with one even line width, so
+ * the lines don't change thickness while the animation plays. See
+ * public/exercise-art/LICENSE.md.
  */
 
 /** Drawing id → number of animation frames. */
@@ -237,7 +238,7 @@ export function demoFor(name: string): { slug: string; frames: number } | null {
 }
 
 export const DEMO_CREDIT = {
-  text: "Tekening: Workout Guide (Bryl Lim) op basis van Everkinetic",
+  text: "Tekening: Workout Guide (Bryl Lim), op basis van Everkinetic",
   license: "CC BY-SA 4.0",
   licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/deed.nl",
   sourceUrl: "https://github.com/bryllim/workout-guide",

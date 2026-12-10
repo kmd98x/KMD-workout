@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { BookmarkPlus, ChefHat, Plus, Trash2 } from "lucide-react";
+import { BookmarkPlus, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
@@ -24,11 +24,11 @@ import { entryToItem } from "../lib/recipes";
 import { DayNav } from "./DayNav";
 import { EntrySheet } from "./EntrySheet";
 import { QuickEntrySheet } from "./QuickEntrySheet";
+import { NutritionHeader, NutritionRow, NutritionTotal } from "./NutritionTable";
 import { RecipeEditorSheet } from "./RecipeEditorSheet";
-import { RecipePickerSheet } from "./RecipePickerSheet";
 
 /** Rows shown per meal before "Show N more". */
-const COLLAPSE_AFTER = 4;
+const COLLAPSE_AFTER = 6;
 
 export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: string) => void }) {
   const entries = useQuery(api.food.getDay, { date: day });
@@ -51,7 +51,6 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
     );
 
   const filled = entries ? MOMENT_KEYS.filter((m) => entries.some((e) => e.moment === m)) : [];
-  const empty = entries ? MOMENT_KEYS.filter((m) => !filled.includes(m)) : [];
 
   return (
     <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-start md:gap-6">
@@ -66,30 +65,20 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
             missing={entries.filter((e) => e.valuesMissing).length}
           />
         )}
-        <div className="mb-5 flex gap-2">
-          <button
-            type="button"
-            onClick={() => openAdd(momentForNow())}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-blue py-3.75 text-[15.5px] font-bold text-white"
-          >
-            <Plus className="h-5 w-5" strokeWidth={2.4} />
-            Toevoegen
-          </button>
-          <button
-            type="button"
-            onClick={() => push("food-recipe-pick", <RecipePickerSheet day={day} />)}
-            className="flex items-center gap-2 rounded-2xl bg-surface px-4 py-3.75 text-[15px] font-bold text-blue"
-          >
-            <ChefHat className="h-5 w-5" strokeWidth={2} />
-            Recept
-          </button>
-        </div>
-        {deleteError && <p className="-mt-3 mb-4 text-sm text-danger">{deleteError}</p>}
+        <button
+          type="button"
+          onClick={() => openAdd(momentForNow())}
+          className="mb-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white"
+        >
+          <Plus className="h-5 w-5" strokeWidth={2.4} />
+          Toevoegen
+        </button>
+        {deleteError && <p className="-mt-5 mb-6 text-sm text-danger">{deleteError}</p>}
       </div>
 
       <div>
         {entries === undefined ? (
-          MOMENT_KEYS.slice(0, 4).map((m) => <Skeleton key={m} className="mb-3 h-16 w-full rounded-card" />)
+          MOMENT_KEYS.slice(0, 3).map((m) => <Skeleton key={m} className="mb-5 h-40 w-full rounded-card" />)
         ) : (
           <>
             {filled.map((m) => (
@@ -110,12 +99,9 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
                 onSaveAsRecipe={(rows) => saveAsRecipe(m, rows)}
               />
             ))}
-            {empty.map((m) => (
-              <div key={m} className="mb-3 flex items-center rounded-card bg-surface py-2.5 pr-3 pl-4">
-                <span className="flex-1 text-[15px] font-semibold text-muted">{MOMENT_LABEL[m]}</span>
-                <AddButton label={MOMENT_LABEL[m]} onClick={() => openAdd(m)} />
-              </div>
-            ))}
+            {filled.length === 0 && (
+              <p className="py-10 text-center text-[14px] text-muted-2">Nog niets in je dagboek voor deze dag.</p>
+            )}
           </>
         )}
       </div>
@@ -151,7 +137,7 @@ function DayTotals({ totals, limits, missing }: { totals: Nutrients; limits: Nut
   const kcalOver = totals.kcal > limits.kcal;
   const kcalPct = limits.kcal > 0 ? Math.min(100, (totals.kcal / limits.kcal) * 100) : 0;
   return (
-    <div className="mb-3 rounded-card bg-surface p-4">
+    <div className="mb-4 rounded-card bg-surface p-5">
       <div className="flex items-baseline justify-between">
         <div>
           <span className={`text-[32px] font-extrabold tracking-tight tabular-nums ${kcalOver ? "text-danger" : ""}`}>
@@ -165,10 +151,10 @@ function DayTotals({ totals, limits, missing }: { totals: Nutrients; limits: Nut
             : `${formatAmount(limits.kcal - totals.kcal)} over`}
         </span>
       </div>
-      <div className="mt-2.5 mb-4 h-2 overflow-hidden rounded-full bg-surface-2">
+      <div className="mt-3 mb-5 h-2 overflow-hidden rounded-full bg-surface-2">
         <div className={`h-full rounded-full ${kcalOver ? "bg-danger" : "bg-blue"}`} style={{ width: `${kcalPct}%` }} />
       </div>
-      <div className="grid grid-cols-[104px_minmax(0,1fr)_88px] items-center gap-x-2.5 gap-y-2.75 text-[13.5px]">
+      <div className="grid grid-cols-[104px_minmax(0,1fr)_88px] items-center gap-x-3 gap-y-3.5 text-[13.5px]">
         {ROWS.map((k) => {
           const limit = limits[k];
           const pct = limit > 0 ? (totals[k] / limit) * 100 : 0;
@@ -189,7 +175,7 @@ function DayTotals({ totals, limits, missing }: { totals: Nutrients; limits: Nut
         })}
       </div>
       {missing > 0 && (
-        <p className="mt-3.5 rounded-lg bg-orange/12 px-3 py-2 text-[12.5px] leading-snug text-orange">
+        <p className="mt-4.5 rounded-lg bg-orange/12 px-3 py-2 text-[12.5px] leading-snug text-orange">
           {missing === 1 ? "1 regel heeft" : `${missing} regels hebben`} nog geen voedingswaarden en{" "}
           {missing === 1 ? "telt" : "tellen"} nog niet mee. Tik erop om ze in te vullen.
         </p>
@@ -232,69 +218,61 @@ function MomentSection({
   const shown = collapse ? entries.slice(0, COLLAPSE_AFTER) : entries;
 
   return (
-    <div className="mb-3 overflow-hidden rounded-card bg-surface">
-      <div className="flex items-center gap-3 pt-3.5 pr-3 pb-3 pl-4">
-        <div className="min-w-0 flex-1">
-          <div className="text-[16px] font-bold tracking-tight">{MOMENT_LABEL[moment]}</div>
-          <div className="mt-0.5 truncate text-[12.5px] text-muted tabular-nums">
-            {formatAmount(totals.kcal)} kcal · E {formatAmount(totals.protein)} · K {formatAmount(totals.carbs)} · V{" "}
-            {formatAmount(totals.fat)}
-          </div>
-        </div>
+    <section className="mb-6 overflow-hidden rounded-card bg-surface" aria-label={MOMENT_LABEL[moment]}>
+      <div className="flex items-center justify-between px-5 pt-5 pb-4">
+        <h2 className="text-[19px] font-bold tracking-tight">{MOMENT_LABEL[moment]}</h2>
         <AddButton label={MOMENT_LABEL[moment]} onClick={onAdd} />
       </div>
-      <ul className="border-t border-line">
-        {shown.map((e) => (
-          <li key={e._id} className="flex items-center border-b border-line">
-            <button
-              type="button"
-              onClick={() => onOpen(e)}
-              className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 pl-4 text-left"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[14.5px] font-semibold">{e.productName}</div>
-                <div className="truncate text-[12px] text-muted tabular-nums">
-                  {e.estimated ? "ca. " : ""}
-                  {formatAmount(e.grams, 1)} {e.group ? FOOD_GROUPS[e.group].unit : "g"}
-                  {e.group ? ` · ${FOOD_GROUPS[e.group].label}` : ""}
-                  {e.isRedMeat ? " · rood vlees" : ""}
-                  {e.valuesMissing ? " · waarden ontbreken" : ""}
-                </div>
-              </div>
-              <span
-                className={`shrink-0 text-[14px] font-semibold tabular-nums ${e.valuesMissing ? "text-orange" : "text-muted"}`}
-              >
-                {e.valuesMissing ? "? kcal" : `${formatAmount(e.kcal)} kcal`}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onDelete(e)}
-              aria-label={`${e.productName} verwijderen`}
-              className="flex h-11 w-11 shrink-0 items-center justify-center text-muted-2 hover:text-danger"
-            >
-              <Trash2 className="h-4.5 w-4.5" strokeWidth={2} />
-            </button>
-          </li>
-        ))}
-      </ul>
-      {collapse && (
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          className="w-full border-b border-line py-3 text-[13.5px] font-semibold text-muted"
-        >
-          Toon nog {entries.length - COLLAPSE_AFTER} producten
-        </button>
-      )}
+
+      <div className="px-5">
+        <NutritionHeader slot />
+        <ul>
+          {shown.map((e) => {
+            const unit = e.group ? FOOD_GROUPS[e.group].unit : "g";
+            return (
+              <NutritionRow
+                key={e._id}
+                title={e.productName}
+                meta={`${e.estimated ? "ca. " : ""}${formatAmount(e.grams, 1)} ${unit}`}
+                values={e}
+                missing={!!e.valuesMissing}
+                onClick={() => onOpen(e)}
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => onDelete(e)}
+                    aria-label={`${e.productName} verwijderen`}
+                    className="flex h-10 w-10 items-center justify-center text-muted-2 hover:text-danger"
+                  >
+                    <Trash2 className="h-4.25 w-4.25" strokeWidth={1.9} />
+                  </button>
+                }
+              />
+            );
+          })}
+        </ul>
+
+        {collapse && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="w-full border-t border-line/70 py-3 text-[13.5px] font-semibold text-muted"
+          >
+            Toon nog {entries.length - COLLAPSE_AFTER} producten
+          </button>
+        )}
+
+        <NutritionTotal label="Totaal" values={totals} slot />
+      </div>
+
       <button
         type="button"
         onClick={() => onSaveAsRecipe(entries)}
-        className="flex w-full items-center justify-center gap-2 py-3.5 text-[14.5px] font-bold text-blue"
+        className="flex w-full items-center justify-center gap-2 border-t border-line/70 py-3.5 text-[14px] font-semibold text-blue"
       >
-        <BookmarkPlus className="h-4.5 w-4.5" strokeWidth={2.2} />
+        <BookmarkPlus className="h-4.25 w-4.25" strokeWidth={2.1} />
         Bewaar {MOMENT_LABEL[moment].toLowerCase()} als recept
       </button>
-    </div>
+    </section>
   );
 }

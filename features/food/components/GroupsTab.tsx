@@ -24,7 +24,7 @@ export function GroupsTab({ day, onDayChange }: { day: string; onDayChange: (d: 
   const [view, setView] = useState<"day" | "week">("day");
   return (
     <div>
-      <div className="mb-4 flex gap-2">
+      <div className="mb-5 flex gap-2">
         <Chip small active={view === "day"} onClick={() => setView("day")}>
           Dag
         </Chip>
@@ -46,13 +46,13 @@ function GroupsDay({ day, onDayChange }: { day: string; onDayChange: (d: string)
       {totals === undefined ? (
         <Skeleton className="h-96 w-full rounded-card" />
       ) : (
-        <div className="rounded-card bg-surface px-4 py-2">
+        <div className="rounded-card bg-surface px-5 py-2">
           {FOOD_GROUP_KEYS.map((g) => {
             const goal = FOOD_GROUPS[g];
             const eaten = groups[g] ?? 0;
             const pct = (eaten / goal.max) * 100;
             return (
-              <div key={g} className="border-b border-line py-3 last:border-b-0">
+              <div key={g} className="border-b border-line/70 py-3.5 last:border-b-0">
                 <div className="mb-1.5 flex items-baseline justify-between gap-3">
                   <span className="truncate text-[14.5px] font-semibold">{goal.label}</span>
                   <span className={`shrink-0 text-[13px] tabular-nums ${levelText(pct) || "text-muted"}`}>
@@ -117,7 +117,7 @@ function GroupsWeek({ day }: { day: string }) {
         </button>
       </div>
 
-      <div className="mb-4 rounded-card bg-surface p-4">
+      <div className="mb-4 rounded-card bg-surface p-5">
         <div className="mb-1.5 flex items-baseline justify-between">
           <span className="text-[14.5px] font-bold">Rood vlees deze week</span>
           <span

@@ -2,6 +2,7 @@
 
 import { Search, Sparkles } from "lucide-react";
 import { useState } from "react";
+import { Segmented } from "@/shared/ui/Segmented";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { todayDayKey } from "../lib/days";
 import { ClaudeConnectSheet } from "./ClaudeConnectSheet";
@@ -64,22 +65,8 @@ export function FoodScreen() {
         </div>
       </div>
 
-      {/* Same look as Chip, but five tabs share one row on a phone. */}
-      <div className="mb-5 flex gap-1.5 md:gap-2">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`min-w-0 flex-1 truncate rounded-full border px-0.5 py-2.25 text-[12px] font-semibold transition-colors md:flex-none md:px-3.75 md:text-[13.5px] ${
-              tab === t.id
-                ? "border-blue bg-blue text-white"
-                : "border-line bg-surface text-muted hover:border-muted-2"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+      <div className="mb-7">
+        <Segmented label="Voeding" options={TABS} value={tab} onChange={setTab} />
       </div>
 
       {tab === "diary" && <DiaryTab day={day} onDayChange={setDay} />}

@@ -16,7 +16,7 @@ import {
   workingSets,
   type TopSet,
 } from "@/shared/lib/records";
-import { Chip } from "@/shared/ui/Chip";
+import { Segmented } from "@/shared/ui/Segmented";
 import { BackIcon } from "@/shared/ui/icons";
 import { SetTable } from "@/shared/ui/SetTable";
 import { exInfo } from "../library/exInfo";
@@ -58,17 +58,13 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
         Terug
       </button>
 
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-6 flex items-center gap-3">
         <ExerciseThumb name={name} />
         <h1 className="text-[22px] font-extrabold tracking-tight">{name}</h1>
       </div>
 
-      <div className="mb-4 flex gap-2">
-        {TABS.map((t) => (
-          <Chip key={t.id} small active={tab === t.id} onClick={() => setTab(t.id)}>
-            {t.label}
-          </Chip>
-        ))}
+      <div className="mb-6">
+        <Segmented label="Oefening" options={TABS} value={tab} onChange={setTab} />
       </div>
 
       {tab === "summary" &&
@@ -120,13 +116,13 @@ function MuscleCard({ name, customByName }: { name: string; customByName: Record
       <div className="flex items-center gap-3.5">
         <BodyMap mode="roles" primary={info.p} secondary={info.s} size="sm" />
         <div className="min-w-0 flex-1 text-[13.5px] leading-normal">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted">Hoofdspier</div>
+          <div className="text-[13px] font-medium text-muted">Hoofdspier</div>
           {info.p.map((id) => (
             <Legend key={id} color="#2f80ff" label={muscleLabel(id)} />
           ))}
           {info.s.length > 0 && (
             <>
-              <div className="mt-2.5 text-[11px] font-bold uppercase tracking-wider text-muted">Hulpspieren</div>
+              <div className="mt-2.5 text-[13px] font-medium text-muted">Hulpspieren</div>
               {info.s.map((id) => (
                 <Legend key={id} color="#2a5ca8" label={muscleLabel(id)} />
               ))}
@@ -334,7 +330,7 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
       {s.repRecords.length > 0 && (
         <Card className="overflow-hidden">
           <div className="px-4 pt-3.5 pb-2.5 text-[15.5px] font-bold">Records per aantal herhalingen</div>
-          <div className="flex justify-between border-t border-line px-4 py-2 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+          <div className="flex justify-between border-t border-line px-4 py-2 text-[11.5px] font-medium text-muted-2">
             <span>Herhalingen</span>
             <span>{assisted ? "Minste hulpgewicht" : "Zwaarste gewicht"}</span>
           </div>

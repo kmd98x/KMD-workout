@@ -10,6 +10,7 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import { MOMENT_KEYS, MOMENT_LABEL, formatAmount, parseAmount, scaleNutrients, type MomentKey } from "../lib/food";
 import { formatLongDay, momentForNow } from "../lib/days";
 import { divideNutrients, savedRecipeTotals } from "../lib/recipes";
+import { NutrientStrip } from "./NutritionTable";
 
 const PORTIONS = [0.5, 1, 1.5, 2];
 const PREVIEW_ROWS = 4;
@@ -22,11 +23,11 @@ const portionLabel = (n: number) =>
 export function RecipeAddSheet({
   recipe,
   day,
-  onChangeRecipe,
+  onEdit,
 }: {
   recipe: Doc<"recipes">;
   day: string;
-  onChangeRecipe?: () => void;
+  onEdit?: () => void;
 }) {
   const { pop } = useSheet();
   const addRecipeToDiary = useMutation(api.food.addRecipeToDiary);
@@ -61,22 +62,25 @@ export function RecipeAddSheet({
       <SheetHeader title="Recept toevoegen" onClose={pop} />
       <p className="-mt-2 mb-4 text-center text-[12.5px] text-muted">{formatLongDay(day)}</p>
 
-      <div className="mb-5 flex items-center gap-3 rounded-card bg-surface px-4 py-3.5">
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[15.5px] font-bold">{recipe.name}</div>
-          <div className="text-[12.5px] text-muted tabular-nums">
-            {recipe.items.length} ingrediënten · {formatAmount(perServing.kcal)} kcal per portie
+      <div className="mb-6 rounded-card bg-surface p-4">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] leading-snug font-bold">{recipe.name}</div>
+            <div className="mt-0.5 text-[12.5px] text-muted">
+              {recipe.items.length} ingrediënten · waarden per portie
+            </div>
           </div>
+          {onEdit && (
+            <button type="button" onClick={onEdit} className="shrink-0 py-0.5 text-[14px] font-semibold text-blue">
+              Bewerken
+            </button>
+          )}
         </div>
-        {onChangeRecipe && (
-          <button type="button" onClick={onChangeRecipe} className="text-[13.5px] font-bold text-blue">
-            Wijzig
-          </button>
-        )}
+        <NutrientStrip values={perServing} className="mt-3.5" />
       </div>
 
       <div className="mb-1.5 text-[12.5px] font-semibold text-muted">Moment</div>
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-2">
         {MOMENT_KEYS.map((m) => (
           <Chip key={m} small active={moment === m} onClick={() => setMoment(m)}>
             {MOMENT_LABEL[m]}
@@ -135,12 +139,9 @@ export function RecipeAddSheet({
             en nog {rest} {rest === 1 ? "ingrediënt" : "ingrediënten"}
           </div>
         )}
-        <div className="border-t border-line px-4 py-3 text-[14px] tabular-nums">
-          <b>{formatAmount(total.kcal)} kcal</b>
-          <span className="text-muted">
-            {" "}
-            · E {formatAmount(total.protein)} · K {formatAmount(total.carbs)} · V {formatAmount(total.fat)}
-          </span>
+        <div className="border-t border-line px-3 pt-3 pb-3">
+          <div className="mb-2 px-1 text-[13px] font-semibold">Samen</div>
+          <NutrientStrip values={total} />
         </div>
       </div>
 
