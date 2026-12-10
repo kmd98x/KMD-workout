@@ -158,24 +158,15 @@ export function ActiveStrengthScreen({
         }
       });
     });
-    const customByName = Object.fromEntries(
-      customExercises.map((c) => [c.name, { primaryMuscle: c.primaryMuscle }])
-    );
-    const hasMuscleData = exercises.some((ex) => !ex.cardio);
 
     return (
       <WorkoutSummaryScreen
+        sessionId={sessionId}
         title={routineName ?? "Training"}
-        stats={[
-          { label: "Duur", value: formatDuration(finishedDurationSec), accent: true },
-          { label: "Volume", value: `${Math.round(volume * 10) / 10} kg` },
-          { label: "Sets", value: `${setCount}` },
-        ]}
-        muscleSection={
-          hasMuscleData ? (
-            <MusclePanel exercises={exercises} customExercisesByName={customByName} />
-          ) : undefined
-        }
+        startTs={startTs}
+        durationSec={finishedDurationSec}
+        volume={volume}
+        workingSets={setCount}
         notes={notes}
         onNotesChange={setNotes}
         onNotesBlur={commitNotes}
@@ -269,6 +260,8 @@ function LoggingSetBlock({
   onOpenDetail: () => void;
 }) {
   const history = useExerciseHistory(exercise.name);
+  const bests = useQuery(api.exercises.getExerciseBests, exercise.cardio ? "skip" : { names: [exercise.name] });
+  const record = bests?.[exercise.name];
   const previousSets = exercise.cardio
     ? undefined
     : history === undefined
@@ -280,6 +273,7 @@ function LoggingSetBlock({
       exercise={exercise}
       mode="log"
       previousSets={previousSets}
+      record={record}
       onChange={onChange}
       onRemove={onRemove}
       onOpenDetail={onOpenDetail}

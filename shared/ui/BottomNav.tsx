@@ -2,28 +2,28 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Apple, Dumbbell, LineChart, BarChart3 } from "lucide-react";
+import { Apple, Dumbbell, PersonStanding, Trophy } from "lucide-react";
 
 const TABS = [
-	{
-		href: "/",
-		label: "Training",
-		icon: <Dumbbell strokeWidth={1.8} />,
-	},
 	{
 		href: "/food",
 		label: "Voeding",
 		icon: <Apple strokeWidth={1.8} />,
 	},
 	{
+		href: "/",
+		label: "Training",
+		icon: <Dumbbell strokeWidth={1.8} />,
+	},
+	{
 		href: "/progress",
-		label: "Voortgang",
-		icon: <LineChart strokeWidth={1.8} />,
+		label: "Prestaties",
+		icon: <Trophy strokeWidth={1.8} />,
 	},
 	{
 		href: "/stats",
-		label: "Statistieken",
-		icon: <BarChart3 strokeWidth={1.8} />,
+		label: "Lichaam",
+		icon: <PersonStanding strokeWidth={1.8} />,
 	},
 ] as const;
 

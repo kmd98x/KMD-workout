@@ -107,6 +107,15 @@ export default defineSchema({
     hips: v.optional(v.number()),
     leftThigh: v.optional(v.number()),
     rightThigh: v.optional(v.number()),
+    // Body composition from a smart scale (e.g. the gym's scan).
+    bodyFat: v.optional(v.number()), // %
+    muscleMass: v.optional(v.number()), // kg
+    water: v.optional(v.number()), // %
+    bodyAge: v.optional(v.number()), // years
+    // Extra tape measurements (cm).
+    glutes: v.optional(v.number()),
+    leftUpperArm: v.optional(v.number()),
+    rightUpperArm: v.optional(v.number()),
   }).index("by_user_ts", ["userId", "ts"]),
 
   // --- stats: stable profile fields for derived metrics (e.g. BMI needs
@@ -115,6 +124,15 @@ export default defineSchema({
     userId: v.id("users"),
     heightCm: v.optional(v.number()),
   }).index("by_user", ["userId"]),
+
+  // --- exercises: per-user settings for an exercise by name. `assisted`
+  // marks an exercise done with assistance (e.g. an assisted chin-up
+  // machine), where LESS weight means stronger. ---
+  exercisePrefs: defineTable({
+    userId: v.id("users"),
+    name: v.string(),
+    assisted: v.boolean(),
+  }).index("by_user_name", ["userId", "name"]),
 
   // --- stats: weekly muscle-group set targets ---
   targets: defineTable({
@@ -160,7 +178,36 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_user_date", ["userId", "date"])
-    .index("by_user_legacyId", ["userId", "legacyId"]),
+    .index("by_user_legacyId", ["userId", "legacyId"])
+    .searchIndex("search_productName", {
+      searchField: "productName",
+      filterFields: ["userId"],
+    }),
+
+  // --- food: saved recipes. A recipe is a short, capped list of
+  // ingredients (see RECIPE_ITEM_CAP in food.ts), each with a copy of its
+  // product's values per 100 g so a recipe keeps working if the product is
+  // later deleted. Adding a recipe to the diary writes one entry per
+  // ingredient, so the dietitian's food-group totals stay exact. ---
+  recipes: defineTable({
+    userId: v.id("users"),
+    name: v.string(),
+    nameLower: v.string(),
+    servings: v.number(),
+    items: v.array(
+      v.object({
+        productId: v.optional(v.id("foodProducts")),
+        productName: v.string(),
+        grams: v.number(),
+        group: v.optional(foodGroup),
+        isRedMeat: v.boolean(),
+        ...nutrientFields, // per 100 g
+      })
+    ),
+    lastUsedDate: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_user_nameLower", ["userId", "nameLower"]),
 
   // --- food: daily nutrient limits (one row per user; missing row falls
   // back to DEFAULT_LIMITS) ---

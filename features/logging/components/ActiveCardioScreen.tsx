@@ -9,7 +9,7 @@ import { Chip } from "@/shared/ui/Chip";
 import { ClockIcon } from "@/shared/ui/icons";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
-import { WorkoutSummaryScreen } from "./WorkoutSummaryScreen";
+import { SimpleSummaryScreen } from "./SimpleSummaryScreen";
 import { intensityLabel, INTENSITIES } from "../lib/intensity";
 
 
@@ -47,7 +47,7 @@ export function ActiveCardioScreen() {
 
   if (phase === "summary") {
     return (
-      <WorkoutSummaryScreen
+      <SimpleSummaryScreen
         title={cardioType}
         stats={[
           { label: "Duur", value: `${Number(duration) || 0} min`, accent: true },

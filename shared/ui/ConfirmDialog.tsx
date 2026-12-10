@@ -1,5 +1,13 @@
 "use client";
 
+import { createPortal } from "react-dom";
+
+/**
+ * Rendered into <body> through a portal: when opened from inside a sheet,
+ * the sheet's slide-in transform would otherwise trap this "fixed" overlay
+ * inside the sheet's scroll area, where it can end up out of view (that's
+ * what made "delete" look like it did nothing).
+ */
 export function ConfirmDialog({
   open,
   message,
@@ -15,9 +23,12 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  if (!open) return null;
-  return (
+  // Only ever open after a tap, so `document` exists by then.
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-200 flex items-center justify-center bg-black/62 p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
@@ -29,14 +40,14 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-[10px] bg-surface-2 px-4.5 py-2.75 text-sm font-bold text-ink cursor-pointer"
+            className="cursor-pointer rounded-[10px] bg-surface-2 px-4.5 py-2.75 text-sm font-bold text-ink"
           >
             Annuleren
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-[10px] px-4.5 py-2.75 text-sm font-bold text-white cursor-pointer ${
+            className={`cursor-pointer rounded-[10px] px-4.5 py-2.75 text-sm font-bold text-white ${
               danger ? "bg-danger" : "bg-blue"
             }`}
           >
@@ -44,6 +55,7 @@ export function ConfirmDialog({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -14,6 +14,7 @@ import type * as food from "../food.js";
 import type * as http from "../http.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_foodValidators from "../lib/foodValidators.js";
+import type * as lib_sessionAnalysis from "../lib/sessionAnalysis.js";
 import type * as logging from "../logging.js";
 import type * as measurements from "../measurements.js";
 import type * as profile from "../profile.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "lib/auth": typeof lib_auth;
   "lib/foodValidators": typeof lib_foodValidators;
+  "lib/sessionAnalysis": typeof lib_sessionAnalysis;
   logging: typeof logging;
   measurements: typeof measurements;
   profile: typeof profile;

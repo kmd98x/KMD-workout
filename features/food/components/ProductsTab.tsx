@@ -8,7 +8,8 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { ImportSheet } from "./ImportSheet";
 import { ProductEditorSheet } from "./ProductEditorSheet";
-import { ProductRow } from "./ProductPickerSheet";
+import type { Doc } from "@/convex/_generated/dataModel";
+import { formatAmount } from "../lib/food";
 
 const PAGE = 100;
 
@@ -64,6 +65,10 @@ export function ProductsTab() {
         </button>
       </div>
 
+      {products !== undefined && products.length > 0 && (
+        <p className="mb-2 ml-1 text-[12.5px] text-muted">Alle waarden per 100 g</p>
+      )}
+
       {products?.length === 0 && importCard}
 
       {products === undefined ? (
@@ -75,7 +80,7 @@ export function ProductsTab() {
       ) : (
         <div className="md:grid md:grid-cols-2 md:gap-x-3">
           {matches.slice(0, shown).map((p) => (
-            <ProductRow
+            <ProductCard
               key={p._id}
               product={p}
               onClick={() => push("food-product-edit", <ProductEditorSheet existing={p} />)}
@@ -95,5 +100,40 @@ export function ProductsTab() {
 
       {products !== undefined && products.length > 0 && <div className="mt-6">{importCard}</div>}
     </div>
+  );
+}
+
+const VALUES = [
+  ["protein", "eiwit"],
+  ["carbs", "koolh."],
+  ["sugar", "suiker"],
+  ["fat", "vet"],
+  ["saturatedFat", "verz. vet"],
+] as const;
+
+/** A product with all its nutrition values per 100 g at a glance. */
+function ProductCard({ product, onClick }: { product: Doc<"foodProducts">; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="mb-2 block w-full rounded-card bg-surface px-4 py-3 text-left"
+    >
+      <div className="flex items-baseline gap-3">
+        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{product.name}</span>
+        <span className="shrink-0 text-[15px] font-bold tabular-nums">
+          {formatAmount(product.kcal)}
+          <span className="text-[12px] font-semibold text-muted"> kcal</span>
+        </span>
+      </div>
+      <div className="mt-2 grid grid-cols-5 gap-1 rounded-xl bg-surface-2 px-1 py-2 text-center">
+        {VALUES.map(([k, label]) => (
+          <div key={k} className="min-w-0">
+            <div className="text-[14px] font-bold tabular-nums">{formatAmount(product[k], 1)}</div>
+            <div className="truncate text-[10.5px] text-muted">{label}</div>
+          </div>
+        ))}
+      </div>
+    </button>
   );
 }
