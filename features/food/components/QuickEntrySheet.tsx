@@ -124,6 +124,15 @@ export function QuickEntrySheet({
       <SheetHeader title={entry ? "Aanpassen" : "Zelf invullen"} onClose={pop} />
       <p className="-mt-2 mb-4 text-center text-[12.5px] text-muted">{formatLongDay(entry?.date ?? day)}</p>
 
+      <div className={labelClass}>Moment</div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        {MOMENT_KEYS.map((m) => (
+          <Chip key={m} small active={moment === m} onClick={() => setMoment(m)}>
+            {MOMENT_LABEL[m]}
+          </Chip>
+        ))}
+      </div>
+
       <label htmlFor="q-name" className={labelClass}>
         Wat heb je gegeten?
       </label>
@@ -232,14 +241,6 @@ export function QuickEntrySheet({
         </>
       )}
 
-      <div className={labelClass}>Moment</div>
-      <div className="mb-4 flex flex-wrap gap-2">
-        {MOMENT_KEYS.map((m) => (
-          <Chip key={m} small active={moment === m} onClick={() => setMoment(m)}>
-            {MOMENT_LABEL[m]}
-          </Chip>
-        ))}
-      </div>
 
       <div className={labelClass}>Categorie</div>
       <div className="mb-3 flex flex-wrap gap-2">

@@ -50,7 +50,6 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
     );
 
   const filled = entries ? MOMENT_KEYS.filter((m) => entries.some((e) => e.moment === m)) : [];
-  const empty = entries ? MOMENT_KEYS.filter((m) => !filled.includes(m)) : [];
 
   return (
     <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-start md:gap-6">
@@ -99,21 +98,8 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
                 onSaveAsRecipe={(rows) => saveAsRecipe(m, rows)}
               />
             ))}
-            {empty.length > 0 && (
-              <div className={`flex flex-wrap gap-2 ${filled.length > 0 ? "mt-7" : ""}`}>
-                {empty.map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => openAdd(m)}
-                    aria-label={`Toevoegen aan ${MOMENT_LABEL[m]}`}
-                    className="flex items-center gap-1.5 rounded-full border border-line py-2.5 pr-4 pl-3 text-[14px] font-semibold text-muted transition-colors hover:border-muted-2"
-                  >
-                    <Plus className="h-4 w-4 text-blue" strokeWidth={2.4} />
-                    {MOMENT_LABEL[m]}
-                  </button>
-                ))}
-              </div>
+            {filled.length === 0 && (
+              <p className="py-10 text-center text-[14px] text-muted-2">Nog niets in je dagboek voor deze dag.</p>
             )}
           </>
         )}
