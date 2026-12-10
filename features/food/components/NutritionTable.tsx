@@ -3,14 +3,15 @@
 import type { ReactNode } from "react";
 import { formatAmount, type Nutrients } from "../lib/food";
 
-/** The six values the diëtist tracks, in the order they are shown everywhere. */
+/** The six values the diëtist tracks, in the order of a food label (and of
+ * the Overzicht tab): energy, fat, saturated fat, carbs, sugar, protein. */
 export const NUTRITION_COLUMNS = [
   ["kcal", "kcal"],
-  ["protein", "Eiwit"],
-  ["carbs", "Koolh."],
-  ["sugar", "Suiker"],
   ["fat", "Vet"],
   ["saturatedFat", "Verz. vet"],
+  ["carbs", "Koolh."],
+  ["sugar", "Suiker"],
+  ["protein", "Eiwit"],
 ] as const;
 
 /** Grams: one decimal below 10 g, whole grams above. kcal: whole. */
@@ -30,7 +31,7 @@ function Numbers({ values, missing, strong }: { values: Nutrients; missing?: boo
   if (missing) {
     return (
       <>
-        <span className="font-semibold text-orange">?</span>
+        <span className="text-orange">?</span>
         {NUTRITION_COLUMNS.slice(1).map(([k]) => (
           <span key={k} className="text-muted-2">
             –
@@ -41,8 +42,8 @@ function Numbers({ values, missing, strong }: { values: Nutrients; missing?: boo
   }
   return (
     <>
-      {NUTRITION_COLUMNS.map(([k], i) => (
-        <span key={k} className={strong || i === 0 ? "font-semibold text-ink" : "text-muted"}>
+      {NUTRITION_COLUMNS.map(([k]) => (
+        <span key={k} className={strong ? "font-semibold text-ink" : "text-ink"}>
           {formatNutrient(k, values[k])}
         </span>
       ))}
@@ -115,7 +116,7 @@ export function NutrientStrip({ values, className = "" }: { values: Nutrients; c
     <div className={`grid grid-cols-6 gap-1 rounded-xl bg-surface-2 px-1 py-2.5 text-center ${className}`}>
       {NUTRITION_COLUMNS.map(([k, label]) => (
         <div key={k} className="min-w-0">
-          <div className="text-[14px] font-semibold tabular-nums">{formatNutrient(k, values[k])}</div>
+          <div className="text-[14px] tabular-nums">{formatNutrient(k, values[k])}</div>
           <div className="truncate text-[10.5px] text-muted">{label}</div>
         </div>
       ))}
