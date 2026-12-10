@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useActiveWorkout } from "../context/ActiveWorkoutContext";
 import { loadWorkoutDraft } from "../lib/workoutDraft";
@@ -12,6 +13,7 @@ import { ActiveStrengthScreen } from "./ActiveStrengthScreen";
  * Mounted once alongside ActiveWorkoutProvider; renders nothing itself.
  */
 export function WorkoutDraftRestorer() {
+  const t = useTranslations("logging");
   const { start } = useActiveWorkout();
   const restored = useRef(false);
 
@@ -21,7 +23,7 @@ export function WorkoutDraftRestorer() {
     const draft = loadWorkoutDraft();
     if (!draft) return;
     start(
-      { title: draft.routineName ?? "Workout", startTs: draft.startTs },
+      { title: draft.routineName ?? t("defaultTitle"), startTs: draft.startTs },
       <ActiveStrengthScreen
         routineId={draft.routineId}
         routineName={draft.routineName}
