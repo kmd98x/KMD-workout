@@ -1,11 +1,7 @@
 import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import {
-  foodCategoryValidator,
-  foodMomentValidator,
-  nutrientsValidator,
-} from "./lib/food";
+import { foodGroup, foodMoment, nutrientFields } from "./lib/foodValidators";
 
 const strengthSetTarget = v.object({
   weight: v.optional(v.string()),
@@ -36,8 +32,6 @@ const loggedExercise = v.object({
 });
 
 export default defineSchema({
-  // Convex Auth already indexes `users.email` (index name `email`).
-  // The legacy import looks accounts up by that index; don't drop it.
   ...authTables,
 
   // --- workout: folders + routines ---
@@ -132,63 +126,46 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_user_group", ["userId", "group"]),
 
-  // --- food tracker ---
-  // Ported from the Laravel app. Dutch columns map as:
-  // naam→name, vet→fat, verzadigd→saturatedFat, koolhydraten→carbs,
-  // suiker→sugar, eiwit→protein, gram→grams, datum→date.
-  // The unused `dietist_entries` table is intentionally not ported.
-  //
-  // Nutrients on a product are per 100g (per 100ml for drinks). A diary
-  // row copies the name and the scaled totals at save time, so later
-  // edits to the product don't rewrite history.
+  // --- food: products with nutrition per 100 g (merged in from the old
+  // Laravel food tracker; `legacyId` is that app's row id, kept so a
+  // re-run of the import never duplicates anything) ---
   foodProducts: defineTable({
     userId: v.id("users"),
     name: v.string(),
+    nameLower: v.string(),
+    ...nutrientFields,
     barcode: v.optional(v.string()),
-    per100g: nutrientsValidator,
-    // MySQL id from the Laravel `products` table, for the later import.
     legacyId: v.optional(v.number()),
     createdAt: v.number(),
   })
-    .index("by_user", ["userId"])
-    // Ordered listing. Not a uniqueness constraint — the Laravel app
-    // allowed two products with the same name.
-    .index("by_user_name", ["userId", "name"])
-    .index("by_user_barcode", ["userId", "barcode"])
-    .index("by_legacyId", ["legacyId"])
-    // Full-text search is prefix/token match, not SQL `LIKE '%term%'`.
-    // `userId` is a filter field so a search can't cross users.
-    .searchIndex("search_name", {
-      searchField: "name",
-      filterFields: ["userId"],
-    }),
+    .index("by_user_nameLower", ["userId", "nameLower"])
+    .index("by_user_legacyId", ["userId", "legacyId"]),
 
+  // --- food: diary entries. Nutrients are stored as totals for the
+  // entry's grams at the time it was logged (like the old app), so editing
+  // or deleting a product never rewrites history. `date` is the local
+  // calendar day as "YYYY-MM-DD", so day boundaries follow the user's own
+  // clock rather than the server's UTC one. ---
   foodEntries: defineTable({
     userId: v.id("users"),
+    date: v.string(),
+    moment: foodMoment,
+    group: v.optional(foodGroup),
+    isRedMeat: v.boolean(),
     productId: v.optional(v.id("foodProducts")),
     productName: v.string(),
-    date: v.string(),
-    moment: foodMomentValidator,
-    category: v.optional(foodCategoryValidator),
-    isRedMeat: v.boolean(),
-    grams: v.optional(v.number()),
-    // Drinks (`vocht`) store ml instead of grams.
-    ml: v.optional(v.number()),
-    totals: nutrientsValidator,
+    grams: v.number(),
+    ...nutrientFields,
     legacyId: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index("by_user_date", ["userId", "date"])
-    .index("by_legacyId", ["legacyId"]),
+    .index("by_user_legacyId", ["userId", "legacyId"]),
 
-  // One row per user. Absent row → defaults in `nutritionLimits.get`.
+  // --- food: daily nutrient limits (one row per user; missing row falls
+  // back to DEFAULT_LIMITS) ---
   nutritionLimits: defineTable({
     userId: v.id("users"),
-    kcal: v.number(),
-    fat: v.number(),
-    saturatedFat: v.number(),
-    carbs: v.number(),
-    sugar: v.number(),
-    protein: v.number(),
+    ...nutrientFields,
   }).index("by_user", ["userId"]),
 });

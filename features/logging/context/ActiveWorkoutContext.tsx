@@ -113,7 +113,7 @@ function MiniWorkoutBar({
     <button
       type="button"
       onClick={onRestore}
-      aria-label={`Resume ${meta.title}`}
+      aria-label={`${meta.title} hervatten`}
       style={{ bottom: "calc(env(safe-area-inset-bottom) + 68px)" }}
       className="fixed inset-x-0 z-31 mx-auto flex w-[calc(100%-2.25rem)] max-w-130 items-center gap-3 rounded-2xl border border-line bg-[rgba(24,24,26,0.96)] px-4 py-3 text-left shadow-[0_10px_34px_rgba(0,0,0,0.55)] backdrop-blur-md md:max-w-180 lg:max-w-250 xl:max-w-280"
     >

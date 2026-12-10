@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import { Geist, Geist_Mono } from "next/font/google";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import { LanguageSwitcher } from "@/features/i18n/LanguageSwitcher";
 import { WorkoutDraftRestorer } from "@/features/logging/components/WorkoutDraftRestorer";
 import { ActiveWorkoutProvider } from "@/features/logging/context/ActiveWorkoutContext";
 import { BottomNav } from "@/shared/ui/BottomNav";
@@ -24,17 +21,14 @@ const geistMono = Geist_Mono({
 	subsets: ["latin"],
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-	const t = await getTranslations("metadata");
-	return {
-		title: t("title"),
-		description: t("description"),
-		appleWebApp: {
-			title: t("shortName"),
-			statusBarStyle: "black-translucent",
-		},
-	};
-}
+export const metadata: Metadata = {
+	title: "KMD's Workout",
+	description: "Een simpele tracker voor je training en voeding.",
+	appleWebApp: {
+		title: "Workout",
+		statusBarStyle: "black-translucent",
+	},
+};
 
 export const viewport: Viewport = {
 	themeColor: "#000000",
@@ -46,38 +40,32 @@ export const viewport: Viewport = {
 	userScalable: false,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	const locale = await getLocale();
-	const messages = await getMessages();
-
 	return (
 		<ConvexAuthNextjsServerProvider>
 			<html
-				lang={locale}
+				lang="nl"
 				className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
 			>
 				<body className="min-h-full bg-bg text-ink">
-					<NextIntlClientProvider locale={locale} messages={messages}>
-						<ServiceWorkerRegister />
-						<DisableZoom />
-						<InstallPrompt />
-						<ConvexClientProvider>
-							<SheetHost>
-								<ActiveWorkoutProvider>
-									<WorkoutDraftRestorer />
-									<div className="mx-auto w-full max-w-130 px-4.5 pt-5 pb-30 md:max-w-180 lg:max-w-250 xl:max-w-280">
-										<LanguageSwitcher />
-										{children}
-									</div>
-									<BottomNav />
-								</ActiveWorkoutProvider>
-							</SheetHost>
-						</ConvexClientProvider>
-					</NextIntlClientProvider>
+					<ServiceWorkerRegister />
+					<DisableZoom />
+					<InstallPrompt />
+					<ConvexClientProvider>
+						<SheetHost>
+							<ActiveWorkoutProvider>
+								<WorkoutDraftRestorer />
+								<div className="mx-auto w-full max-w-130 px-4.5 pt-5 pb-30 md:max-w-180 lg:max-w-250 xl:max-w-280">
+									{children}
+								</div>
+								<BottomNav />
+							</ActiveWorkoutProvider>
+						</SheetHost>
+					</ConvexClientProvider>
 				</body>
 			</html>
 		</ConvexAuthNextjsServerProvider>

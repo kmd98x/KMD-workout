@@ -1,13 +1,11 @@
 "use client";
 
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function LoginForm() {
   const { signIn } = useAuthActions();
-  const t = useTranslations("auth");
   const router = useRouter();
   const [flow, setFlow] = useState<"signIn" | "signUp">("signIn");
   const [error, setError] = useState<string | null>(null);
@@ -33,14 +31,18 @@ export function LoginForm() {
             router.replace("/");
           })
           .catch(() => {
-            setError(flow === "signIn" ? t("invalid") : t("createFailed"));
+            setError(
+              flow === "signIn"
+                ? "Onjuist e-mailadres of wachtwoord."
+                : "Account aanmaken lukt niet. Probeer een ander e-mailadres."
+            );
           })
           .finally(() => setSubmitting(false));
       }}
     >
       <div className="flex flex-col gap-1.5">
         <label className="text-[12.5px] font-semibold text-muted" htmlFor="email">
-          {t("email")}
+          E-mail
         </label>
         <input
           id="email"
@@ -53,7 +55,7 @@ export function LoginForm() {
       </div>
       <div className="flex flex-col gap-1.5">
         <label className="text-[12.5px] font-semibold text-muted" htmlFor="password">
-          {t("password")}
+          Wachtwoord
         </label>
         <input
           id="password"
@@ -70,14 +72,16 @@ export function LoginForm() {
         disabled={submitting}
         className="w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-40"
       >
-        {flow === "signIn" ? t("signIn") : t("createAccount")}
+        {flow === "signIn" ? "Inloggen" : "Account aanmaken"}
       </button>
       <button
         type="button"
         onClick={() => setFlow(flow === "signIn" ? "signUp" : "signIn")}
         className="text-[13.5px] font-semibold text-blue"
       >
-        {flow === "signIn" ? t("switchToSignUp") : t("switchToSignIn")}
+        {flow === "signIn"
+          ? "Nieuw hier? Maak een account aan"
+          : "Heb je al een account? Log in"}
       </button>
     </form>
   );

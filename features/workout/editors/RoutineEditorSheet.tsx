@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
@@ -28,7 +27,6 @@ export function RoutineEditorSheet({
   const data = useQuery(api.workout.listFoldersAndRoutines);
   const createRoutine = useMutation(api.workout.createRoutine);
   const updateRoutine = useMutation(api.workout.updateRoutine);
-  const t = useTranslations("workout");
 
   const [draft, setDraft] = useState<RoutineDraft>(() => ({
     id: existing?._id,
@@ -164,11 +162,11 @@ export function RoutineEditorSheet({
 
   async function save() {
     if (!draft.name.trim()) {
-      setAlert(t("routineNameRequired"));
+      setAlert("Geef je schema een naam.");
       return;
     }
     if (draft.exercises.length === 0) {
-      setAlert(t("exerciseRequired"));
+      setAlert("Voeg minstens één oefening toe.");
       return;
     }
     if (draft.id) {
@@ -190,14 +188,14 @@ export function RoutineEditorSheet({
 
   return (
     <div className="p-4">
-      <SheetHeader title={draft.id ? t("routineTitle") : t("newRoutineTitle")} onClose={pop} />
+      <SheetHeader title={draft.id ? "Schema" : "Nieuw schema"} onClose={pop} />
 
       <div className="mb-4">
         <label className="mb-1.5 block text-[12.5px] font-semibold text-muted">
-          {t("routineName")}
+          Naam van het schema
         </label>
         <input
-          placeholder={t("routinePlaceholder")}
+          placeholder="bijv. Benen"
           value={draft.name}
           onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
           className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
@@ -206,10 +204,10 @@ export function RoutineEditorSheet({
 
       <div className="relative mb-4">
         <label className="mb-1.5 block text-[12.5px] font-semibold text-muted">
-          {t("folderOptional")}
+          Map (optioneel)
         </label>
         <input
-          placeholder={t("folderHint")}
+          placeholder="bijv. Push Pull Legs — nieuwe of bestaande map"
           value={draft.folderName}
           onChange={(e) => setDraft((d) => ({ ...d, folderName: e.target.value }))}
           onFocus={() => setFolderMenuOpen(true)}
@@ -238,9 +236,9 @@ export function RoutineEditorSheet({
       {draft.exercises.length === 0 && (
         <div className="py-8 text-center text-[14px] text-muted-2">
           <span className="mb-1.5 block text-lg font-bold text-muted">
-            {t("noExercisesYet")}
+            Nog geen oefeningen.
           </span>
-          {t("addExerciseHint")}
+          Voeg oefeningen toe en stel per oefening de sets en reps in.
         </div>
       )}
 
@@ -270,7 +268,7 @@ export function RoutineEditorSheet({
         onClick={openPicker}
         className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-bold text-blue"
       >
-        {t("addExercise")}
+        + Oefening toevoegen
       </button>
 
       <button
@@ -278,7 +276,7 @@ export function RoutineEditorSheet({
         onClick={save}
         className="mt-4 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white"
       >
-        {t("saveRoutine")}
+        Schema opslaan
       </button>
 
       <AlertDialog

@@ -1,6 +1,6 @@
 import { daysInMonth, todayKey } from "@/shared/lib/date";
 
-const DAY_LABELS = ["M", "T", "W", "T", "F", "S", "S"];
+const DAY_LABELS = ["M", "D", "W", "D", "V", "Z", "Z"];
 
 /** Calendar grid for one month, Monday-first, mirroring `WeekStrip`'s
  * done/today/neither dot styling per day. `doneDays` holds

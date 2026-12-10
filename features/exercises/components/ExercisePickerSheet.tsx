@@ -9,12 +9,11 @@
  */
 
 import { useMutation, useQuery } from "convex/react";
-import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
-import { CARDIO, LIBRARY, MUSCLE_GROUPS } from "../library/library";
+import { CARDIO, LIBRARY, MUSCLE_GROUPS, nl } from "../library/library";
 import { ExerciseThumb } from "./ExerciseThumb";
 
 export function ExercisePickerSheet({
@@ -23,9 +22,6 @@ export function ExercisePickerSheet({
   onPick: (exercise: { name: string; cardio: boolean }) => void;
 }) {
   const { pop } = useSheet();
-  const t = useTranslations("exercises");
-  const muscles = useTranslations("muscles");
-  const groups = useTranslations("libraryGroups");
   const customExercises = useQuery(api.exercises.listCustomExercises) ?? [];
   const createCustomExercise = useMutation(api.exercises.createCustomExercise);
 
@@ -55,12 +51,13 @@ export function ExercisePickerSheet({
     return (
       <div className="p-4">
         <SheetHeader
-          title={t("muscleGroup")}
+          title="Spiergroep"
           onClose={() => setPendingName(null)}
           closeIcon="back"
         />
         <p className="mb-4 px-0.5 text-sm leading-snug text-muted">
-          {t("customMusclePrompt", { name: pendingName })}
+          Welke spiergroep train je vooral met &ldquo;{pendingName}&rdquo;? Dan
+          telt hij later mee voor die spier in je statistieken.
         </p>
         <div className="mb-4">
           {MUSCLE_GROUPS.map((m) => (
@@ -76,7 +73,7 @@ export function ExercisePickerSheet({
               }}
               className="mb-2 w-full rounded-xl border border-line bg-surface px-3.25 py-2.5 text-left text-[15px] font-medium text-ink"
             >
-              {muscles(m.id as "chest")}
+              {m.label}
             </button>
           ))}
         </div>
@@ -96,10 +93,10 @@ export function ExercisePickerSheet({
 
   return (
     <div className="p-4">
-      <SheetHeader title={t("add")} onClose={pop} />
+      <SheetHeader title="Oefening toevoegen" onClose={pop} />
       <input
         autoFocus
-        placeholder={t("search")}
+        placeholder="Zoek een oefening…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         className="mb-3.5 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
@@ -108,11 +105,11 @@ export function ExercisePickerSheet({
       {q === "" ? (
         <div>
           {Object.entries(LIBRARY).map(([group, names]) => (
-            <PickerGroup key={group} label={groups(group as "Chest")} names={names} onPick={pick} />
+            <PickerGroup key={group} label={nl(group)} names={names} onPick={pick} />
           ))}
-          <PickerGroup label={groups("Cardio")} names={CARDIO} onPick={pick} />
+          <PickerGroup label="Cardio" names={CARDIO} onPick={pick} />
           {customNames.length > 0 && (
-            <PickerGroup label={groups("Custom")} names={customNames} custom onPick={pick} />
+            <PickerGroup label="Eigen oefeningen" names={customNames} custom onPick={pick} />
           )}
         </div>
       ) : (
@@ -132,7 +129,7 @@ export function ExercisePickerSheet({
               className="mb-2 w-full rounded-xl border border-line bg-surface px-3.25 py-2.5 text-left"
             >
               <span className="text-[13.5px] font-bold text-blue">
-                {t("addNamed", { name: query.trim() })}
+                + &ldquo;{query.trim()}&rdquo; toevoegen
               </span>
             </button>
           )}
@@ -174,9 +171,6 @@ function PickerItem({
   custom?: boolean;
   onClick: () => void;
 }) {
-  const t = useTranslations("exercises");
-  const cardio = useTranslations("cardio");
-  const label = (CARDIO as readonly string[]).includes(name) ? cardio(name as "Walking") : name;
   return (
     <button
       type="button"
@@ -185,11 +179,11 @@ function PickerItem({
     >
       <ExerciseThumb name={name} />
       <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">
-        {label}
+        {name}
       </span>
       {custom && (
         <span className="rounded-md bg-surface-2 px-2.5 py-0.5 text-[11px] font-bold text-muted">
-          {t("custom")}
+          Eigen
         </span>
       )}
     </button>

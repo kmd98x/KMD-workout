@@ -152,51 +152,95 @@ export type MuscleGroup = { id: string; label: string };
 /** The 15 fine-grained muscles a user can assign a custom exercise to,
  * ordered alphabetically by label for display. */
 export const MUSCLE_GROUPS: MuscleGroup[] = [
-  { id: "abs", label: "Abs / core" },
+  { id: "glutes", label: "Billen" },
   { id: "biceps", label: "Biceps" },
-  { id: "calves", label: "Calves" },
-  { id: "chest", label: "Chest" },
-  { id: "forearms", label: "Forearms" },
-  { id: "glutes", label: "Glutes" },
+  { id: "upper_back", label: "Bovenrug" },
+  { id: "chest", label: "Borst" },
+  { id: "abs", label: "Buikspieren / core" },
   { id: "hamstrings", label: "Hamstrings" },
+  { id: "calves", label: "Kuiten" },
   { id: "lats", label: "Lats" },
-  { id: "lower_back", label: "Lower back" },
-  { id: "obliques", label: "Obliques" },
-  { id: "quadriceps", label: "Quads" },
-  { id: "shoulders_side", label: "Shoulders" },
-  { id: "traps", label: "Traps" },
+  { id: "forearms", label: "Onderarmen" },
+  { id: "lower_back", label: "Onderrug" },
+  { id: "quadriceps", label: "Quadriceps" },
+  { id: "shoulders_side", label: "Schouders" },
+  { id: "obliques", label: "Schuine buikspieren" },
+  { id: "traps", label: "Trapezius" },
   { id: "triceps", label: "Triceps" },
-  { id: "upper_back", label: "Upper back" },
 ];
 
 /** All 19 fine-grained muscle ids (superset of MUSCLE_GROUPS, includes
  * front/rear delt splits and hip flexor/adductor/abductor that only appear
  * as secondary muscles, not as custom-exercise assignment targets). */
 export const MUSCLE_LABEL: Record<string, string> = {
-  chest: "Chest",
-  shoulders_front: "Front delts",
-  shoulders_side: "Side delts",
-  shoulders_rear: "Rear delts",
+  chest: "Borst",
+  shoulders_front: "Voorkant schouder",
+  shoulders_side: "Zijkant schouder",
+  shoulders_rear: "Achterkant schouder",
   biceps: "Biceps",
   triceps: "Triceps",
-  forearms: "Forearms",
-  traps: "Traps",
+  forearms: "Onderarmen",
+  traps: "Trapezius",
   lats: "Lats",
-  upper_back: "Upper back",
-  lower_back: "Lower back",
-  abs: "Abs",
-  obliques: "Obliques",
-  glutes: "Glutes",
-  quadriceps: "Quads",
+  upper_back: "Bovenrug",
+  lower_back: "Onderrug",
+  abs: "Buikspieren",
+  obliques: "Schuine buikspieren",
+  glutes: "Billen",
+  quadriceps: "Quadriceps",
   hamstrings: "Hamstrings",
-  calves: "Calves",
-  hip_flexors: "Hip flexors",
-  adductors: "Adductors",
-  abductors: "Abductors",
+  calves: "Kuiten",
+  hip_flexors: "Heupbuigers",
+  adductors: "Adductoren",
+  abductors: "Abductoren",
 };
 
 export function muscleLabel(id: string): string {
   return MUSCLE_LABEL[id] ?? id;
+}
+
+// Dutch display labels. The English names stay the stored/lookup keys
+// (targets in the database, library sections, exercise data), so only
+// what's shown on screen changes.
+const LABELS: Record<string, string> = {
+  // broad muscle groups (GROUP_ORDER, BROAD, radar axes)
+  Glutes: "Billen",
+  Hamstrings: "Hamstrings",
+  Quadriceps: "Quadriceps",
+  Calves: "Kuiten",
+  Back: "Rug",
+  Shoulders: "Schouders",
+  Chest: "Borst",
+  Arms: "Armen",
+  Core: "Core",
+  Legs: "Benen",
+  // library sections
+  Biceps: "Biceps",
+  Triceps: "Triceps",
+  Lats: "Lats",
+  "Upper Back": "Bovenrug",
+  "Lower Back": "Onderrug",
+  Forearms: "Onderarmen",
+  Traps: "Trapezius",
+  Neck: "Nek",
+  Olympic: "Olympisch",
+  // exercise data: region / movement
+  "Upper body": "Bovenlichaam",
+  "Lower body": "Onderlichaam",
+  "Full body": "Hele lichaam",
+  "Posterior chain": "Achterketen",
+  Custom: "Eigen oefening",
+  Isolation: "Isolatie",
+  Pull: "Trekken",
+  Push: "Duwen",
+  Squat: "Squat",
+  Hinge: "Heupscharnier",
+  Carry: "Dragen",
+};
+
+/** Dutch label for a muscle group, library section, region or movement. */
+export function nl(label: string): string {
+  return LABELS[label] ?? label;
 }
 
 /** Fine-grained muscle id -> broad muscle-group name, used for the
@@ -223,14 +267,6 @@ export const BROAD: Record<string, string> = {
   hamstrings: "Hamstrings",
   calves: "Calves",
 };
-
-/**
- * Spokes on the Statistics trends radar. `Legs` is the sum of the four
- * leg groups below; it is not its own weekly set target.
- */
-export const RADAR_AXES = ["Back", "Chest", "Core", "Shoulders", "Legs", "Arms"] as const;
-
-export type RadarAxis = (typeof RADAR_AXES)[number];
 
 /** Display order for the 9 broad muscle groups on the Statistics tab. */
 export const GROUP_ORDER: string[] = [
