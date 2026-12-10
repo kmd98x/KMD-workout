@@ -75,7 +75,7 @@ export function RoutineDetail({
         }}
         className="mb-5 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white"
       >
-        Schema starten
+        Workout starten
       </button>
 
       <RoutineTrendChart routine={routine} />

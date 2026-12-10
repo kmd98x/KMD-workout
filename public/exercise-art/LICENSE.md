@@ -9,7 +9,9 @@ International license (CC BY-SA 4.0):
 https://creativecommons.org/licenses/by-sa/4.0/
 
 Changes made for this app: only the files listed in
-`features/exercises/library/demoArt.ts` were copied, renamed from
-`frame-<n>.svg` to `<n>.svg`, and optimised with svgo (smaller files, same
-picture). These drawings, including those changes, are shared under the same
+`features/exercises/library/demoArt.ts` were copied and renamed from
+`frame-<n>.svg` to `<n>.svg`. Every frame was then redrawn with one even
+line width: each drawing was rendered, its lines were reduced to their
+centre lines, drawn again at the same width for all frames, and traced back
+to SVG. The poses and details are those of the original drawings. These drawings, including those changes, are shared under the same
 CC BY-SA 4.0 license.

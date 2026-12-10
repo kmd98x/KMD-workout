@@ -36,6 +36,13 @@ const SHAPES: Record<string, { front?: string[]; back?: string[] }> = {
   calves: { front: ["calves"], back: ["calves"] },
 };
 
+/** The back view in the source has no head. Both views share one scale and
+ * line up at the shoulders, so the front head shape, moved to the centre of
+ * the back figure, fits the back of the head. Drawn last, so the hair covers
+ * the top of the neck. */
+const FRONT_HEAD = FEMALE_FRONT.find((p) => p.slug === "head")?.d ?? [];
+const BACK_HEAD_SHIFT = "translate(822 0)";
+
 const BASE = "#3a3a3e";
 const PRIMARY = "#2f80ff";
 const SECONDARY = "#2a5ca8";
@@ -65,6 +72,7 @@ function Figure({
   fill,
   label,
   className,
+  backHead,
 }: {
   parts: BodyPart[];
   outline: string;
@@ -72,6 +80,7 @@ function Figure({
   fill: Map<string, string>;
   label: string;
   className: string;
+  backHead?: boolean;
 }) {
   return (
     <svg viewBox={viewBox} className={className} role="img" aria-label={label}>
@@ -79,6 +88,18 @@ function Figure({
       {parts.map((p, i) =>
         p.d.map((d, j) => <path key={`${p.slug}-${i}-${j}`} d={d} fill={fill.get(p.slug) ?? BASE} />)
       )}
+      {backHead &&
+        FRONT_HEAD.map((d, j) => (
+          <path
+            key={`back-head-${j}`}
+            d={d}
+            transform={BACK_HEAD_SHIFT}
+            fill={BASE}
+            stroke="#5a5a60"
+            strokeWidth={2}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
     </svg>
   );
 }
@@ -117,6 +138,7 @@ export function BodyMap(props: BodyMapProps) {
           fill={back}
           label={`Achterkant, gemarkeerd: ${lit(back)}`}
           className={cls}
+          backHead
         />
         {showLabels && <div className="mt-1 text-[11px] font-semibold text-muted">achter</div>}
       </div>
