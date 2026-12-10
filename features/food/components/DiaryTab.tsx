@@ -23,6 +23,7 @@ import { formatDay, momentForNow } from "../lib/days";
 import { entryToItem } from "../lib/recipes";
 import { DayNav } from "./DayNav";
 import { EntrySheet } from "./EntrySheet";
+import { QuickEntrySheet } from "./QuickEntrySheet";
 import { RecipeEditorSheet } from "./RecipeEditorSheet";
 import { RecipePickerSheet } from "./RecipePickerSheet";
 
@@ -59,7 +60,11 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
         {entries === undefined || limits === undefined ? (
           <Skeleton className="mb-3 h-56 w-full rounded-card" />
         ) : (
-          <DayTotals totals={sumNutrients(entries)} limits={limits} />
+          <DayTotals
+            totals={sumNutrients(entries)}
+            limits={limits}
+            missing={entries.filter((e) => e.valuesMissing).length}
+          />
         )}
         <div className="mb-5 flex gap-2">
           <button
@@ -68,7 +73,7 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
             className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-blue py-3.75 text-[15.5px] font-bold text-white"
           >
             <Plus className="h-5 w-5" strokeWidth={2.4} />
-            Eten toevoegen
+            Toevoegen
           </button>
           <button
             type="button"
@@ -93,7 +98,11 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
                 moment={m}
                 entries={entries.filter((e) => e.moment === m)}
                 onAdd={() => openAdd(m)}
-                onOpen={(entry) => push("food-entry", <EntrySheet day={day} entry={entry} />)}
+                onOpen={(entry) =>
+                  entry.productId
+                    ? push("food-entry", <EntrySheet day={day} entry={entry} />)
+                    : push("food-quick", <QuickEntrySheet day={day} entry={entry} />)
+                }
                 onDelete={(entry) => {
                   setDeleteError(null);
                   setPendingDelete(entry);
@@ -138,7 +147,7 @@ const ROWS: NutrientKey[] = ["protein", "carbs", "sugar", "fat", "saturatedFat"]
 /** Nutrients to keep an eye on: their bar turns orange from 80 % of the limit. */
 const WATCH: NutrientKey[] = ["sugar", "fat", "saturatedFat"];
 
-function DayTotals({ totals, limits }: { totals: Nutrients; limits: Nutrients }) {
+function DayTotals({ totals, limits, missing }: { totals: Nutrients; limits: Nutrients; missing: number }) {
   const kcalOver = totals.kcal > limits.kcal;
   const kcalPct = limits.kcal > 0 ? Math.min(100, (totals.kcal / limits.kcal) * 100) : 0;
   return (
@@ -179,6 +188,12 @@ function DayTotals({ totals, limits }: { totals: Nutrients; limits: Nutrients })
           );
         })}
       </div>
+      {missing > 0 && (
+        <p className="mt-3.5 rounded-lg bg-orange/12 px-3 py-2 text-[12.5px] leading-snug text-orange">
+          {missing === 1 ? "1 regel heeft" : `${missing} regels hebben`} nog geen voedingswaarden en{" "}
+          {missing === 1 ? "telt" : "tellen"} nog niet mee. Tik erop om ze in te vullen.
+        </p>
+      )}
     </div>
   );
 }
@@ -239,13 +254,17 @@ function MomentSection({
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14.5px] font-semibold">{e.productName}</div>
                 <div className="truncate text-[12px] text-muted tabular-nums">
+                  {e.estimated ? "ca. " : ""}
                   {formatAmount(e.grams, 1)} {e.group ? FOOD_GROUPS[e.group].unit : "g"}
                   {e.group ? ` · ${FOOD_GROUPS[e.group].label}` : ""}
                   {e.isRedMeat ? " · rood vlees" : ""}
+                  {e.valuesMissing ? " · waarden ontbreken" : ""}
                 </div>
               </div>
-              <span className="shrink-0 text-[14px] font-semibold text-muted tabular-nums">
-                {formatAmount(e.kcal)} kcal
+              <span
+                className={`shrink-0 text-[14px] font-semibold tabular-nums ${e.valuesMissing ? "text-orange" : "text-muted"}`}
+              >
+                {e.valuesMissing ? "? kcal" : `${formatAmount(e.kcal)} kcal`}
               </span>
             </button>
             <button
