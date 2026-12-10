@@ -1,0 +1,314 @@
+import { FOOD_GROUP_KEYS, FOOD_GROUPS, MOMENT_KEYS, MOMENT_LABEL, NUTRIENT_KEYS } from "../features/food/lib/food";
+import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { httpAction, type ActionCtx } from "./_generated/server";
+import { sha256Hex } from "./connector";
+
+/**
+ * A small Model Context Protocol (MCP) server, so the Claude app can read
+ * and fill in this user's food diary as a custom connector. It speaks the
+ * "Streamable HTTP" transport in its simplest form: one JSON-RPC request
+ * per POST, answered with plain JSON, no sessions and no event stream.
+ * Every request must carry `Authorization: Bearer <key>` with a key the
+ * user made in the app (see connector.ts).
+ */
+
+const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+const SERVER_INFO = { name: "kmd-voeding", title: "KMD voedingsdagboek", version: "1.0.0" };
+const MAX_ITEMS = 40;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const INSTRUCTIONS = `Dit is het voedingsdagboek in de app "KMD's Workout" van de gebruiker (Nederlands, tijdzone Europe/Amsterdam).
+- Gebruik search_products eerst: producten die de gebruiker vaak eet staan er al in, met de waarden van het etiket. Voeg die toe met productId.
+- Staan voedingswaarden op een etiket of website (per 100 g), geef per100g en zet estimated op false. Zet saveAsProduct op true als het een verpakt product is dat vaker gegeten kan worden.
+- Schat je zelf (foto zonder etiket, restaurant, oliebol), geef totals voor de gegeten hoeveelheid of per100g, en zet estimated op true.
+- Let op porties: deelt de gebruiker een maaltijd, reken dan alleen het eigen deel.
+- Laat de gebruiker de lijst zien en vraag om bevestiging voordat je add_food_entries aanroept. Controleer na afloop met get_food_day.`;
+
+const nutrientSchema = (what: string) => ({
+  type: "object",
+  description: `${what} Alle zes waarden invullen (gram, behalve kcal).`,
+  properties: {
+    kcal: { type: "number", minimum: 0 },
+    protein: { type: "number", minimum: 0, description: "Eiwit (g)" },
+    carbs: { type: "number", minimum: 0, description: "Koolhydraten (g)" },
+    sugar: { type: "number", minimum: 0, description: "Waarvan suikers (g)" },
+    fat: { type: "number", minimum: 0, description: "Vet (g)" },
+    saturatedFat: { type: "number", minimum: 0, description: "Waarvan verzadigd vet (g)" },
+  },
+  required: ["kcal", "protein", "carbs", "sugar", "fat", "saturatedFat"],
+  additionalProperties: false,
+});
+
+const dateSchema = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Dag als JJJJ-MM-DD (lokale datum)." };
+
+const TOOLS = [
+  {
+    name: "get_food_day",
+    title: "Dag in het voedingsdagboek bekijken",
+    description:
+      "Alles wat op één dag in het dagboek staat, per maaltijd, met het id van elke regel, het dagtotaal en de daglimieten.",
+    inputSchema: { type: "object", properties: { date: dateSchema }, required: ["date"], additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "search_products",
+    title: "Producten zoeken",
+    description:
+      "Zoekt in de eigen productenlijst van de gebruiker (op naam, alle woorden moeten voorkomen). Geeft productId en waarden per 100 g.",
+    inputSchema: {
+      type: "object",
+      properties: { query: { type: "string", minLength: 2, description: "Bijv. 'kwark' of 'ah wrap'." } },
+      required: ["query"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "add_food_entries",
+    title: "Eten toevoegen aan het dagboek",
+    description:
+      "Zet een of meer regels in het dagboek bij één maaltijd. Per regel: productId (bestaand product), of per100g (waarden per 100 g), of totals (waarden voor de gegeten hoeveelheid).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        date: dateSchema,
+        moment: {
+          type: "string",
+          enum: [...MOMENT_KEYS],
+          description: MOMENT_KEYS.map((m) => `${m} = ${MOMENT_LABEL[m]}`).join(", "),
+        },
+        items: {
+          type: "array",
+          minItems: 1,
+          maxItems: MAX_ITEMS,
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string", minLength: 1, description: "Naam zoals de gebruiker hem herkent." },
+              grams: {
+                type: "number",
+                exclusiveMinimum: 0,
+                maximum: 5000,
+                description: "Gegeten hoeveelheid in gram (bij vocht: ml).",
+              },
+              group: {
+                type: "string",
+                enum: [...FOOD_GROUP_KEYS],
+                description:
+                  "Categorie voor de diëtist: " +
+                  FOOD_GROUP_KEYS.map((g) => `${g} = ${FOOD_GROUPS[g].label}`).join(", ") +
+                  ". Gebruik other als niets past.",
+              },
+              isRedMeat: { type: "boolean", description: "Alleen bij group meat: rood vlees (rund, varken, lam)." },
+              productId: { type: "string", description: "Id uit search_products. Dan worden de productwaarden gebruikt." },
+              per100g: nutrientSchema("Voedingswaarden per 100 g (of 100 ml)."),
+              totals: nutrientSchema("Voedingswaarden voor de gegeten hoeveelheid."),
+              estimated: {
+                type: "boolean",
+                description: "true als het een schatting is, false als de waarden van een etiket komen. Standaard true.",
+              },
+              saveAsProduct: {
+                type: "boolean",
+                description: "Met per100g: bewaar ook als product in de lijst, zodat de gebruiker het later kan kiezen.",
+              },
+            },
+            required: ["name", "grams", "group"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["date", "moment", "items"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: "delete_food_entry",
+    title: "Regel uit het dagboek verwijderen",
+    description: "Verwijdert één regel uit het dagboek, met het entryId uit get_food_day. Alleen doen als de gebruiker erom vraagt.",
+    inputSchema: {
+      type: "object",
+      properties: { entryId: { type: "string" } },
+      required: ["entryId"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  },
+];
+
+// ------------------------------------------------------------- arguments
+
+class InputError extends Error {}
+
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+
+function str(x: unknown, field: string): string {
+  if (typeof x !== "string" || !x.trim()) throw new InputError(`"${field}" moet tekst zijn.`);
+  return x.trim();
+}
+
+function dateArg(x: unknown): string {
+  const d = str(x, "date");
+  if (!DATE_RE.test(d) || Number.isNaN(Date.parse(d))) throw new InputError(`"date" moet JJJJ-MM-DD zijn.`);
+  return d;
+}
+
+function nutrientsArg(x: unknown, field: string) {
+  if (x === undefined || x === null) return undefined;
+  if (!isObj(x)) throw new InputError(`"${field}" moet een object zijn.`);
+  const out = {} as Record<(typeof NUTRIENT_KEYS)[number], number>;
+  for (const k of NUTRIENT_KEYS) {
+    const n = x[k] === undefined ? 0 : Number(x[k]);
+    if (!Number.isFinite(n) || n < 0 || n > 10000) throw new InputError(`"${field}.${k}" moet een getal van 0 of meer zijn.`);
+    out[k] = Math.round(n * 100) / 100;
+  }
+  return out;
+}
+
+function addArgs(a: Record<string, unknown>) {
+  const date = dateArg(a.date);
+  const moment = str(a.moment, "moment");
+  if (!(MOMENT_KEYS as readonly string[]).includes(moment)) throw new InputError(`Onbekend moment "${moment}".`);
+  if (!Array.isArray(a.items) || a.items.length === 0) throw new InputError(`"items" moet minstens één regel hebben.`);
+  if (a.items.length > MAX_ITEMS) throw new InputError(`Maximaal ${MAX_ITEMS} regels per keer.`);
+  const items = a.items.map((raw, i) => {
+    if (!isObj(raw)) throw new InputError(`Regel ${i + 1} moet een object zijn.`);
+    const grams = Number(raw.grams);
+    if (!Number.isFinite(grams) || grams <= 0 || grams > 5000) throw new InputError(`Regel ${i + 1}: "grams" moet tussen 0 en 5000 liggen.`);
+    const group = raw.group === undefined ? "other" : str(raw.group, "group");
+    if (!(FOOD_GROUP_KEYS as readonly string[]).includes(group)) throw new InputError(`Regel ${i + 1}: onbekende group "${group}".`);
+    const per100g = nutrientsArg(raw.per100g, "per100g");
+    const totals = nutrientsArg(raw.totals, "totals");
+    const productId = raw.productId === undefined ? undefined : str(raw.productId, "productId");
+    if (!productId && !per100g && !totals) throw new InputError(`Regel ${i + 1}: geef productId, per100g of totals.`);
+    return {
+      name: str(raw.name, "name").slice(0, 120),
+      grams,
+      group: group as (typeof FOOD_GROUP_KEYS)[number],
+      isRedMeat: raw.isRedMeat === true,
+      productId,
+      per100g,
+      totals,
+      estimated: raw.estimated !== false,
+      saveAsProduct: raw.saveAsProduct === true && per100g !== undefined,
+    };
+  });
+  return { date, moment: moment as (typeof MOMENT_KEYS)[number], items };
+}
+
+async function callTool(ctx: ActionCtx, userId: Id<"users">, name: string, args: Record<string, unknown>) {
+  switch (name) {
+    case "get_food_day":
+      return ctx.runQuery(internal.connector.toolGetDay, { userId, date: dateArg(args.date) });
+    case "search_products": {
+      const query = str(args.query, "query");
+      if (query.length < 2) throw new InputError(`"query" moet minstens 2 tekens hebben.`);
+      return ctx.runQuery(internal.connector.toolSearchProducts, { userId, query });
+    }
+    case "add_food_entries":
+      return ctx.runMutation(internal.connector.toolAddEntries, { userId, ...addArgs(args) });
+    case "delete_food_entry":
+      return ctx.runMutation(internal.connector.toolDeleteEntry, { userId, entryId: str(args.entryId, "entryId") });
+    default:
+      throw new InputError(`Onbekende tool "${name}".`);
+  }
+}
+
+// --------------------------------------------------------------- JSON-RPC
+
+type RpcRequest = { jsonrpc?: string; id?: string | number | null; method?: string; params?: unknown };
+
+const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...extra } });
+
+const rpcError = (id: RpcRequest["id"], code: number, message: string) => ({
+  jsonrpc: "2.0",
+  id: id ?? null,
+  error: { code, message },
+});
+
+async function handle(ctx: ActionCtx, userId: Id<"users">, req: RpcRequest) {
+  const id = req.id;
+  const params = isObj(req.params) ? req.params : {};
+  switch (req.method) {
+    case "initialize": {
+      const asked = typeof params.protocolVersion === "string" ? params.protocolVersion : "";
+      return {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          protocolVersion: SUPPORTED_VERSIONS.includes(asked) ? asked : SUPPORTED_VERSIONS[0],
+          capabilities: { tools: { listChanged: false } },
+          serverInfo: SERVER_INFO,
+          instructions: INSTRUCTIONS,
+        },
+      };
+    }
+    case "ping":
+      return { jsonrpc: "2.0", id, result: {} };
+    case "tools/list":
+      return { jsonrpc: "2.0", id, result: { tools: TOOLS } };
+    case "tools/call": {
+      const name = typeof params.name === "string" ? params.name : "";
+      const args = isObj(params.arguments) ? params.arguments : {};
+      try {
+        const out = await callTool(ctx, userId, name, args);
+        return {
+          jsonrpc: "2.0",
+          id,
+          result: { content: [{ type: "text", text: JSON.stringify(out) }], structuredContent: out, isError: false },
+        };
+      } catch (e) {
+        // Errors thrown inside a query/mutation arrive as "Uncaught Error: …"
+        // plus a stack trace; pass on only the readable first line.
+        const raw = e instanceof Error ? e.message : "";
+        const line = raw.replace(/^Uncaught Error:\s*/, "").split("\n")[0].trim();
+        const message =
+          e instanceof InputError || (line && !line.includes("Server Error"))
+            ? line
+            : "Er ging iets mis in de app. Probeer het opnieuw.";
+        return { jsonrpc: "2.0", id, result: { content: [{ type: "text", text: message }], isError: true } };
+      }
+    }
+    default:
+      return rpcError(id, -32601, `Method not found: ${req.method}`);
+  }
+}
+
+export const mcpPost = httpAction(async (ctx, request) => {
+  const auth = request.headers.get("Authorization") ?? "";
+  const key = auth.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const userId = key ? await ctx.runMutation(internal.connector.userForKey, { tokenHash: await sha256Hex(key) }) : null;
+  if (!userId) {
+    return json(rpcError(null, -32001, "Geen geldige koppelcode. Maak een nieuwe code in de app (Voeding → Claude)."), 401, {
+      "WWW-Authenticate": 'Bearer realm="kmd-voeding"',
+    });
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json(rpcError(null, -32700, "Parse error"), 400);
+  }
+
+  const batch = Array.isArray(body);
+  const messages = (batch ? body : [body]) as unknown[];
+  const replies = [];
+  for (const m of messages) {
+    if (!isObj(m) || m.jsonrpc !== "2.0" || typeof m.method !== "string") {
+      // Responses from the client, or junk: nothing to answer.
+      if (isObj(m) && ("result" in m || "error" in m)) continue;
+      replies.push(rpcError(isObj(m) ? (m.id as RpcRequest["id"]) : null, -32600, "Invalid Request"));
+      continue;
+    }
+    if (m.id === undefined) continue; // a notification, e.g. notifications/initialized
+    replies.push(await handle(ctx, userId, m as RpcRequest));
+  }
+  if (replies.length === 0) return new Response(null, { status: 202 });
+  return json(batch ? replies : replies[0]);
+});
+
+/** No server-to-client event stream and no sessions in this server. */
+export const mcpOther = httpAction(async () => new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } }));

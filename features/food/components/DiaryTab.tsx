@@ -242,6 +242,7 @@ function MomentSection({
                   {formatAmount(e.grams, 1)} {e.group ? FOOD_GROUPS[e.group].unit : "g"}
                   {e.group ? ` · ${FOOD_GROUPS[e.group].label}` : ""}
                   {e.isRedMeat ? " · rood vlees" : ""}
+                  {e.estimated ? " · schatting" : ""}
                 </div>
               </div>
               <span className="shrink-0 text-[14px] font-semibold text-muted tabular-nums">

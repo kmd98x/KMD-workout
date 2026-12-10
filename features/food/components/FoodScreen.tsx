@@ -1,9 +1,10 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { todayDayKey } from "../lib/days";
+import { ClaudeConnectSheet } from "./ClaudeConnectSheet";
 import { DiarySearchSheet } from "./DiarySearchSheet";
 import { DiaryTab } from "./DiaryTab";
 import { GroupsTab } from "./GroupsTab";
@@ -43,6 +44,15 @@ export function FoodScreen() {
     <div className="pt-2">
       <div className="flex items-center justify-between pt-6.5 pb-4">
         <h1 className="text-[26px] font-extrabold tracking-tight">Voeding</h1>
+        <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => push("claude-connect", <ClaudeConnectSheet />)}
+          aria-label="Koppelen met Claude"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-blue"
+        >
+          <Sparkles className="h-5 w-5" strokeWidth={2.1} />
+        </button>
         <button
           type="button"
           onClick={openSearch}
@@ -51,6 +61,7 @@ export function FoodScreen() {
         >
           <Search className="h-5 w-5" strokeWidth={2.2} />
         </button>
+        </div>
       </div>
 
       {/* Same look as Chip, but five tabs share one row on a phone. */}

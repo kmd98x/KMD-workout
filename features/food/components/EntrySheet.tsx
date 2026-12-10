@@ -21,6 +21,7 @@ import {
 } from "../lib/food";
 import { formatDay } from "../lib/days";
 import { ProductPickerSheet, type PickedProduct } from "./ProductPickerSheet";
+import { QuickEntrySheet } from "./QuickEntrySheet";
 
 const inputClass =
   "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
@@ -36,7 +37,7 @@ export function EntrySheet({
   entry?: Doc<"foodEntries">;
   initialMoment?: MomentKey;
 }) {
-  const { push, pop } = useSheet();
+  const { push, pop, replace } = useSheet();
   const products = useQuery(api.food.listProducts);
   const addEntry = useMutation(api.food.addEntry);
   const updateEntry = useMutation(api.food.updateEntry);
@@ -131,6 +132,18 @@ export function EntrySheet({
         </span>
         <span className="pl-2 text-[13px] font-bold text-blue">{productName ? "Wijzig" : "Kies"}</span>
       </button>
+      {!entry && !picked && (
+        <button
+          type="button"
+          onClick={() => replace("food-quick", <QuickEntrySheet day={day} initialMoment={moment} />)}
+          className="-mt-2.5 mb-4 px-0.5 text-[13px] font-semibold text-blue"
+        >
+          Staat het niet in je lijst? Vul het zelf in
+        </button>
+      )}
+      {entry?.estimated && (
+        <p className="-mt-2.5 mb-4 px-0.5 text-[12.5px] text-muted">Deze waarden zijn een schatting.</p>
+      )}
 
       <label className={labelClass} htmlFor="food-grams">
         Hoeveelheid ({unit})

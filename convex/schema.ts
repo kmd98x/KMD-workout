@@ -174,6 +174,9 @@ export default defineSchema({
     productName: v.string(),
     grams: v.number(),
     ...nutrientFields,
+    // True when the values are an estimate (typed in by hand, or worked
+    // out by Claude from a photo) rather than from a product label.
+    estimated: v.optional(v.boolean()),
     legacyId: v.optional(v.number()),
     createdAt: v.number(),
   })
@@ -208,6 +211,18 @@ export default defineSchema({
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_user_nameLower", ["userId", "nameLower"]),
+
+  // --- connector: the key Claude uses to write to this user's food diary
+  // (a custom connector in the Claude app). Only a SHA-256 hash is stored;
+  // the key itself is shown to the user once. One key per user. ---
+  connectorTokens: defineTable({
+    userId: v.id("users"),
+    tokenHash: v.string(),
+    createdAt: v.number(),
+    lastUsedAt: v.optional(v.number()),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_user", ["userId"]),
 
   // --- food: daily nutrient limits (one row per user; missing row falls
   // back to DEFAULT_LIMITS) ---

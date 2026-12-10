@@ -245,6 +245,41 @@ export const updateEntry = mutation({
   },
 });
 
+/** Something that isn't in the product list (e.g. an oliebol on the
+ * weekend): name, amount and the values for that amount, typed in by hand.
+ * Marked as an estimate unless the user says the values are exact. */
+export const addCustomEntry = mutation({
+  args: {
+    date: v.string(),
+    moment: foodMoment,
+    group: foodGroup,
+    isRedMeat: v.boolean(),
+    name: v.string(),
+    grams: v.number(),
+    estimated: v.boolean(),
+    ...nutrientFields,
+  },
+  handler: async (ctx, { date, moment, group, isRedMeat, name, grams, estimated, ...nutrients }) => {
+    const userId = await requireUserId(ctx);
+    checkDate(date);
+    const trimmed = name.trim();
+    if (!trimmed) throw new Error("Give it a name.");
+    if (!(grams > 0) || grams > 5000) throw new Error("Enter an amount greater than 0.");
+    return ctx.db.insert("foodEntries", {
+      userId,
+      date,
+      moment,
+      group,
+      isRedMeat: group === "meat" && isRedMeat,
+      productName: trimmed.slice(0, 120),
+      grams,
+      ...cleanNutrients(nutrients),
+      estimated: estimated || undefined,
+      createdAt: Date.now(),
+    });
+  },
+});
+
 export const deleteEntry = mutation({
   args: { id: v.id("foodEntries") },
   handler: async (ctx, { id }) => {
