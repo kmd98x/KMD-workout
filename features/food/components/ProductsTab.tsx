@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { useSheet } from "@/shared/ui/SheetHost";
-import { NutritionHeader, NutritionRow } from "./NutritionTable";
+import { NutritionTable } from "./NutritionTable";
 import { ImportSheet } from "./ImportSheet";
 import { ProductEditorSheet } from "./ProductEditorSheet";
 
@@ -74,19 +74,16 @@ export function ProductsTab() {
         </p>
       ) : (
         <div className="rounded-card bg-surface px-5 pt-4">
-          <p className="mb-3 text-[13px] text-muted md:hidden">Alle waarden per 100 g</p>
-          <NutritionHeader caption="Per 100 g" />
-          <ul>
-            {matches.slice(0, shown).map((p) => (
-              <NutritionRow
-                key={p._id}
-                title={p.name}
-                values={p}
-                onClick={() => push("food-product-edit", <ProductEditorSheet existing={p} />)}
-              />
-            ))}
-          </ul>
-          {matches.length > shown && (
+          <NutritionTable
+            firstLabel="Per 100 g"
+            rows={matches.slice(0, shown).map((p) => ({
+              key: p._id,
+              title: p.name,
+              values: p,
+              onOpen: () => push("food-product-edit", <ProductEditorSheet existing={p} />),
+            }))}
+          />
+          {matches.length > shown ? (
             <button
               type="button"
               onClick={() => setShown((n) => n + PAGE)}
@@ -94,8 +91,9 @@ export function ProductsTab() {
             >
               Meer tonen (nog {matches.length - shown})
             </button>
+          ) : (
+            <div className="pb-1.5" />
           )}
-          {matches.length <= shown && <div className="pb-1.5" />}
         </div>
       )}
       {products !== undefined && products.length > 0 && <div className="mt-10">{importCard}</div>}

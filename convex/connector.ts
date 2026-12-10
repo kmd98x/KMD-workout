@@ -111,12 +111,12 @@ function nutrientsOf(row: Nutrients): Nutrients {
 
 function shortNutrients(n: Nutrients) {
   return {
-    kcal: round(n.kcal, 0),
-    protein: round(n.protein),
-    carbs: round(n.carbs),
-    sugar: round(n.sugar),
-    fat: round(n.fat),
-    saturatedFat: round(n.saturatedFat),
+    kcal: round(n.kcal, 2),
+    protein: round(n.protein, 2),
+    carbs: round(n.carbs, 2),
+    sugar: round(n.sugar, 2),
+    fat: round(n.fat, 2),
+    saturatedFat: round(n.saturatedFat, 2),
   };
 }
 
@@ -258,7 +258,7 @@ export const toolAddEntries = internalMutation({
         estimated: estimated || undefined,
         createdAt: now + i,
       });
-      added.push({ entryId, name, grams: it.grams, kcal: round(values.kcal, 0), savedAsProduct });
+      added.push({ entryId, name, grams: it.grams, kcal: round(values.kcal, 2), savedAsProduct });
     }
     const entries = await ctx.db
       .query("foodEntries")

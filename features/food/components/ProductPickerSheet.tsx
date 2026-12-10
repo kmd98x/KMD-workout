@@ -7,7 +7,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import type { Nutrients } from "../lib/food";
-import { NutritionHeader, NutritionRow } from "./NutritionTable";
+import { NutritionTable } from "./NutritionTable";
 import { ProductEditorSheet } from "./ProductEditorSheet";
 
 export type PickedProduct = { _id: Id<"foodProducts">; name: string } & Nutrients;
@@ -63,7 +63,6 @@ export function ProductPickerSheet({ onPick }: { onPick: (p: PickedProduct) => v
         onChange={(e) => setQuery(e.target.value)}
         className="mb-3 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
       />
-      <p className="mb-3 px-1 text-[12.5px] text-muted md:hidden">Alle waarden per 100 g</p>
 
       <button
         type="button"
@@ -116,13 +115,11 @@ function ProductTable({
   return (
     <section className="mb-6">
       {title && <h3 className="mb-2.5 px-1 text-[15px] font-semibold">{title}</h3>}
-      <div className="rounded-card bg-surface px-4 pt-3.5 pb-1">
-        <NutritionHeader caption="Per 100 g" />
-        <ul>
-          {products.map((p) => (
-            <NutritionRow key={`${keyPrefix}${p._id}`} title={p.name} values={p} onClick={() => onPick(p)} />
-          ))}
-        </ul>
+      <div className="rounded-card bg-surface px-5 pt-3.5 pb-1">
+        <NutritionTable
+          firstLabel="Per 100 g"
+          rows={products.map((p) => ({ key: `${keyPrefix}${p._id}`, title: p.name, values: p, onOpen: () => onPick(p) }))}
+        />
         {footer && <p className="border-t border-line/70 py-3 text-center text-[12.5px] text-muted-2">{footer}</p>}
       </div>
     </section>

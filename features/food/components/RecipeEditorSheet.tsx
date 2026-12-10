@@ -11,7 +11,6 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import {
   FOOD_GROUP_KEYS,
   FOOD_GROUPS,
-  formatAmount,
   parseAmount,
   sumNutrients,
   type FoodGroupKey,
@@ -25,6 +24,7 @@ import {
   type RecipeItemDraft,
 } from "../lib/recipes";
 import { ProductPickerSheet } from "./ProductPickerSheet";
+import { NutrientStrip, formatNutrient } from "./NutritionTable";
 
 const inputClass =
   "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
@@ -46,18 +46,22 @@ export function RecipeEditorSheet({
 
   const [name, setName] = useState(existing?.name ?? initialName ?? "");
   const [servings, setServings] = useState(existing?.servings ?? 1);
-  const [items, setItems] = useState<RecipeItemDraft[]>(
-    () => (existing ? recipeToItems(existing) : initialItems ?? [])
+  const [items, setItems] = useState<RecipeItemDraft[]>(() =>
+    existing ? recipeToItems(existing) : (initialItems ?? []),
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const totals = sumNutrients(items.map((it) => itemTotals(it.per100, parseAmount(it.grams))));
+  const totals = sumNutrients(
+    items.map((it) => itemTotals(it.per100, parseAmount(it.grams))),
+  );
   const perServing = divideNutrients(totals, servings);
 
   const update = (key: string, patch: Partial<RecipeItemDraft>) =>
-    setItems((list) => list.map((it) => (it.key === key ? { ...it, ...patch } : it)));
+    setItems((list) =>
+      list.map((it) => (it.key === key ? { ...it, ...patch } : it)),
+    );
 
   function addIngredient() {
     push(
@@ -77,14 +81,15 @@ export function RecipeEditorSheet({
           ]);
           setError(null);
         }}
-      />
+      />,
     );
   }
 
   async function save() {
     if (saving) return;
     if (!name.trim()) return setError("Geef het recept een naam.");
-    if (items.length === 0) return setError("Voeg minstens één ingrediënt toe.");
+    if (items.length === 0)
+      return setError("Voeg minstens één ingrediënt toe.");
     const bad = items.find((it) => !(parseAmount(it.grams) > 0));
     if (bad) return setError(`Vul de grammen in bij "${bad.productName}".`);
     setSaving(true);
@@ -105,16 +110,24 @@ export function RecipeEditorSheet({
       });
       pop();
     } catch {
-      setError("Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.");
+      setError(
+        "Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.",
+      );
       setSaving(false);
     }
   }
 
   return (
     <div className="p-4">
-      <SheetHeader title={existing ? "Recept bewerken" : "Nieuw recept"} onClose={pop} />
+      <SheetHeader
+        title={existing ? "Recept bewerken" : "Nieuw recept"}
+        onClose={pop}
+      />
 
-      <label htmlFor="recipe-name" className="mb-1.5 block text-[12.5px] font-semibold text-muted">
+      <label
+        htmlFor="recipe-name"
+        className="mb-1.5 block text-[12.5px] font-semibold text-muted"
+      >
         Naam van het recept
       </label>
       <input
@@ -129,7 +142,9 @@ export function RecipeEditorSheet({
       <div className="mb-5 flex items-center gap-3 rounded-card bg-surface px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-semibold">Porties</div>
-          <div className="text-[12.5px] text-muted">Hoeveel keer eet je hiervan?</div>
+          <div className="text-[12.5px] text-muted">
+            Hoeveel keer eet je hiervan?
+          </div>
         </div>
         <button
           type="button"
@@ -139,7 +154,9 @@ export function RecipeEditorSheet({
         >
           <Minus className="h-4.5 w-4.5" strokeWidth={2.4} />
         </button>
-        <span className="w-6 text-center text-[18px] font-extrabold tabular-nums">{servings}</span>
+        <span className="w-6 text-center text-[18px] font-extrabold tabular-nums">
+          {servings}
+        </span>
         <button
           type="button"
           onClick={() => setServings((n) => Math.min(50, n + 1))}
@@ -158,11 +175,16 @@ export function RecipeEditorSheet({
           {items.map((it) => {
             const kcal = itemTotals(it.per100, parseAmount(it.grams)).kcal;
             return (
-              <div key={it.key} className="flex items-center gap-2 border-b border-line py-2.5 pr-1.5 pl-4 last:border-b-0">
+              <div
+                key={it.key}
+                className="flex items-center gap-2 border-b border-line py-2.5 pr-1.5 pl-4 last:border-b-0"
+              >
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14.5px] font-semibold">{it.productName}</div>
+                  <div className="truncate text-[14.5px] font-semibold">
+                    {it.productName}
+                  </div>
                   <div className="flex items-center gap-1 text-[12px] text-muted tabular-nums">
-                    <span>{formatAmount(kcal)} kcal ·</span>
+                    <span>{formatNutrient(kcal)} kcal ·</span>
                     <label className="sr-only" htmlFor={`grp-${it.key}`}>
                       Categorie van {it.productName}
                     </label>
@@ -171,8 +193,10 @@ export function RecipeEditorSheet({
                       value={it.group ?? ""}
                       onChange={(e) =>
                         update(it.key, {
-                          group: (e.target.value || undefined) as FoodGroupKey | undefined,
-                          isRedMeat: e.target.value === "meat" ? it.isRedMeat : false,
+                          group: (e.target.value || undefined) as
+                            FoodGroupKey | undefined,
+                          isRedMeat:
+                            e.target.value === "meat" ? it.isRedMeat : false,
                         })
                       }
                       className={`min-w-0 max-w-36 bg-transparent text-[12px] outline-none ${it.group ? "text-muted" : "text-blue"}`}
@@ -190,7 +214,9 @@ export function RecipeEditorSheet({
                       <input
                         type="checkbox"
                         checked={it.isRedMeat}
-                        onChange={(e) => update(it.key, { isRedMeat: e.target.checked })}
+                        onChange={(e) =>
+                          update(it.key, { isRedMeat: e.target.checked })
+                        }
                         className="h-4 w-4 accent-[var(--color-blue)]"
                       />
                       Rood vlees
@@ -209,7 +235,9 @@ export function RecipeEditorSheet({
                 <span className="text-[13px] text-muted">g</span>
                 <button
                   type="button"
-                  onClick={() => setItems((list) => list.filter((x) => x.key !== it.key))}
+                  onClick={() =>
+                    setItems((list) => list.filter((x) => x.key !== it.key))
+                  }
                   aria-label={`${it.productName} uit recept halen`}
                   className="flex h-10 w-10 items-center justify-center text-muted-2 hover:text-danger"
                 >
@@ -229,29 +257,10 @@ export function RecipeEditorSheet({
       </button>
 
       <div className="mb-4 rounded-card bg-surface p-4">
-        <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-[14px] text-muted">{servings > 1 ? "Per portie" : "Totaal"}</span>
-          <span>
-            <span className="text-[24px] font-extrabold tabular-nums">{formatAmount(perServing.kcal)}</span>
-            <span className="text-[13px] text-muted"> kcal</span>
-          </span>
+        <div className="mb-2.5 text-[14px] text-muted">
+          {servings > 1 ? "Per portie" : "Totaal"}
         </div>
-        <div className="grid grid-cols-5 gap-1 text-center">
-          {(
-            [
-              ["protein", "eiwit"],
-              ["carbs", "koolh."],
-              ["sugar", "suiker"],
-              ["fat", "vet"],
-              ["saturatedFat", "verz. vet"],
-            ] as const
-          ).map(([k, label]) => (
-            <div key={k}>
-              <div className="text-[15px] font-bold tabular-nums">{formatAmount(perServing[k], 1)}</div>
-              <div className="text-[11px] text-muted">{label}</div>
-            </div>
-          ))}
-        </div>
+        <NutrientStrip values={perServing} />
       </div>
 
       {error && <p className="mb-3 text-sm text-danger">{error}</p>}
