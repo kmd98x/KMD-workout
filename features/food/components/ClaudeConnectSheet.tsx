@@ -92,7 +92,7 @@ export function ClaudeConnectSheet() {
       <SheetHeader title="Koppelen met Claude" onClose={pop} />
       <p className="mb-4 text-[13.5px] leading-snug text-muted">
         Stuur in Claude je foto&apos;s en wat je weet (grammen, etiketten) en zeg &ldquo;zet dit in mijn dagboek&rdquo;.
-        Claude zet het dan zelf hier neer, met het label <b className="text-ink">schatting</b> waar het geschat is.
+        Claude zet het dan zelf hier neer. Is het gewicht geschat, dan staat er <b className="text-ink">ca.</b> voor.
       </p>
 
       {status === undefined ? (

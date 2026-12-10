@@ -143,9 +143,9 @@ function describeDay(date: string, entries: Doc<"foodEntries">[], limits: Nutrie
           .map((e) => ({
             entryId: e._id,
             name: e.productName,
-            amount: `${round(e.grams)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`,
+            amount: `${e.estimated ? "ca. " : ""}${round(e.grams)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`,
             category: e.group ? FOOD_GROUPS[e.group].label : null,
-            estimate: e.estimated === true,
+            weightEstimated: e.estimated === true,
             ...shortNutrients(e),
           })),
       }))
@@ -208,7 +208,7 @@ export const toolAddEntries = internalMutation({
       let productId: Id<"foodProducts"> | undefined;
       let name = it.name.trim();
       let values: Nutrients;
-      let estimated = it.estimated;
+      const estimated = it.estimated;
       let savedAsProduct = false;
 
       const linked = it.productId ? ctx.db.normalizeId("foodProducts", it.productId) : null;
@@ -220,7 +220,6 @@ export const toolAddEntries = internalMutation({
         productId = product._id;
         name = product.name;
         values = scaleNutrients(nutrientsOf(product), it.grams);
-        estimated = false;
       } else if (it.per100g) {
         values = scaleNutrients(it.per100g, it.grams);
         if (it.saveAsProduct) {

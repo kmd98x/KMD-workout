@@ -68,7 +68,7 @@ export function DiaryTab({ day, onDayChange }: { day: string; onDayChange: (d: s
             className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-blue py-3.75 text-[15.5px] font-bold text-white"
           >
             <Plus className="h-5 w-5" strokeWidth={2.4} />
-            Eten toevoegen
+            Toevoegen
           </button>
           <button
             type="button"
@@ -239,10 +239,10 @@ function MomentSection({
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[14.5px] font-semibold">{e.productName}</div>
                 <div className="truncate text-[12px] text-muted tabular-nums">
+                  {e.estimated ? "ca. " : ""}
                   {formatAmount(e.grams, 1)} {e.group ? FOOD_GROUPS[e.group].unit : "g"}
                   {e.group ? ` · ${FOOD_GROUPS[e.group].label}` : ""}
                   {e.isRedMeat ? " · rood vlees" : ""}
-                  {e.estimated ? " · schatting" : ""}
                 </div>
               </div>
               <span className="shrink-0 text-[14px] font-semibold text-muted tabular-nums">

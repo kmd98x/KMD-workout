@@ -13,7 +13,9 @@ import {
   MOMENT_LABEL,
   NUTRIENT_KEYS,
   emptyNutrients,
+  formatAmount,
   parseAmount,
+  scaleNutrients,
   type FoodGroupKey,
   type MomentKey,
   type NutrientKey,
@@ -55,24 +57,34 @@ export function QuickEntrySheet({
   const [group, setGroup] = useState<FoodGroupKey | null>(null);
   const [isRedMeat, setIsRedMeat] = useState(false);
   const [estimated, setEstimated] = useState(true);
+  // Values from a label or website are usually per 100 g; for something
+  // like one oliebol you may only know the total.
+  const [basis, setBasis] = useState<"per100" | "total">("per100");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const amount = parseAmount(grams);
+  const typed = emptyNutrients();
+  let badField: string | null = null;
+  for (const f of FIELDS) {
+    const raw = values[f.key].trim();
+    if (!raw) continue;
+    const n = parseAmount(raw);
+    if (!(n >= 0)) badField = f.label;
+    else typed[f.key] = n;
+  }
+  // What ends up in the diary: the values for the amount eaten.
+  const totals = basis === "per100" ? scaleNutrients(typed, amount > 0 ? amount : 0) : typed;
+  const unit = group ? FOOD_GROUPS[group].unit : "g";
 
   async function save() {
     if (saving) return;
     if (!name.trim()) return setError("Geef het een naam, bijv. oliebol.");
-    const amount = parseAmount(grams);
     if (!(amount > 0)) return setError("Vul in hoeveel gram (of ml) je hebt gegeten.");
     if (!group) return setError("Kies een categorie.");
-    const nutrients = emptyNutrients();
-    for (const f of FIELDS) {
-      const raw = values[f.key].trim();
-      if (!raw) continue;
-      const n = parseAmount(raw);
-      if (!(n >= 0)) return setError(`${f.label}: dat is geen geldig getal.`);
-      nutrients[f.key] = n;
-    }
-    if (nutrients.kcal === 0) return setError("Vul in elk geval de calorieën in.");
+    if (badField) return setError(`${badField}: dat is geen geldig getal.`);
+    if (typed.kcal === 0) return setError("Vul in elk geval de calorieën in.");
+    const nutrients = totals;
     setSaving(true);
     setError(null);
     try {
@@ -102,7 +114,7 @@ export function QuickEntrySheet({
       />
 
       <label htmlFor="q-grams" className={labelClass}>
-        Hoeveelheid ({group ? FOOD_GROUPS[group].unit : "g"})
+        Hoeveel heb je gegeten? ({unit})
       </label>
       <input
         id="q-grams"
@@ -110,11 +122,45 @@ export function QuickEntrySheet({
         inputMode="decimal"
         value={grams}
         onChange={(e) => setGrams(e.target.value)}
-        placeholder="bijv. 80"
-        className={`${inputClass} mb-4`}
+        placeholder="bijv. 150"
+        className={`${inputClass} mb-2`}
       />
+      <label className="mb-5 flex items-start gap-3 px-0.5 text-[14px]">
+        <input
+          type="checkbox"
+          checked={estimated}
+          onChange={(e) => setEstimated(e.target.checked)}
+          className="mt-0.5 h-5 w-5 accent-[var(--color-blue)]"
+        />
+        <span>
+          Gewicht geschat
+          <span className="block text-[12px] text-muted">
+            Niet gewogen, bijv. hoeveel je van een burger at. In je dagboek staat dan &ldquo;ca.&rdquo; voor het gewicht.
+          </span>
+        </span>
+      </label>
 
-      <div className={labelClass}>Voedingswaarden voor deze hoeveelheid</div>
+      <div className={labelClass}>Voedingswaarden</div>
+      <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
+        {(
+          [
+            ["per100", `Per 100 ${unit}`],
+            ["total", "Voor wat ik at"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setBasis(id)}
+            aria-pressed={basis === id}
+            className={`rounded-lg py-2 text-[13px] font-semibold ${
+              basis === id ? "bg-surface-2 text-ink" : "text-muted"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="mb-1 grid grid-cols-2 gap-x-3 gap-y-2.5">
         {FIELDS.map((f) => (
           <div key={f.key}>
@@ -138,18 +184,19 @@ export function QuickEntrySheet({
       </div>
       <p className="mb-4 text-[11.5px] text-muted-2">Leeg laten telt als 0.</p>
 
-      <label className="mb-4 flex items-start gap-3 rounded-xl bg-surface px-3.5 py-3 text-[14px]">
-        <input
-          type="checkbox"
-          checked={estimated}
-          onChange={(e) => setEstimated(e.target.checked)}
-          className="mt-0.5 h-5 w-5 accent-[var(--color-blue)]"
-        />
-        <span>
-          Dit is een schatting
-          <span className="block text-[12px] text-muted">Uitvinken als de waarden van een etiket komen.</span>
-        </span>
-      </label>
+      {basis === "per100" && amount > 0 && typed.kcal > 0 && (
+        <div className="mb-4 rounded-xl bg-surface px-3.5 py-3 text-[13px] tabular-nums">
+          <span className="text-muted">
+            Voor {estimated ? "ca. " : ""}
+            {formatAmount(amount, 1)} {unit}:{" "}
+          </span>
+          <b>{formatAmount(totals.kcal)} kcal</b>
+          <span className="text-muted">
+            {" "}
+            · E {formatAmount(totals.protein, 1)} · K {formatAmount(totals.carbs, 1)} · V {formatAmount(totals.fat, 1)}
+          </span>
+        </div>
+      )}
 
       <div className={labelClass}>Moment</div>
       <div className="mb-4 flex flex-wrap gap-2">

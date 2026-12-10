@@ -20,8 +20,9 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const INSTRUCTIONS = `Dit is het voedingsdagboek in de app "KMD's Workout" van de gebruiker (Nederlands, tijdzone Europe/Amsterdam).
 - Gebruik search_products eerst: producten die de gebruiker vaak eet staan er al in, met de waarden van het etiket. Voeg die toe met productId.
-- Staan voedingswaarden op een etiket of website (per 100 g), geef per100g en zet estimated op false. Zet saveAsProduct op true als het een verpakt product is dat vaker gegeten kan worden.
-- Schat je zelf (foto zonder etiket, restaurant, oliebol), geef totals voor de gegeten hoeveelheid of per100g, en zet estimated op true.
+- Staan voedingswaarden op een etiket of website, geef per100g. Zet saveAsProduct op true als het een verpakt product is dat vaker gegeten kan worden.
+- Zonder etiket (foto, restaurant, oliebol): geef per100g of totals voor de gegeten hoeveelheid.
+- estimated gaat over het GEWICHT: true als de hoeveelheid geschat is (niet gewogen, bijv. hoeveel van een burger), false als de gebruiker het gewogen heeft of het van de verpakking komt (bijv. "250 g friet", "hele pak"). De app zet dan "ca." voor het gewicht.
 - Let op porties: deelt de gebruiker een maaltijd, reken dan alleen het eigen deel.
 - Laat de gebruiker de lijst zien en vraag om bevestiging voordat je add_food_entries aanroept. Controleer na afloop met get_food_day.`;
 
@@ -106,7 +107,8 @@ const TOOLS = [
               totals: nutrientSchema("Voedingswaarden voor de gegeten hoeveelheid."),
               estimated: {
                 type: "boolean",
-                description: "true als het een schatting is, false als de waarden van een etiket komen. Standaard true.",
+                description:
+                  "Gaat over het gewicht: true als de hoeveelheid geschat is (niet gewogen), false als die gewogen is of van de verpakking komt. Standaard true.",
               },
               saveAsProduct: {
                 type: "boolean",

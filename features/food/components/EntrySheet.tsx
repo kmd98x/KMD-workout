@@ -142,7 +142,7 @@ export function EntrySheet({
         </button>
       )}
       {entry?.estimated && (
-        <p className="-mt-2.5 mb-4 px-0.5 text-[12.5px] text-muted">Deze waarden zijn een schatting.</p>
+        <p className="-mt-2.5 mb-4 px-0.5 text-[12.5px] text-muted">De hoeveelheid is geschat.</p>
       )}
 
       <label className={labelClass} htmlFor="food-grams">

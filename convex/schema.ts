@@ -174,8 +174,8 @@ export default defineSchema({
     productName: v.string(),
     grams: v.number(),
     ...nutrientFields,
-    // True when the values are an estimate (typed in by hand, or worked
-    // out by Claude from a photo) rather than from a product label.
+    // True when the amount (grams) is an estimate, not weighed — e.g. how
+    // much of a burger was eaten. Shown as "ca. 150 g" in the diary.
     estimated: v.optional(v.boolean()),
     legacyId: v.optional(v.number()),
     createdAt: v.number(),
