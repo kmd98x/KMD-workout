@@ -150,7 +150,7 @@ export function RecipeEditorSheet({
         </button>
       </div>
 
-      <div className="mb-2 ml-1 text-[12px] font-bold uppercase tracking-wider text-muted">
+      <div className="mb-2 ml-1 text-[15px] font-semibold text-ink">
         Ingrediënten ({items.length})
       </div>
       {items.length > 0 && (

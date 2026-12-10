@@ -6,10 +6,9 @@ import { useMemo, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { useSheet } from "@/shared/ui/SheetHost";
+import { NutritionHeader, NutritionRow } from "./NutritionTable";
 import { ImportSheet } from "./ImportSheet";
 import { ProductEditorSheet } from "./ProductEditorSheet";
-import type { Doc } from "@/convex/_generated/dataModel";
-import { formatAmount } from "../lib/food";
 
 const PAGE = 100;
 
@@ -45,7 +44,7 @@ export function ProductsTab() {
 
   return (
     <div>
-      <div className="mb-3 flex gap-2">
+      <div className="mb-5 flex gap-2">
         <input
           type="search"
           placeholder={products ? `Zoek in ${products.length} producten…` : "Zoek een product…"}
@@ -65,75 +64,41 @@ export function ProductsTab() {
         </button>
       </div>
 
-      {products !== undefined && products.length > 0 && (
-        <p className="mb-2 ml-1 text-[12.5px] text-muted">Alle waarden per 100 g</p>
-      )}
-
       {products?.length === 0 && importCard}
 
       {products === undefined ? (
-        Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="mb-2 h-15 w-full rounded-xl" />)
+        <Skeleton className="h-96 w-full rounded-card" />
       ) : matches.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-2">
+        <p className="py-10 text-center text-sm text-muted-2">
           {products.length === 0 ? "Nog geen producten." : "Geen producten gevonden."}
         </p>
       ) : (
-        <div className="md:grid md:grid-cols-2 md:gap-x-3">
-          {matches.slice(0, shown).map((p) => (
-            <ProductCard
-              key={p._id}
-              product={p}
-              onClick={() => push("food-product-edit", <ProductEditorSheet existing={p} />)}
-            />
-          ))}
+        <div className="rounded-card bg-surface px-5 pt-4">
+          <p className="mb-3 text-[13px] text-muted md:hidden">Alle waarden per 100 g</p>
+          <NutritionHeader caption="Per 100 g" />
+          <ul>
+            {matches.slice(0, shown).map((p) => (
+              <NutritionRow
+                key={p._id}
+                title={p.name}
+                values={p}
+                onClick={() => push("food-product-edit", <ProductEditorSheet existing={p} />)}
+              />
+            ))}
+          </ul>
+          {matches.length > shown && (
+            <button
+              type="button"
+              onClick={() => setShown((n) => n + PAGE)}
+              className="w-full border-t border-line/70 py-3.5 text-[14px] font-semibold text-blue"
+            >
+              Meer tonen (nog {matches.length - shown})
+            </button>
+          )}
+          {matches.length <= shown && <div className="pb-1.5" />}
         </div>
       )}
-      {matches.length > shown && (
-        <button
-          type="button"
-          onClick={() => setShown((n) => n + PAGE)}
-          className="mt-2 w-full rounded-xl bg-surface py-3 text-[14px] font-bold text-blue"
-        >
-          Meer tonen (nog {matches.length - shown})
-        </button>
-      )}
-
-      {products !== undefined && products.length > 0 && <div className="mt-6">{importCard}</div>}
+      {products !== undefined && products.length > 0 && <div className="mt-10">{importCard}</div>}
     </div>
-  );
-}
-
-const VALUES = [
-  ["protein", "eiwit"],
-  ["carbs", "koolh."],
-  ["sugar", "suiker"],
-  ["fat", "vet"],
-  ["saturatedFat", "verz. vet"],
-] as const;
-
-/** A product with all its nutrition values per 100 g at a glance. */
-function ProductCard({ product, onClick }: { product: Doc<"foodProducts">; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="mb-2 block w-full rounded-card bg-surface px-4 py-3 text-left"
-    >
-      <div className="flex items-baseline gap-3">
-        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{product.name}</span>
-        <span className="shrink-0 text-[15px] font-bold tabular-nums">
-          {formatAmount(product.kcal)}
-          <span className="text-[12px] font-semibold text-muted"> kcal</span>
-        </span>
-      </div>
-      <div className="mt-2 grid grid-cols-5 gap-1 rounded-xl bg-surface-2 px-1 py-2 text-center">
-        {VALUES.map(([k, label]) => (
-          <div key={k} className="min-w-0">
-            <div className="text-[14px] font-bold tabular-nums">{formatAmount(product[k], 1)}</div>
-            <div className="truncate text-[10.5px] text-muted">{label}</div>
-          </div>
-        ))}
-      </div>
-    </button>
   );
 }

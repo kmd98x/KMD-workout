@@ -30,7 +30,7 @@ export function SimpleSummaryScreen({
       <div className="mb-4.5 flex gap-2.5 border-b border-line pb-4.5">
         {stats.map((s) => (
           <div key={s.label} className="flex-1">
-            <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted-2">
+            <div className="text-[13px] font-medium text-muted">
               {s.label}
             </div>
             <div
@@ -46,7 +46,7 @@ export function SimpleSummaryScreen({
 
       {muscleSection && (
         <>
-          <div className="mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">
+          <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
             Getrainde spieren
           </div>
           {muscleSection}

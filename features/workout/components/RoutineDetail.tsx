@@ -114,7 +114,7 @@ export function RoutineDetail({
 
       {routine.exercises.length > 0 && (
         <>
-          <div className="mt-6 mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">
+          <div className="mt-10 mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
             Getrainde spieren
           </div>
           <MusclePanel

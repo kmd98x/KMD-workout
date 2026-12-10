@@ -40,7 +40,7 @@ export function TargetEditDialog({
         </p>
         <div className="mb-5 flex gap-2.5">
           <label className="flex-1">
-            <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-2">
+            <div className="mb-1.5 text-[12.5px] font-medium text-muted">
               Min
             </div>
             <input
@@ -52,7 +52,7 @@ export function TargetEditDialog({
             />
           </label>
           <label className="flex-1">
-            <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-2">
+            <div className="mb-1.5 text-[12.5px] font-medium text-muted">
               Max
             </div>
             <input

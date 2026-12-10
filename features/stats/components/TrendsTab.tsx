@@ -4,8 +4,11 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { nl } from "@/features/exercises/library/library";
 import { startOfWeek } from "@/shared/lib/date";
-import { RadarChart } from "@/shared/charts/RadarChart";
 
+const formatSets = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
+
+/** This week next to last week: four totals, then sets per muscle group as
+ * paired bars (blue this week, grey last week). */
 export function TrendsTab() {
   const currentWeekStartTs = startOfWeek().getTime();
   const data = useQuery(api.stats.getWeekTrends, { currentWeekStartTs });
@@ -14,18 +17,17 @@ export function TrendsTab() {
     return <div className="h-120 animate-pulse rounded-card bg-surface" />;
   }
 
-  const axes = data.radar.axes.map((label) => ({
-    label: nl(label),
-    current: data.radar.current[label] ?? 0,
-    previous: data.radar.previous[label] ?? 0,
+  const groups = data.radar.axes.map((key) => ({
+    label: nl(key),
+    current: data.radar.current[key] ?? 0,
+    previous: data.radar.previous[key] ?? 0,
   }));
+  const max = Math.max(1, ...groups.map((g) => Math.max(g.current, g.previous)));
+  const width = (n: number) => `${Math.round((n / max) * 100)}%`;
 
   return (
     <div>
-      <div className="mb-2.5 text-center text-[13px] text-muted-2">Deze week vs. vorige week</div>
-      <RadarChart axes={axes} />
-
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <TrendCard label="Trainingen" current={data.current.workouts} previous={data.previous.workouts} />
         <TrendCard
           label="Duur"
@@ -40,6 +42,40 @@ export function TrendsTab() {
           unit=" kg"
         />
         <TrendCard label="Sets" current={data.current.sets} previous={data.previous.sets} />
+      </div>
+
+      <div className="mt-4 rounded-card bg-surface p-5">
+        <h3 className="text-[15.5px] font-semibold">Sets per spiergroep</h3>
+        <p className="mt-1 text-[13px] leading-snug text-muted">
+          Hoeveel sets je per spiergroep deed. Een hulpspier telt als een halve set.
+        </p>
+        <div className="mt-3.5 flex gap-4 text-[12.5px] text-muted">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-blue" />
+            Deze week
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-muted-2" />
+            Vorige week
+          </span>
+        </div>
+        <ul className="mt-2">
+          {groups.map((g) => (
+            <li key={g.label} className="border-t border-line/70 py-3 first:border-t-0">
+              <div className="mb-2 text-[14px] font-medium">{g.label}</div>
+              <div className="grid grid-cols-[1fr_32px] items-center gap-x-3 gap-y-1.5 text-right text-[13px] tabular-nums">
+                <span className="h-2 overflow-hidden rounded-full bg-surface-2">
+                  <span className="block h-full rounded-full bg-blue" style={{ width: width(g.current) }} />
+                </span>
+                <span className="font-semibold">{formatSets(g.current)}</span>
+                <span className="h-2 overflow-hidden rounded-full bg-surface-2">
+                  <span className="block h-full rounded-full bg-muted-2" style={{ width: width(g.previous) }} />
+                </span>
+                <span className="text-muted">{formatSets(g.previous)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -57,18 +93,19 @@ function TrendCard({
   unit?: string;
 }) {
   const diff = current - previous;
-  const arrow = diff > 0 ? "↑" : diff < 0 ? "↓" : "→";
+  const arrow = diff > 0 ? "↑" : diff < 0 ? "↓" : "";
   const color = diff > 0 ? "text-green" : diff < 0 ? "text-danger" : "text-muted-2";
 
   return (
-    <div className="rounded-card bg-surface p-4">
-      <div className="text-[12px] text-muted-2">{label}</div>
-      <div className="mt-1 text-xl font-extrabold tracking-tight text-ink">
+    <div className="rounded-card bg-surface p-5">
+      <div className="text-[13px] text-muted">{label}</div>
+      <div className="mt-1.5 text-[22px] font-bold tracking-tight text-ink tabular-nums">
         {current}
         {unit}
       </div>
-      <div className={`mt-1 text-[12.5px] font-bold ${color}`}>
-        {arrow} {previous}
+      <div className="mt-1 text-[12.5px] text-muted-2 tabular-nums">
+        {arrow && <span className={`mr-1 font-semibold ${color}`}>{arrow}</span>}
+        vorige week {previous}
         {unit}
       </div>
     </div>

@@ -15,14 +15,14 @@ export function RhythmChart() {
   const weeks = useQuery(api.progress.weeklyRhythm, { currentWeekStartTs });
 
   return (
-    <div className="mb-6">
-      <div className="mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">
-        Ritme &middot; laatste 6 weken
+    <div>
+      <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
+        Trainingen per week
       </div>
       {weeks === undefined ? (
         <div className="h-44.25 animate-pulse rounded-card bg-surface" />
       ) : (
-        <div className="rounded-card bg-surface p-4">
+        <div className="rounded-card bg-surface p-5">
           <BarChart
             points={weeks.map((w, i) => ({
               label: weekLabel(w.weekStartTs),

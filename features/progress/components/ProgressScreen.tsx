@@ -7,7 +7,7 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { startOfWeek } from "@/shared/lib/date";
 import { formatKg } from "@/shared/lib/records";
-import { Chip } from "@/shared/ui/Chip";
+import { Segmented } from "@/shared/ui/Segmented";
 import { BodyTab } from "@/features/stats/components/BodyTab";
 import { SetsTab } from "@/features/stats/components/SetsTab";
 import { TrendsTab } from "@/features/stats/components/TrendsTab";
@@ -36,23 +36,17 @@ export function ProgressScreen() {
   return (
     <div className="pt-2">
       <h1 className="pt-6.5 pb-4.5 text-[26px] font-extrabold tracking-tight">Prestaties</h1>
-      <div className="mb-5 flex gap-2">
-        {TABS.map((t) => (
-          <Chip key={t.id} active={tab === t.id} onClick={() => setTab(t.id)}>
-            {t.label}
-          </Chip>
-        ))}
+      <div className="mb-7">
+        <Segmented label="Prestaties" options={TABS} value={tab} onChange={setTab} />
       </div>
 
       {tab === "overview" && <Overview />}
       {tab === "strength" && (
         <>
           <StrengthPerExerciseChart />
-          <div className="mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">
-            Deze week vs. vorige week
-          </div>
+          <h2 className="mt-10 mb-3.5 text-[17px] font-semibold tracking-tight text-ink">Deze week en vorige week</h2>
           <TrendsTab />
-          <div className="mt-6">
+          <div className="mt-10">
             <RhythmChart />
           </div>
         </>
@@ -60,9 +54,7 @@ export function ProgressScreen() {
       {tab === "muscles" && (
         <>
           <SetsTab weekStartTs={weekStartTs} offset={weekOffset} onOffsetChange={setWeekOffset} />
-          <div className="mt-6 mb-1 text-[12.5px] font-bold uppercase tracking-wide text-muted">
-            Spierkaart van deze week
-          </div>
+          <h2 className="mt-10 mb-1 text-[17px] font-semibold tracking-tight text-ink">Spierkaart van deze week</h2>
           <BodyTab weekStartTs={weekStartTs} offset={weekOffset} onOffsetChange={setWeekOffset} hideNav />
         </>
       )}
@@ -89,21 +81,21 @@ function Overview() {
   return (
     <div className="md:grid md:grid-cols-2 md:items-start md:gap-6">
       <div>
-        <div className="mb-4 grid grid-cols-3 gap-2.5">
+        <div className="mb-4 grid grid-cols-3 gap-3">
           <StatTile value={weekSummary?.count} label="trainingen deze week" />
           <StatTile value={totalSessions} label="trainingen in totaal" />
           <StatTile value={highlights?.records} label="nieuwe records deze week" accent />
         </div>
 
-        <div className="mb-6 overflow-hidden rounded-card bg-surface">
-          <div className="px-4 pt-3.5 pb-3">
+        <div className="mb-10 overflow-hidden rounded-card bg-surface">
+          <div className="px-5 pt-5 pb-4">
             <div className="text-[16px] font-bold">Sterker dan de vorige keer</div>
-            <div className="text-[12.5px] text-muted">Deze week, vergeleken met dezelfde training daarvoor</div>
+            <div className="mt-0.5 text-[13px] text-muted">Deze week, vergeleken met dezelfde training daarvoor</div>
           </div>
           {highlights === undefined ? (
             <div className="mx-4 mb-4 h-20 animate-pulse rounded-xl bg-surface-2" />
           ) : highlights.items.length === 0 ? (
-            <p className="border-t border-line px-4 py-3.5 text-[13.5px] text-muted">
+            <p className="border-t border-line/70 px-5 py-4 text-[13.5px] text-muted">
               Nog geen vooruitgang deze week. Zwaarder tillen of meer herhalingen dan de vorige keer komt hier te
               staan.
             </p>
@@ -118,7 +110,7 @@ function Overview() {
                 <Link
                   key={`${h.sessionId}-${h.name}`}
                   href={`/exercises/${encodeURIComponent(h.name)}`}
-                  className="flex items-center gap-3 border-t border-line px-4 py-3"
+                  className="flex items-center gap-3 border-t border-line/70 px-5 py-3.5"
                 >
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
@@ -148,7 +140,7 @@ function Overview() {
       </div>
 
       <div>
-        <div className="mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">Recente trainingen</div>
+        <h2 className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">Recente trainingen</h2>
         <SessionHistoryList />
       </div>
     </div>
@@ -157,11 +149,11 @@ function Overview() {
 
 function StatTile({ value, label, accent }: { value: number | undefined; label: string; accent?: boolean }) {
   return (
-    <div className="rounded-card bg-surface px-3 py-3.5">
+    <div className="rounded-card bg-surface px-4 py-4.5">
       <div className={`text-[26px] font-extrabold tracking-tight tabular-nums ${accent && value ? "text-[#ffd60a]" : ""}`}>
         {value ?? "–"}
       </div>
-      <div className="mt-0.5 text-[11.5px] leading-tight text-muted">{label}</div>
+      <div className="mt-1 text-[12px] leading-tight text-muted">{label}</div>
     </div>
   );
 }

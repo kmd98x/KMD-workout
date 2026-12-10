@@ -70,7 +70,7 @@ export function HistorySheet() {
               <div className="mb-3 rounded-card bg-surface p-4">
                 <div className="mb-2 flex items-start justify-between">
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-muted">{def.label}</div>
+                    <div className="text-[13px] font-medium text-muted">{def.label}</div>
                     <span className="text-[30px] font-extrabold tracking-tight tabular-nums">
                       {fmt(all[all.length - 1].value, def.decimals)}
                     </span>
@@ -106,7 +106,7 @@ export function HistorySheet() {
               </div>
 
               <div className="overflow-hidden rounded-card bg-surface">
-                <div className="grid grid-cols-[1fr_88px_64px] px-4 py-2.5 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+                <div className="grid grid-cols-[1fr_88px_64px] px-4 py-2.5 text-[11.5px] font-medium text-muted-2">
                   <span>Datum</span>
                   <span className="text-right">{def.label}</span>
                   <span className="text-right">Verschil</span>

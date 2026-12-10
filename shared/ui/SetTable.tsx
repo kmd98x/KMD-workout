@@ -19,10 +19,10 @@ export function SetTable({
   return (
     <div>
       <div
-        className={`mb-1.5 grid ${cols} px-1.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-2`}
+        className={`mb-1.5 grid ${cols} px-1.5 text-[11.5px] font-medium text-muted-2`}
       >
         <span>Set</span>
-        <span>{cardio ? "Minuten" : "Kg"}</span>
+        <span>{cardio ? "Minuten" : "kg"}</span>
         {!cardio && <span>Reps</span>}
       </div>
       {sets.map((s, i) => (

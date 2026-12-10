@@ -24,6 +24,7 @@ import { entryToItem } from "../lib/recipes";
 import { DayNav } from "./DayNav";
 import { EntrySheet } from "./EntrySheet";
 import { QuickEntrySheet } from "./QuickEntrySheet";
+import { NutritionHeader, NutritionRow, NutritionTotal } from "./NutritionTable";
 import { RecipeEditorSheet } from "./RecipeEditorSheet";
 
 /** Rows shown per meal before "Show N more". */
@@ -196,17 +197,6 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-/** Shared column layout of a meal table: product, kcal, protein, carbs, fat.
- * The rows keep a slot on the right for the delete button, so every row,
- * the header and the total line up. On a phone a row has two lines (name,
- * then amount and numbers); from tablet width it is one line. */
-const WIDE_COLS = "md:grid-cols-[minmax(0,1fr)_60px_56px_56px_52px] md:gap-x-2";
-const COLS = `grid grid-cols-[minmax(0,1fr)_46px_42px_42px_38px] items-baseline gap-x-1.5 ${WIDE_COLS}`;
-const TRASH_SLOT = "pr-9";
-
-/** Macro grams: one decimal below 10 g, whole grams above. */
-const grams = (n: number) => formatAmount(n, n < 10 ? 1 : 0);
-
 function MomentSection({
   moment,
   entries,
@@ -228,65 +218,36 @@ function MomentSection({
   const shown = collapse ? entries.slice(0, COLLAPSE_AFTER) : entries;
 
   return (
-    <section className="mb-5 overflow-hidden rounded-card bg-surface" aria-label={MOMENT_LABEL[moment]}>
+    <section className="mb-6 overflow-hidden rounded-card bg-surface" aria-label={MOMENT_LABEL[moment]}>
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
         <h2 className="text-[19px] font-bold tracking-tight">{MOMENT_LABEL[moment]}</h2>
         <AddButton label={MOMENT_LABEL[moment]} onClick={onAdd} />
       </div>
 
       <div className="px-5">
-        <div className={`${COLS} ${TRASH_SLOT} pb-2 text-right text-[11.5px] font-medium text-muted-2`}>
-          <span />
-          <span>kcal</span>
-          <span>Eiwit</span>
-          <span>Koolh.</span>
-          <span>Vet</span>
-        </div>
-
+        <NutritionHeader slot />
         <ul>
           {shown.map((e) => {
-            const missing = !!e.valuesMissing;
             const unit = e.group ? FOOD_GROUPS[e.group].unit : "g";
-            const amount = `${e.estimated ? "ca. " : ""}${formatAmount(e.grams, 1)} ${unit}`;
             return (
-              <li key={e._id} className="relative border-t border-line/70">
-                <button
-                  type="button"
-                  onClick={() => onOpen(e)}
-                  className={`block w-full py-3 text-left md:grid md:items-center ${WIDE_COLS} ${TRASH_SLOT}`}
-                >
-                  <span className="block min-w-0">
-                    <span className="line-clamp-2 text-[15px] leading-snug font-medium">{e.productName}</span>
-                    <span className="mt-0.5 hidden text-[12.5px] text-muted tabular-nums md:block">{amount}</span>
-                  </span>
-                  <span className={`${COLS} mt-1 text-right text-[14px] tabular-nums md:contents`}>
-                    <span className="truncate text-left text-[12.5px] text-muted md:hidden">{amount}</span>
-                    {missing ? (
-                      <>
-                        <span className="font-semibold text-orange">?</span>
-                        <span className="text-muted-2">–</span>
-                        <span className="text-muted-2">–</span>
-                        <span className="text-muted-2">–</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="font-semibold">{formatAmount(e.kcal)}</span>
-                        <span className="text-muted">{grams(e.protein)}</span>
-                        <span className="text-muted">{grams(e.carbs)}</span>
-                        <span className="text-muted">{grams(e.fat)}</span>
-                      </>
-                    )}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDelete(e)}
-                  aria-label={`${e.productName} verwijderen`}
-                  className="absolute top-1/2 -right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-muted-2 hover:text-danger"
-                >
-                  <Trash2 className="h-4.25 w-4.25" strokeWidth={1.9} />
-                </button>
-              </li>
+              <NutritionRow
+                key={e._id}
+                title={e.productName}
+                meta={`${e.estimated ? "ca. " : ""}${formatAmount(e.grams, 1)} ${unit}`}
+                values={e}
+                missing={!!e.valuesMissing}
+                onClick={() => onOpen(e)}
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => onDelete(e)}
+                    aria-label={`${e.productName} verwijderen`}
+                    className="flex h-10 w-10 items-center justify-center text-muted-2 hover:text-danger"
+                  >
+                    <Trash2 className="h-4.25 w-4.25" strokeWidth={1.9} />
+                  </button>
+                }
+              />
             );
           })}
         </ul>
@@ -301,13 +262,7 @@ function MomentSection({
           </button>
         )}
 
-        <div className={`${COLS} ${TRASH_SLOT} border-t border-line py-3.5 text-right text-[14px] font-bold tabular-nums`}>
-          <span className="text-left text-[13px] font-semibold text-muted">Totaal</span>
-          <span>{formatAmount(totals.kcal)}</span>
-          <span>{grams(totals.protein)}</span>
-          <span>{grams(totals.carbs)}</span>
-          <span>{grams(totals.fat)}</span>
-        </div>
+        <NutritionTotal label="Totaal" values={totals} slot />
       </div>
 
       <button

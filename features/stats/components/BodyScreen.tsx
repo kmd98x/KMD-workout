@@ -74,12 +74,12 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
   const weight = latestOf(entries, "weight");
 
   return (
-    <div className="md:grid md:grid-cols-2 md:items-start md:gap-4">
+    <div className="md:grid md:grid-cols-2 md:items-start md:gap-6">
       <div>
         {latestScale && (
-          <div className="mb-3 rounded-card border border-line bg-surface px-4 py-3.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">Meetrapport</div>
-            <div className="mt-0.5 text-[18px] font-extrabold tracking-tight">{dateLong(latestScale.ts)}</div>
+          <div className="mb-6 px-1">
+            <div className="text-[13px] font-medium text-muted">Meetrapport</div>
+            <div className="mt-0.5 text-[20px] font-bold tracking-tight">{dateLong(latestScale.ts)}</div>
             <div className="text-[12.5px] text-muted">
               Meting {scaleEntries.length} · verschillen t.o.v. je vorige meting
             </div>
@@ -87,7 +87,7 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
         )}
 
         {weight && (
-          <div className="mb-3 rounded-card bg-surface p-4">
+          <div className="mb-4 rounded-card bg-surface p-5">
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <Cap>Gewicht</Cap>
@@ -112,7 +112,7 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
         )}
 
         {latestScale && (
-          <div className="mb-3 grid grid-cols-2 gap-3">
+          <div className="mb-4 grid grid-cols-2 gap-4">
             {SCALE_FIELDS.slice(1).map((def) => (
               <ScaleTile key={def.key} def={def} info={latestOf(entries, def.key)} />
             ))}
@@ -123,8 +123,8 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
       </div>
 
       <div>
-        <div className="mb-3 overflow-hidden rounded-card bg-surface">
-          <div className="flex items-baseline justify-between px-4 pt-3.5 pb-2.5">
+        <div className="mb-4 overflow-hidden rounded-card bg-surface">
+          <div className="flex items-baseline justify-between px-5 pt-5 pb-3">
             <Cap>Omtrekmaten</Cap>
             <span className="text-[12.5px] text-muted">
               {latestTape ? `${dayMonth(latestTape.ts)} · in cm` : "in cm"}
@@ -132,7 +132,7 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
           </div>
           {latestTape ? (
             <>
-              <div className="grid grid-cols-[1fr_56px_72px] border-t border-line px-4 py-2 text-[10.5px] font-bold uppercase tracking-wider text-muted">
+              <div className="grid grid-cols-[1fr_56px_72px] border-t border-line/70 px-5 py-2.5 text-[11.5px] font-medium text-muted-2">
                 <span>Plek</span>
                 <span className="text-right">Nu</span>
                 <span className="text-right">Verschil</span>
@@ -143,7 +143,7 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
                 return (
                   <div
                     key={def.key}
-                    className="grid grid-cols-[1fr_56px_72px] items-center border-t border-line px-4 py-2.75 text-[14.5px]"
+                    className="grid grid-cols-[1fr_56px_72px] items-center border-t border-line/70 px-5 py-3.25 text-[14.5px]"
                   >
                     <span>{def.label}</span>
                     <span className="text-right font-bold tabular-nums">{fmt(info.latest.value)}</span>
@@ -155,14 +155,14 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
               })}
             </>
           ) : (
-            <p className="border-t border-line px-4 py-3.5 text-[13.5px] text-muted">
+            <p className="border-t border-line/70 px-5 py-4 text-[13.5px] text-muted">
               Nog geen omtrekmaten. Meet bijvoorbeeld je taille en heupen met een meetlint.
             </p>
           )}
           <button
             type="button"
             onClick={onHistory}
-            className="w-full border-t border-line py-3.5 text-[14.5px] font-bold text-blue"
+            className="w-full border-t border-line/70 py-4 text-[14.5px] font-semibold text-blue"
           >
             Bekijk het verloop van alle metingen
           </button>
@@ -173,7 +173,7 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
 }
 
 function Cap({ children }: { children: ReactNode }) {
-  return <div className="text-[11px] font-bold uppercase tracking-wider text-muted">{children}</div>;
+  return <div className="text-[13px] font-medium text-muted">{children}</div>;
 }
 
 const signedKg = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmt(Math.abs(n))} kg`;
@@ -203,7 +203,7 @@ function Change({ def, diff }: { def: MeasureDef; diff: number }) {
 
 function ScaleTile({ def, info }: { def: MeasureDef; info: ReturnType<typeof latestOf> }) {
   return (
-    <div className="rounded-card bg-surface p-4">
+    <div className="rounded-card bg-surface p-5">
       <Cap>{def.label}</Cap>
       {info ? (
         <>
@@ -270,7 +270,7 @@ function BmiCard({ entries }: { entries: Doc<"measurements">[] }) {
   }
 
   return (
-    <div className="mb-3 rounded-card bg-surface p-4">
+    <div className="mb-4 rounded-card bg-surface p-5">
       <div className="flex items-baseline justify-between">
         <Cap>BMI</Cap>
         {!editing && (

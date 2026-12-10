@@ -152,7 +152,7 @@ function PickerGroup({
 }) {
   return (
     <div className="mb-4.5">
-      <div className="mb-2.5 text-xs font-bold uppercase tracking-wide text-blue">
+      <div className="mb-2.5 text-[15px] font-semibold text-ink">
         {label}
       </div>
       {names.map((n) => (

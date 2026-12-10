@@ -210,7 +210,7 @@ function Section({
         >
           {icon}
         </span>
-        <span className="text-[12px] font-bold uppercase tracking-wider">{title}</span>
+        <span className="text-[14px] font-semibold">{title}</span>
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-3">{children}</div>
     </div>

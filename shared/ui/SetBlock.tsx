@@ -223,7 +223,7 @@ export const SetBlock = forwardRef<
 
       {!collapsed && (exercise.cardio ? (
         <>
-          <div className="mb-1.5 grid grid-cols-[24px_1fr_32px] gap-2 px-0.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-2">
+          <div className="mb-1.5 grid grid-cols-[24px_1fr_32px] gap-2 px-0.5 text-[11.5px] font-medium text-muted-2">
             <span className="text-center">Set</span>
             <span className="text-center">Minuten</span>
             <span />
@@ -277,11 +277,11 @@ export const SetBlock = forwardRef<
       ) : (
         <>
           <div
-            className={`mb-1.5 grid ${setCols} gap-2 px-0.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-2`}
+            className={`mb-1.5 grid ${setCols} gap-2 px-0.5 text-[11.5px] font-medium text-muted-2`}
           >
             <span className="text-center">Set</span>
             {showPrevious && <span className="text-center">Vorige</span>}
-            <span className="text-center">{assisted ? "−Kg" : "Kg"}</span>
+            <span className="text-center">{assisted ? "−kg" : "kg"}</span>
             <span className="text-center">Reps</span>
             <span />
           </div>

@@ -25,11 +25,11 @@ export function StrengthPerExerciseChart() {
   const current = selected && strengthNames.includes(selected) ? selected : strengthNames[0];
 
   return (
-    <div className="mb-6">
-      <div className="mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">
+    <div>
+      <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
         Kracht per oefening
       </div>
-      <div className="rounded-card bg-surface p-4">
+      <div className="rounded-card bg-surface p-5">
         <select
           value={current}
           onChange={(e) => setSelected(e.target.value)}

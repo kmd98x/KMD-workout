@@ -21,6 +21,7 @@ import {
 } from "../lib/food";
 import { formatDay } from "../lib/days";
 import { ProductPickerSheet, type PickedProduct } from "./ProductPickerSheet";
+import { NutrientStrip } from "./NutritionTable";
 import { QuickEntrySheet } from "./QuickEntrySheet";
 
 const inputClass =
@@ -68,7 +69,9 @@ export function EntrySheet({
               kcal: (entry.kcal * amount) / entry.grams,
               protein: (entry.protein * amount) / entry.grams,
               carbs: (entry.carbs * amount) / entry.grams,
+              sugar: (entry.sugar * amount) / entry.grams,
               fat: (entry.fat * amount) / entry.grams,
+              saturatedFat: (entry.saturatedFat * amount) / entry.grams,
             }
           : null
       : null;
@@ -166,13 +169,16 @@ export function EntrySheet({
         onChange={(e) => setGrams(e.target.value)}
         className={`${inputClass} mb-2`}
       />
-      <div className="mb-4 min-h-5 px-0.5 text-[12.5px] text-muted-2 tabular-nums">
-        {preview
-          ? `${formatAmount(preview.kcal)} kcal · E ${formatAmount(preview.protein, 1)} g · K ${formatAmount(preview.carbs, 1)} g · V ${formatAmount(preview.fat, 1)} g`
-          : product
-            ? `Per 100 g: ${formatAmount(product.kcal)} kcal`
-            : ""}
-      </div>
+      {preview || product ? (
+        <div className="mb-6">
+          <div className="mb-1.5 px-0.5 text-[12.5px] text-muted">
+            {preview ? `Voor ${formatAmount(amount, 1)} ${unit}` : "Per 100 g"}
+          </div>
+          <NutrientStrip values={preview ?? product!} />
+        </div>
+      ) : (
+        <div className="mb-4" />
+      )}
 
 
       <div className={labelClass}>Categorie</div>
