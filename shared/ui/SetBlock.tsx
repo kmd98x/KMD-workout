@@ -1,6 +1,7 @@
 "use client";
 
-import { GripVertical } from "lucide-react";
+import { GripVertical, Trophy } from "lucide-react";
+import { beatsWeight, formatKg, num } from "@/shared/lib/records";
 import { forwardRef } from "react";
 import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
 import { CheckIcon, ClockIcon } from "./icons";
@@ -61,6 +62,10 @@ export const SetBlock = forwardRef<
     /** Pixel offset applied via transform while dragging, so the row
      * visually follows the pointer. */
     dragOffsetY?: number;
+    /** Live logging only: the best weight ever used for this exercise, so
+     * a checked-off set that beats it is shown as a new record right away.
+     * `assisted`: less weight is stronger (e.g. assisted chin-ups). */
+    record?: { best: number | null; assisted: boolean };
   }
 >(function SetBlock(
   {
@@ -75,6 +80,7 @@ export const SetBlock = forwardRef<
     collapsed,
     dragging,
     dragOffsetY,
+    record,
   },
   ref
 ) {
@@ -99,6 +105,25 @@ export const SetBlock = forwardRef<
   function toggleWarmup(i: number) {
     updateSet(i, { warmup: !exercise.sets[i].warmup });
   }
+
+  // A checked-off working set that beats the all-time best is a record.
+  const isRecordSet = (st: DraftSet) =>
+    Boolean(
+      record &&
+        !exercise.cardio &&
+        st.done &&
+        !st.warmup &&
+        num(st.reps) >= 1 &&
+        (st.weight ?? "").trim() !== "" &&
+        beatsWeight(num(st.weight), record.best, record.assisted)
+    );
+  const recordSets = exercise.sets.filter(isRecordSet);
+  const bestRecord = recordSets.reduce<number | null>((best, st) => {
+    const w = num(st.weight);
+    if (best === null) return w;
+    return record?.assisted ? Math.min(best, w) : Math.max(best, w);
+  }, null);
+  const assisted = record?.assisted ?? false;
 
   const checkButtonClass = (done?: boolean) =>
     `flex h-8 w-8 items-center justify-center rounded-[9px] border-[1.6px] ${
@@ -163,6 +188,28 @@ export const SetBlock = forwardRef<
           &times;
         </button>
       </div>
+
+      {!collapsed && bestRecord !== null && (
+        <div
+          role="status"
+          className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-[#ffd60a]/40 bg-[#ffd60a]/12 px-3 py-2.5"
+        >
+          <Trophy className="h-5 w-5 shrink-0 text-[#ffd60a]" strokeWidth={2.2} />
+          <div className="min-w-0 text-[13px] leading-tight">
+            <div className="font-bold text-[#ffd60a]">Nieuw record</div>
+            <div className="text-ink tabular-nums">
+              {assisted ? "Minste hulpgewicht ooit" : "Zwaarste gewicht ooit"} · {formatKg(bestRecord)} kg
+              {record?.best !== null && record?.best !== undefined && (
+                <span className="text-muted"> (was {formatKg(record.best)} kg)</span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!collapsed && assisted && mode === "log" && (
+        <div className="mb-2 text-[12.5px] text-muted">Met hulpgewicht: minder kg is sterker</div>
+      )}
 
       {!collapsed && mode === "log" && (
         <textarea
@@ -234,18 +281,19 @@ export const SetBlock = forwardRef<
           >
             <span className="text-center">Set</span>
             {showPrevious && <span className="text-center">Vorige</span>}
-            <span className="text-center">Kg</span>
+            <span className="text-center">{assisted ? "−Kg" : "Kg"}</span>
             <span className="text-center">Reps</span>
             <span />
           </div>
           {exercise.sets.map((s, i) => {
             const prevS = previousSets?.[i];
+            const isRecord = isRecordSet(s);
             return (
               <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-lg">
                 <div
                   className={`grid ${setCols} items-center gap-2 rounded-lg px-1 py-1 ${
                     s.warmup ? "opacity-60" : ""
-                  } ${s.done ? "bg-green/20" : ""}`}
+                  } ${isRecord ? "bg-[#ffd60a]/15" : s.done ? "bg-green/20" : ""}`}
                 >
                   <button
                     type="button"
@@ -254,10 +302,18 @@ export const SetBlock = forwardRef<
                       s.warmup ? "text-orange" : "text-muted-2"
                     }`}
                     aria-label={
-                      s.warmup ? "Warming-upset — tik om er een gewone set van te maken" : "Tik om als warming-up te markeren"
+                      s.warmup
+                        ? "Warming-upset — tik om er een gewone set van te maken"
+                        : `Set ${workingSetNumber[i]}${isRecord ? ", nieuw record" : ""} — tik om als warming-up te markeren`
                     }
                   >
-                    {s.warmup ? "W" : workingSetNumber[i]}
+                    {s.warmup ? (
+                      "W"
+                    ) : isRecord ? (
+                      <Trophy className="mx-auto h-4 w-4 text-[#ffd60a]" strokeWidth={2.4} />
+                    ) : (
+                      workingSetNumber[i]
+                    )}
                   </button>
                   {showPrevious && (
                     <span className="truncate text-center text-[13px] text-muted-2">

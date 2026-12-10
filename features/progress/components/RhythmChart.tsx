@@ -17,7 +17,7 @@ export function RhythmChart() {
   return (
     <div className="mb-6">
       <div className="mb-3 text-[12.5px] font-bold uppercase tracking-wide text-muted">
-        Rhythm &middot; last 6 weeks
+        Ritme &middot; laatste 6 weken
       </div>
       {weeks === undefined ? (
         <div className="h-44.25 animate-pulse rounded-card bg-surface" />

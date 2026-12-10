@@ -1,5 +1,5 @@
-import { StatsScreen } from "@/features/stats/components/StatsScreen";
+import { BodyScreen } from "@/features/stats/components/BodyScreen";
 
-export default function StatsPage() {
-  return <StatsScreen />;
+export default function BodyPage() {
+  return <BodyScreen />;
 }

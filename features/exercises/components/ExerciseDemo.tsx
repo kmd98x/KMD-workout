@@ -1,0 +1,66 @@
+"use client";
+
+import { Pause, Play } from "lucide-react";
+import { useEffect, useState } from "react";
+import { DEMO_CREDIT, demoFor } from "../library/demoArt";
+
+/** Order the frames play in: start → middle → end → middle → start … */
+const sequence = (n: number) => (n <= 1 ? [1] : [...Array.from({ length: n }, (_, i) => i + 1), ...Array.from({ length: n - 2 }, (_, i) => n - 1 - i)]);
+
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** A short line-drawing animation of how the exercise is done, with the
+ * credit the drawings' license asks for. Renders nothing if there is no
+ * drawing for this exercise. */
+export function ExerciseDemo({ name }: { name: string }) {
+  const demo = demoFor(name);
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
+
+  const order = demo ? sequence(demo.frames) : [1];
+  useEffect(() => {
+    if (!demo || !playing || order.length < 2) return;
+    const t = setInterval(() => setStep((s) => (s + 1) % order.length), 700);
+    return () => clearInterval(t);
+  }, [demo, playing, order.length]);
+
+  if (!demo) return null;
+  const frame = order[step % order.length];
+
+  return (
+    <div className="mb-3 overflow-hidden rounded-card bg-surface">
+      <button
+        type="button"
+        onClick={() => setPlaying((p) => !p)}
+        aria-label={playing ? "Animatie pauzeren" : "Animatie afspelen"}
+        className="relative block w-full"
+      >
+        <div className="relative mx-auto aspect-square w-full max-w-64">
+          {Array.from({ length: demo.frames }, (_, i) => (
+            // Every frame stays loaded; only the current one is visible, so
+            // the animation never flickers while a frame is downloading.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={i}
+              src={`/exercise-art/${demo.slug}/${i + 1}.svg`}
+              alt={i === 0 ? `Tekening van ${name}` : ""}
+              aria-hidden={i !== 0}
+              className={`absolute inset-0 h-full w-full p-3 ${frame === i + 1 ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
+        </div>
+        <span className="absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-muted">
+          {playing ? <Pause className="h-4 w-4" strokeWidth={2.2} /> : <Play className="h-4 w-4" strokeWidth={2.2} />}
+        </span>
+      </button>
+      <p className="border-t border-line px-4 py-2 text-[11px] leading-snug text-muted-2">
+        {DEMO_CREDIT.text} ·{" "}
+        <a href={DEMO_CREDIT.licenseUrl} target="_blank" rel="noreferrer" className="underline">
+          {DEMO_CREDIT.license}
+        </a>
+      </p>
+    </div>
+  );
+}

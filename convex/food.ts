@@ -383,3 +383,153 @@ export const importLegacyBatch = mutation({
     return { added, skipped };
   },
 });
+
+// ---------------------------------------------------------------- search
+
+const SEARCH_CAP = 200;
+
+/** Every past diary entry whose product name matches the search words
+ * (e.g. "bami"), newest first. Uses the full-text index, so it searches the
+ * whole diary rather than only recent days. */
+export const searchEntries = query({
+  args: { text: v.string(), moment: v.optional(foodMoment) },
+  handler: async (ctx, { text, moment }) => {
+    const userId = await getAuthUserId(ctx);
+    const q = text.trim();
+    if (!userId || q.length < 2) return [];
+    const hits = await ctx.db
+      .query("foodEntries")
+      .withSearchIndex("search_productName", (s) => s.search("productName", q).eq("userId", userId))
+      .take(SEARCH_CAP);
+    return hits
+      .filter((e) => !moment || e.moment === moment)
+      .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1));
+  },
+});
+
+// ---------------------------------------------------------------- recipes
+
+const RECIPE_CAP = 300;
+const RECIPE_ITEM_CAP = 50;
+
+const recipeItem = v.object({
+  productId: v.optional(v.id("foodProducts")),
+  productName: v.string(),
+  grams: v.number(),
+  group: v.optional(foodGroup),
+  isRedMeat: v.boolean(),
+  ...nutrientFields,
+});
+
+export const listRecipes = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+    return ctx.db
+      .query("recipes")
+      .withIndex("by_user_nameLower", (q) => q.eq("userId", userId))
+      .take(RECIPE_CAP);
+  },
+});
+
+async function ownRecipe(ctx: MutationCtx, userId: Id<"users">, id: Id<"recipes">) {
+  const recipe = await ctx.db.get(id);
+  if (!recipe || recipe.userId !== userId) throw new Error("Recipe not found");
+  return recipe;
+}
+
+/** Creates a recipe, or replaces an existing one when `id` is given. */
+export const saveRecipe = mutation({
+  args: {
+    id: v.optional(v.id("recipes")),
+    name: v.string(),
+    servings: v.number(),
+    items: v.array(recipeItem),
+  },
+  handler: async (ctx, { id, name, servings, items }) => {
+    const userId = await requireUserId(ctx);
+    const trimmed = name.trim();
+    if (!trimmed) throw new Error("Give the recipe a name.");
+    if (!(servings > 0) || servings > 50) throw new Error("Servings must be between 1 and 50.");
+    if (items.length === 0) throw new Error("Add at least one ingredient.");
+    if (items.length > RECIPE_ITEM_CAP) throw new Error(`At most ${RECIPE_ITEM_CAP} ingredients.`);
+    const cleanItems = items.map((it) => {
+      if (!(it.grams > 0)) throw new Error("Every ingredient needs an amount greater than 0.");
+      const { productId, productName, grams, group, isRedMeat, ...per100 } = it;
+      return {
+        productId,
+        productName: productName.trim() || "Onbekend product",
+        grams: Math.round(grams * 100) / 100,
+        group,
+        isRedMeat: group === "meat" && isRedMeat,
+        ...cleanNutrients(per100),
+      };
+    });
+    for (const it of cleanItems) {
+      if (it.productId) await ownProduct(ctx, userId, it.productId);
+    }
+    const now = Date.now();
+    const fields = {
+      name: trimmed,
+      nameLower: trimmed.toLowerCase(),
+      servings,
+      items: cleanItems,
+      updatedAt: now,
+    };
+    if (id) {
+      await ownRecipe(ctx, userId, id);
+      await ctx.db.patch(id, fields);
+      return id;
+    }
+    return ctx.db.insert("recipes", { userId, ...fields, createdAt: now });
+  },
+});
+
+export const deleteRecipe = mutation({
+  args: { id: v.id("recipes") },
+  handler: async (ctx, { id }) => {
+    const userId = await requireUserId(ctx);
+    await ownRecipe(ctx, userId, id);
+    await ctx.db.delete(id);
+  },
+});
+
+/** Adds a recipe to the diary as one entry per ingredient. `factor` is the
+ * part of the whole recipe that was eaten (e.g. 1 serving of a 2-serving
+ * recipe is 0.5). Values come from the product as it is now, or from the
+ * recipe's own copy if the product was deleted. Unknown categories count
+ * as "other" so they still show up for the dietitian. */
+export const addRecipeToDiary = mutation({
+  args: { id: v.id("recipes"), date: v.string(), moment: foodMoment, factor: v.number() },
+  handler: async (ctx, { id, date, moment, factor }) => {
+    const userId = await requireUserId(ctx);
+    checkDate(date);
+    if (!(factor > 0) || factor > 20) throw new Error("Invalid amount.");
+    const recipe = await ownRecipe(ctx, userId, id);
+    const now = Date.now();
+    let added = 0;
+    for (const it of recipe.items) {
+      const grams = Math.round(it.grams * factor * 100) / 100;
+      if (!(grams > 0)) continue;
+      const product = it.productId ? await ctx.db.get(it.productId) : null;
+      const live = product && product.userId === userId ? product : null;
+      const group = it.group ?? "other";
+      await ctx.db.insert("foodEntries", {
+        userId,
+        date,
+        moment,
+        group,
+        isRedMeat: group === "meat" && it.isRedMeat,
+        productId: live?._id,
+        productName: live?.name ?? it.productName,
+        grams,
+        ...scaleNutrients(nutrientsOf(live ?? it), grams),
+        createdAt: now + added,
+      });
+      added++;
+    }
+    await ctx.db.patch(id, { lastUsedDate: date });
+    return added;
+  },
+});

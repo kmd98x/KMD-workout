@@ -20,10 +20,14 @@ export function LineChart({
   points,
   formatValue,
   color = "var(--color-blue)",
+  fromZero = true,
 }: {
   points: LineChartPoint[];
   formatValue: (v: number) => string;
   color?: string;
+  /** Start the value axis at 0 (counts, volumes). Turn off for things like
+   * body weight, where only the change around the current value matters. */
+  fromZero?: boolean;
 }) {
   const [active, setActive] = useState<number | null>(null);
 
@@ -37,8 +41,10 @@ export function LineChart({
   const plotH = height - padTop - padBottom;
 
   const values = points.map((p) => p.value);
-  const maxV = Math.max(...values);
-  const minV = Math.min(0, ...values);
+  const spread = Math.max(...values) - Math.min(...values);
+  const pad = fromZero ? 0 : Math.max(1, spread * 0.25);
+  const maxV = Math.max(...values) + pad;
+  const minV = fromZero ? Math.min(0, ...values) : Math.min(...values) - pad;
   const range = maxV - minV || 1;
 
   const xAt = (i: number) =>

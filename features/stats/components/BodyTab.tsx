@@ -10,16 +10,19 @@ export function BodyTab({
   weekStartTs,
   offset,
   onOffsetChange,
+  hideNav = false,
 }: {
   weekStartTs: number;
   offset: number;
   onOffsetChange: (next: number) => void;
+  /** When the week picker is already shown above (Spiergroepen tab). */
+  hideNav?: boolean;
 }) {
   const data = useQuery(api.stats.getWeekMuscleLoad, { weekStartTs });
 
   return (
     <div>
-      <WeekNav weekStartTs={weekStartTs} offset={offset} onOffsetChange={onOffsetChange} />
+      {!hideNav && <WeekNav weekStartTs={weekStartTs} offset={offset} onOffsetChange={onOffsetChange} />}
 
       {data === undefined ? (
         <div className="h-105 animate-pulse rounded-card bg-surface" />

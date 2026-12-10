@@ -4,6 +4,7 @@ import { v, type Infer } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { requireUserId } from "./lib/auth";
+import { analyzeSessions, assistedNames, recentStrengthSessions } from "./lib/sessionAnalysis";
 
 const loggedSet = v.object({
   weight: v.optional(v.string()),
@@ -331,5 +332,99 @@ export const getMonthSummary = query({
       )
       .collect();
     return { count: sessions.length, sessionTs: sessions.map((s) => s.ts) };
+  },
+});
+
+const topSetV = v.object({ weight: v.number(), reps: v.number() });
+const exerciseResultV = v.object({
+  name: v.string(),
+  assisted: v.boolean(),
+  top: topSetV,
+  bestBefore: v.union(topSetV, v.null()),
+  record: v.boolean(),
+  previous: v.union(v.object({ top: topSetV, ts: v.number() }), v.null()),
+});
+
+/** The summary after a workout: per exercise the heaviest working set,
+ * whether it beat every earlier set (a record), and the same exercise's
+ * heaviest set last time — the previous session of the same routine when
+ * there is one. */
+export const getSessionReport = query({
+  args: { id: v.id("sessions") },
+  returns: v.union(
+    v.null(),
+    v.object({ previousSessionTs: v.union(v.number(), v.null()), exercises: v.array(exerciseResultV) })
+  ),
+  handler: async (ctx, { id }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+    const session = await ctx.db.get(id);
+    if (!session || session.userId !== userId || session.type !== "strength") return null;
+    const [sessions, assisted] = await Promise.all([
+      recentStrengthSessions(ctx, userId),
+      assistedNames(ctx, userId),
+    ]);
+    const upTo = sessions.filter((s) => s.ts <= session.ts || s._id === session._id);
+    const result = analyzeSessions(upTo, assisted).find((r) => r.session._id === id);
+    if (!result) return null;
+    return { previousSessionTs: result.previousSessionTs, exercises: result.exercises };
+  },
+});
+
+/** "Stronger than last week" on the Progress overview: every exercise in
+ * this week's sessions that went up compared with the time before (more
+ * weight, or the same weight for more reps), newest first, plus how many
+ * all-time records were set this week. */
+export const getWeekHighlights = query({
+  args: { weekStartTs: v.number() },
+  returns: v.object({
+    records: v.number(),
+    items: v.array(
+      v.object({
+        name: v.string(),
+        ts: v.number(),
+        sessionId: v.id("sessions"),
+        assisted: v.boolean(),
+        top: topSetV,
+        previous: topSetV,
+        record: v.boolean(),
+      })
+    ),
+  }),
+  handler: async (ctx, { weekStartTs }) => {
+    const empty = { records: 0, items: [] };
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return empty;
+    const weekEndTs = weekStartTs + 7 * 24 * 60 * 60 * 1000;
+    const [sessions, assisted] = await Promise.all([
+      recentStrengthSessions(ctx, userId),
+      assistedNames(ctx, userId),
+    ]);
+    const thisWeek = analyzeSessions(sessions, assisted).filter(
+      (r) => r.session.ts >= weekStartTs && r.session.ts < weekEndTs
+    );
+    let records = 0;
+    const items = [];
+    for (const r of thisWeek) {
+      for (const ex of r.exercises) {
+        if (ex.record) records++;
+        if (!ex.previous) continue;
+        const p = ex.previous.top;
+        const heavier = ex.assisted ? ex.top.weight < p.weight : ex.top.weight > p.weight;
+        const moreReps = ex.top.weight === p.weight && ex.top.reps > p.reps;
+        if (!heavier && !moreReps) continue;
+        items.push({
+          name: ex.name,
+          ts: r.session.ts,
+          sessionId: r.session._id,
+          assisted: ex.assisted,
+          top: ex.top,
+          previous: p,
+          record: ex.record,
+        });
+      }
+    }
+    items.sort((a, b) => Number(b.record) - Number(a.record) || b.ts - a.ts);
+    return { records, items: items.slice(0, 12) };
   },
 });

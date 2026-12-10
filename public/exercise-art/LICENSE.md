@@ -1,0 +1,15 @@
+# Exercise drawings
+
+The drawings in this folder come from **Workout Guide** by Bryl Lim
+(https://github.com/bryllim/workout-guide), which builds on pose artwork from
+**Everkinetic** (https://github.com/everkinetic/data).
+
+Both are licensed under the Creative Commons Attribution-ShareAlike 4.0
+International license (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes made for this app: only the files listed in
+`features/exercises/library/demoArt.ts` were copied, renamed from
+`frame-<n>.svg` to `<n>.svg`, and optimised with svgo (smaller files, same
+picture). These drawings, including those changes, are shared under the same
+CC BY-SA 4.0 license.

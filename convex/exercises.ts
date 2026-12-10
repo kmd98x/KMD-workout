@@ -3,6 +3,8 @@ import { v, type Infer } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { requireUserId } from "./lib/auth";
+import { assistedNames } from "./lib/sessionAnalysis";
+import { workingSets } from "../shared/lib/records";
 
 export const listCustomExercises = query({
   args: {},
@@ -149,5 +151,77 @@ export const listAllLoggedExerciseNames = query({
       }
     }
     return [...names].sort();
+  },
+});
+
+// ------------------------------------------------------------ preferences
+
+export const getExercisePref = query({
+  args: { name: v.string() },
+  returns: v.object({ assisted: v.boolean() }),
+  handler: async (ctx, { name }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return { assisted: false };
+    const pref = await ctx.db
+      .query("exercisePrefs")
+      .withIndex("by_user_name", (q) => q.eq("userId", userId).eq("name", name))
+      .unique();
+    return { assisted: pref?.assisted ?? false };
+  },
+});
+
+export const setExerciseAssisted = mutation({
+  args: { name: v.string(), assisted: v.boolean() },
+  handler: async (ctx, { name, assisted }) => {
+    const userId = await requireUserId(ctx);
+    const trimmed = name.trim();
+    if (!trimmed) throw new Error("Exercise name is required.");
+    const pref = await ctx.db
+      .query("exercisePrefs")
+      .withIndex("by_user_name", (q) => q.eq("userId", userId).eq("name", trimmed))
+      .unique();
+    if (pref) await ctx.db.patch(pref._id, { assisted });
+    else await ctx.db.insert("exercisePrefs", { userId, name: trimmed, assisted });
+  },
+});
+
+/** For the live "new record" check while training: per exercise, the best
+ * weight ever used in a working set (heaviest, or the least assistance for
+ * assisted exercises). `best` is null when the exercise was never done. */
+export const getExerciseBests = query({
+  args: { names: v.array(v.string()) },
+  returns: v.record(
+    v.string(),
+    v.object({ best: v.union(v.number(), v.null()), assisted: v.boolean() })
+  ),
+  handler: async (ctx, { names }) => {
+    const out: Record<string, { best: number | null; assisted: boolean }> = {};
+    const userId = await getAuthUserId(ctx);
+    const wanted = new Set(names.slice(0, 60));
+    if (!userId || wanted.size === 0) return out;
+    const assisted = await assistedNames(ctx, userId);
+    for (const name of wanted) out[name] = { best: null, assisted: assisted.has(name) };
+
+    const sessions = await ctx.db
+      .query("sessions")
+      .withIndex("by_user_ts", (q) => q.eq("userId", userId))
+      .order("desc")
+      .take(HISTORY_SCAN_CAP);
+    for (const s of sessions) {
+      if (s.type !== "strength" || !s.exercises) continue;
+      for (const ex of s.exercises) {
+        const entry = out[ex.name];
+        if (!entry || ex.cardio) continue;
+        for (const set of workingSets(ex.sets, entry.assisted)) {
+          if (
+            entry.best === null ||
+            (entry.assisted ? set.weight < entry.best : set.weight > entry.best)
+          ) {
+            entry.best = set.weight;
+          }
+        }
+      }
+    }
+    return out;
   },
 });
