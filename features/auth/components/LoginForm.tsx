@@ -34,7 +34,7 @@ export function LoginForm() {
             setError(
               flow === "signIn"
                 ? "Onjuist e-mailadres of wachtwoord."
-                : "Account aanmaken lukt niet. Probeer een ander e-mailadres."
+                : "Account aanmaken lukt niet. Controleer de toegangscode, of probeer een ander e-mailadres."
             );
           })
           .finally(() => setSubmitting(false));
@@ -66,6 +66,22 @@ export function LoginForm() {
           className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
       </div>
+      {flow === "signUp" && (
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[12.5px] font-semibold text-muted" htmlFor="signupCode">
+            Toegangscode
+          </label>
+          <input
+            id="signupCode"
+            name="signupCode"
+            type="password"
+            required
+            autoComplete="off"
+            className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          />
+          <p className="text-[12px] text-muted-2">Een nieuw account kan alleen met de code van de eigenaar.</p>
+        </div>
+      )}
       {error && <p className="text-sm text-danger">{error}</p>}
       <button
         type="submit"
