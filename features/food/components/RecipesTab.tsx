@@ -7,7 +7,7 @@ import { api } from "@/convex/_generated/api";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { divideNutrients, savedRecipeTotals } from "../lib/recipes";
-import { NutritionHeader, NutritionRow } from "./NutritionTable";
+import { NutritionTable } from "./NutritionTable";
 import { RecipeAddSheet } from "./RecipeAddSheet";
 import { RecipeEditorSheet } from "./RecipeEditorSheet";
 
@@ -50,28 +50,24 @@ export function RecipesTab({ day }: { day: string }) {
         <p className="py-10 text-center text-sm text-muted-2">Geen recepten gevonden.</p>
       ) : matches.length > 0 ? (
         <div className="rounded-card bg-surface px-5 pt-4 pb-1.5">
-          <p className="mb-3 text-[13px] text-muted md:hidden">Alle waarden per portie. Tik op een recept om het toe te voegen.</p>
-          <NutritionHeader caption="Per portie" />
-          <ul>
-            {matches.map((r) => (
-              <NutritionRow
-                key={r._id}
-                title={r.name}
-                meta={`${r.items.length} ingr.`}
-                values={divideNutrients(savedRecipeTotals(r), r.servings)}
-                onClick={() =>
-                  push(
-                    "food-recipe-add",
-                    <RecipeAddSheet
-                      recipe={r}
-                      day={day}
-                      onEdit={() => replace("food-recipe-edit", <RecipeEditorSheet existing={r} />)}
-                    />
-                  )
-                }
-              />
-            ))}
-          </ul>
+          <p className="mb-3 text-[13px] text-muted">Tik op een recept om het toe te voegen.</p>
+          <NutritionTable
+            firstLabel="Per portie"
+            rows={matches.map((r) => ({
+              key: r._id,
+              title: r.name,
+              values: divideNutrients(savedRecipeTotals(r), r.servings),
+              onOpen: () =>
+                push(
+                  "food-recipe-add",
+                  <RecipeAddSheet
+                    recipe={r}
+                    day={day}
+                    onEdit={() => replace("food-recipe-edit", <RecipeEditorSheet existing={r} />)}
+                  />
+                ),
+            }))}
+          />
         </div>
       ) : null}
 
