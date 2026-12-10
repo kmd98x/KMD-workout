@@ -24,7 +24,8 @@ const INSTRUCTIONS = `Dit is het voedingsdagboek in de app "KMD's Workout" van d
 - Zonder etiket (foto, restaurant, oliebol): geef per100g of totals voor de gegeten hoeveelheid.
 - estimated gaat over het GEWICHT: true als de hoeveelheid geschat is (niet gewogen, bijv. hoeveel van een burger), false als de gebruiker het gewogen heeft of het van de verpakking komt (bijv. "250 g friet", "hele pak"). De app zet dan "ca." voor het gewicht.
 - Let op porties: deelt de gebruiker een maaltijd, reken dan alleen het eigen deel.
-- Laat de gebruiker de lijst zien en vraag om bevestiging voordat je add_food_entries aanroept. Controleer na afloop met get_food_day.`;
+- Regels met valuesMissing heeft de gebruiker zelf ingetypt met alleen naam en gewicht. Vraagt de gebruiker om die aan te vullen, schat dan de waarden en gebruik update_food_entry (per100g of totals).
+- Laat de gebruiker de lijst zien en vraag om bevestiging voordat je iets toevoegt of wijzigt. Controleer na afloop met get_food_day.`;
 
 const nutrientSchema = (what: string) => ({
   type: "object",
@@ -126,6 +127,28 @@ const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   {
+    name: "update_food_entry",
+    title: "Regel in het dagboek aanpassen",
+    description:
+      "Past één regel aan met het entryId uit get_food_day: naam, gewicht, categorie, of de voedingswaarden (per100g of totals). Gebruik dit ook om regels met valuesMissing aan te vullen. Velden die je weglaat blijven zoals ze waren.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        entryId: { type: "string" },
+        name: { type: "string", minLength: 1 },
+        grams: { type: "number", exclusiveMinimum: 0, maximum: 5000, description: "Nieuwe hoeveelheid in gram (bij vocht: ml)." },
+        group: { type: "string", enum: [...FOOD_GROUP_KEYS] },
+        isRedMeat: { type: "boolean" },
+        estimated: { type: "boolean", description: "true als het gewicht geschat is (niet gewogen)." },
+        per100g: nutrientSchema("Voedingswaarden per 100 g (of 100 ml)."),
+        totals: nutrientSchema("Voedingswaarden voor de gegeten hoeveelheid."),
+      },
+      required: ["entryId"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: "delete_food_entry",
     title: "Regel uit het dagboek verwijderen",
     description: "Verwijdert één regel uit het dagboek, met het entryId uit get_food_day. Alleen doen als de gebruiker erom vraagt.",
@@ -210,6 +233,25 @@ async function callTool(ctx: ActionCtx, userId: Id<"users">, name: string, args:
     }
     case "add_food_entries":
       return ctx.runMutation(internal.connector.toolAddEntries, { userId, ...addArgs(args) });
+    case "update_food_entry": {
+      const grams = args.grams === undefined ? undefined : Number(args.grams);
+      if (grams !== undefined && (!Number.isFinite(grams) || grams <= 0 || grams > 5000))
+        throw new InputError(`"grams" moet tussen 0 en 5000 liggen.`);
+      const group = args.group === undefined ? undefined : str(args.group, "group");
+      if (group !== undefined && !(FOOD_GROUP_KEYS as readonly string[]).includes(group))
+        throw new InputError(`Onbekende group "${group}".`);
+      return ctx.runMutation(internal.connector.toolUpdateEntry, {
+        userId,
+        entryId: str(args.entryId, "entryId"),
+        name: args.name === undefined ? undefined : str(args.name, "name"),
+        grams,
+        group: group as (typeof FOOD_GROUP_KEYS)[number] | undefined,
+        isRedMeat: typeof args.isRedMeat === "boolean" ? args.isRedMeat : undefined,
+        estimated: typeof args.estimated === "boolean" ? args.estimated : undefined,
+        per100g: nutrientsArg(args.per100g, "per100g"),
+        totals: nutrientsArg(args.totals, "totals"),
+      });
+    }
     case "delete_food_entry":
       return ctx.runMutation(internal.connector.toolDeleteEntry, { userId, entryId: str(args.entryId, "entryId") });
     default:

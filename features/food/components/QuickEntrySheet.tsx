@@ -3,6 +3,7 @@
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
+import type { Doc } from "@/convex/_generated/dataModel";
 import { Chip } from "@/shared/ui/Chip";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
@@ -31,35 +32,44 @@ const FIELDS: { key: NutrientKey; label: string; unit: string }[] = [
   { key: "saturatedFat", label: "Verzadigd vet", unit: "g" },
 ];
 
+type Basis = "per100" | "total" | "unknown";
+
 const inputClass =
   "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
 const labelClass = "mb-1.5 block text-[12.5px] font-semibold text-muted";
+const toInput = (n: number) => (n ? String(Math.round(n * 100) / 100).replace(".", ",") : "");
 
-/** Add something that isn't in the product list, like an oliebol, by typing
- * its name and the values for what you ate. */
+/** Add (or correct) something that isn't in the product list, like a burger
+ * or an oliebol: a name and an amount, plus the nutrition values if you
+ * know them — per 100 g, for what you ate, or not at all yet. */
 export function QuickEntrySheet({
   day,
   initialMoment,
-  initialName = "",
+  entry,
 }: {
   day: string;
-  initialMoment: MomentKey;
-  initialName?: string;
+  initialMoment?: MomentKey;
+  /** Edit this typed-in diary entry instead of adding a new one. */
+  entry?: Doc<"foodEntries">;
 }) {
   const { pop } = useSheet();
   const addCustomEntry = useMutation(api.food.addCustomEntry);
-  const [name, setName] = useState(initialName);
-  const [grams, setGrams] = useState("");
+  const updateCustomEntry = useMutation(api.food.updateCustomEntry);
+  const [name, setName] = useState(entry?.productName ?? "");
+  const [grams, setGrams] = useState(entry ? toInput(entry.grams) : "");
   const [values, setValues] = useState<Record<NutrientKey, string>>(
-    () => Object.fromEntries(NUTRIENT_KEYS.map((k) => [k, ""])) as Record<NutrientKey, string>
+    () =>
+      Object.fromEntries(
+        NUTRIENT_KEYS.map((k) => [k, entry && !entry.valuesMissing ? toInput(entry[k]) : ""])
+      ) as Record<NutrientKey, string>
   );
-  const [moment, setMoment] = useState<MomentKey>(initialMoment);
-  const [group, setGroup] = useState<FoodGroupKey | null>(null);
-  const [isRedMeat, setIsRedMeat] = useState(false);
-  const [estimated, setEstimated] = useState(true);
-  // Values from a label or website are usually per 100 g; for something
-  // like one oliebol you may only know the total.
-  const [basis, setBasis] = useState<"per100" | "total">("per100");
+  const [moment, setMoment] = useState<MomentKey>(entry?.moment ?? initialMoment ?? "dinner");
+  const [group, setGroup] = useState<FoodGroupKey | null>(entry?.group ?? null);
+  const [isRedMeat, setIsRedMeat] = useState(entry?.isRedMeat ?? false);
+  const [estimated, setEstimated] = useState(entry ? entry.estimated === true : true);
+  // A new entry starts on "per 100 g" (labels and websites list that); an
+  // existing one already holds the values for what was eaten.
+  const [basis, setBasis] = useState<Basis>(entry ? "total" : "per100");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -73,22 +83,35 @@ export function QuickEntrySheet({
     if (!(n >= 0)) badField = f.label;
     else typed[f.key] = n;
   }
+  const valuesKnown = basis !== "unknown";
   // What ends up in the diary: the values for the amount eaten.
   const totals = basis === "per100" ? scaleNutrients(typed, amount > 0 ? amount : 0) : typed;
   const unit = group ? FOOD_GROUPS[group].unit : "g";
 
   async function save() {
     if (saving) return;
-    if (!name.trim()) return setError("Geef het een naam, bijv. oliebol.");
+    if (!name.trim()) return setError("Geef het een naam, bijv. burger.");
     if (!(amount > 0)) return setError("Vul in hoeveel gram (of ml) je hebt gegeten.");
     if (!group) return setError("Kies een categorie.");
-    if (badField) return setError(`${badField}: dat is geen geldig getal.`);
-    if (typed.kcal === 0) return setError("Vul in elk geval de calorieën in.");
-    const nutrients = totals;
+    if (valuesKnown && badField) return setError(`${badField}: dat is geen geldig getal.`);
+    if (valuesKnown && typed.kcal === 0)
+      return setError("Vul in elk geval de calorieën in, of kies “Weet ik niet”.");
     setSaving(true);
     setError(null);
+    const args = {
+      date: entry?.date ?? day,
+      moment,
+      group,
+      isRedMeat,
+      name,
+      grams: amount,
+      estimated,
+      valuesKnown,
+      ...(valuesKnown ? totals : emptyNutrients()),
+    };
     try {
-      await addCustomEntry({ date: day, moment, group, isRedMeat, name, grams: amount, estimated, ...nutrients });
+      if (entry) await updateCustomEntry({ id: entry._id, ...args });
+      else await addCustomEntry(args);
       pop();
     } catch {
       setError("Opslaan is niet gelukt. Controleer je verbinding en probeer het opnieuw.");
@@ -98,8 +121,8 @@ export function QuickEntrySheet({
 
   return (
     <div className="p-4">
-      <SheetHeader title="Zelf invullen" onClose={pop} />
-      <p className="-mt-2 mb-4 text-center text-[12.5px] text-muted">{formatLongDay(day)}</p>
+      <SheetHeader title={entry ? "Aanpassen" : "Zelf invullen"} onClose={pop} />
+      <p className="-mt-2 mb-4 text-center text-[12.5px] text-muted">{formatLongDay(entry?.date ?? day)}</p>
 
       <label htmlFor="q-name" className={labelClass}>
         Wat heb je gegeten?
@@ -109,7 +132,7 @@ export function QuickEntrySheet({
         type="text"
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Bijv. oliebol met amandelspijs"
+        placeholder="Bijv. burger of oliebol"
         className={`${inputClass} mb-4`}
       />
 
@@ -141,11 +164,12 @@ export function QuickEntrySheet({
       </label>
 
       <div className={labelClass}>Voedingswaarden</div>
-      <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
+      <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-surface p-1">
         {(
           [
             ["per100", `Per 100 ${unit}`],
             ["total", "Voor wat ik at"],
+            ["unknown", "Weet ik niet"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -153,7 +177,7 @@ export function QuickEntrySheet({
             type="button"
             onClick={() => setBasis(id)}
             aria-pressed={basis === id}
-            className={`rounded-lg py-2 text-[13px] font-semibold ${
+            className={`rounded-lg px-1 py-2 text-[12.5px] font-semibold ${
               basis === id ? "bg-surface-2 text-ink" : "text-muted"
             }`}
           >
@@ -161,41 +185,51 @@ export function QuickEntrySheet({
           </button>
         ))}
       </div>
-      <div className="mb-1 grid grid-cols-2 gap-x-3 gap-y-2.5">
-        {FIELDS.map((f) => (
-          <div key={f.key}>
-            <label htmlFor={`q-${f.key}`} className="mb-1 block text-[12px] text-muted">
-              {f.label}
-            </label>
-            <div className="flex items-center rounded-xl border border-line bg-surface focus-within:border-blue">
-              <input
-                id={`q-${f.key}`}
-                type="text"
-                inputMode="decimal"
-                value={values[f.key]}
-                onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
-                placeholder="0"
-                className="min-w-0 flex-1 bg-transparent py-2.5 pl-3 text-base outline-none placeholder:text-muted-2"
-              />
-              <span className="pr-3 text-[12.5px] text-muted">{f.unit}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="mb-4 text-[11.5px] text-muted-2">Leeg laten telt als 0.</p>
 
-      {basis === "per100" && amount > 0 && typed.kcal > 0 && (
-        <div className="mb-4 rounded-xl bg-surface px-3.5 py-3 text-[13px] tabular-nums">
-          <span className="text-muted">
-            Voor {estimated ? "ca. " : ""}
-            {formatAmount(amount, 1)} {unit}:{" "}
-          </span>
-          <b>{formatAmount(totals.kcal)} kcal</b>
-          <span className="text-muted">
-            {" "}
-            · E {formatAmount(totals.protein, 1)} · K {formatAmount(totals.carbs, 1)} · V {formatAmount(totals.fat, 1)}
-          </span>
-        </div>
+      {basis === "unknown" ? (
+        <p className="mb-5 rounded-xl bg-surface px-3.5 py-3 text-[13px] leading-snug text-muted">
+          Prima: dan zet je alleen de naam en het gewicht in je dagboek. Bij de regel staat &ldquo;waarden
+          ontbreken&rdquo; en hij telt nog niet mee in je totalen. Tik er later op om de waarden in te vullen, of vraag
+          Claude via de koppeling: &ldquo;vul mijn ontbrekende voedingswaarden aan&rdquo;.
+        </p>
+      ) : (
+        <>
+          <div className="mb-1 grid grid-cols-2 gap-x-3 gap-y-2.5">
+            {FIELDS.map((f) => (
+              <div key={f.key}>
+                <label htmlFor={`q-${f.key}`} className="mb-1 block text-[12px] text-muted">
+                  {f.label}
+                </label>
+                <div className="flex items-center rounded-xl border border-line bg-surface focus-within:border-blue">
+                  <input
+                    id={`q-${f.key}`}
+                    type="text"
+                    inputMode="decimal"
+                    value={values[f.key]}
+                    onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
+                    placeholder="0"
+                    className="min-w-0 flex-1 bg-transparent py-2.5 pl-3 text-base outline-none placeholder:text-muted-2"
+                  />
+                  <span className="pr-3 text-[12.5px] text-muted">{f.unit}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mb-4 text-[11.5px] text-muted-2">Leeg laten telt als 0.</p>
+          {basis === "per100" && amount > 0 && typed.kcal > 0 && (
+            <div className="mb-4 rounded-xl bg-surface px-3.5 py-3 text-[13px] tabular-nums">
+              <span className="text-muted">
+                Voor {estimated ? "ca. " : ""}
+                {formatAmount(amount, 1)} {unit}:{" "}
+              </span>
+              <b>{formatAmount(totals.kcal)} kcal</b>
+              <span className="text-muted">
+                {" "}
+                · E {formatAmount(totals.protein, 1)} · K {formatAmount(totals.carbs, 1)} · V {formatAmount(totals.fat, 1)}
+              </span>
+            </div>
+          )}
+        </>
       )}
 
       <div className={labelClass}>Moment</div>
@@ -234,7 +268,7 @@ export function QuickEntrySheet({
         disabled={saving}
         className="mt-4 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-50"
       >
-        {saving ? "Opslaan…" : `Toevoegen aan ${MOMENT_LABEL[moment]}`}
+        {saving ? "Opslaan…" : entry ? "Wijzigingen opslaan" : `Toevoegen aan ${MOMENT_LABEL[moment]}`}
       </button>
     </div>
   );

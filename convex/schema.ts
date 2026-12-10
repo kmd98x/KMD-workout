@@ -177,6 +177,10 @@ export default defineSchema({
     // True when the amount (grams) is an estimate, not weighed — e.g. how
     // much of a burger was eaten. Shown as "ca. 150 g" in the diary.
     estimated: v.optional(v.boolean()),
+    // True when only the name and amount were typed in and the nutrition
+    // values are still unknown (stored as 0 until filled in by the user or
+    // by Claude through the connector).
+    valuesMissing: v.optional(v.boolean()),
     legacyId: v.optional(v.number()),
     createdAt: v.number(),
   })

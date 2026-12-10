@@ -245,37 +245,71 @@ export const updateEntry = mutation({
   },
 });
 
-/** Something that isn't in the product list (e.g. an oliebol on the
- * weekend): name, amount and the values for that amount, typed in by hand.
- * Marked as an estimate unless the user says the values are exact. */
+const customEntryArgs = {
+  date: v.string(),
+  moment: foodMoment,
+  group: foodGroup,
+  isRedMeat: v.boolean(),
+  name: v.string(),
+  grams: v.number(),
+  /** The amount (grams) is estimated, not weighed: "ca. 150 g". */
+  estimated: v.boolean(),
+  /** false = only name and amount are known; values get filled in later. */
+  valuesKnown: v.boolean(),
+  ...nutrientFields,
+};
+
+function customEntryFields(a: {
+  date: string;
+  moment: Doc<"foodEntries">["moment"];
+  group: NonNullable<Doc<"foodEntries">["group"]>;
+  isRedMeat: boolean;
+  name: string;
+  grams: number;
+  estimated: boolean;
+  valuesKnown: boolean;
+} & Nutrients) {
+  checkDate(a.date);
+  const name = a.name.trim();
+  if (!name) throw new Error("Give it a name.");
+  if (!(a.grams > 0) || a.grams > 5000) throw new Error("Enter an amount greater than 0.");
+  const values = a.valuesKnown ? cleanNutrients(a) : cleanNutrients({ kcal: 0, fat: 0, saturatedFat: 0, carbs: 0, sugar: 0, protein: 0 });
+  return {
+    date: a.date,
+    moment: a.moment,
+    group: a.group,
+    isRedMeat: a.group === "meat" && a.isRedMeat,
+    productName: name.slice(0, 120),
+    grams: a.grams,
+    ...values,
+    estimated: a.estimated || undefined,
+    valuesMissing: a.valuesKnown ? undefined : true,
+  };
+}
+
+/** Something that isn't in the product list (e.g. a burger on the weekend):
+ * name and amount, plus the values if they're known. */
 export const addCustomEntry = mutation({
-  args: {
-    date: v.string(),
-    moment: foodMoment,
-    group: foodGroup,
-    isRedMeat: v.boolean(),
-    name: v.string(),
-    grams: v.number(),
-    estimated: v.boolean(),
-    ...nutrientFields,
-  },
-  handler: async (ctx, { date, moment, group, isRedMeat, name, grams, estimated, ...nutrients }) => {
+  args: customEntryArgs,
+  handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
-    checkDate(date);
-    const trimmed = name.trim();
-    if (!trimmed) throw new Error("Give it a name.");
-    if (!(grams > 0) || grams > 5000) throw new Error("Enter an amount greater than 0.");
-    return ctx.db.insert("foodEntries", {
+    return ctx.db.insert("foodEntries", { userId, ...customEntryFields(args), createdAt: Date.now() });
+  },
+});
+
+/** Edit a typed-in entry, e.g. to fill in values that were missing. The
+ * entry is detached from any product, since its values are now its own. */
+export const updateCustomEntry = mutation({
+  args: { id: v.id("foodEntries"), ...customEntryArgs },
+  handler: async (ctx, { id, ...args }) => {
+    const userId = await requireUserId(ctx);
+    const entry = await ctx.db.get(id);
+    if (!entry || entry.userId !== userId) throw new Error("Entry not found");
+    await ctx.db.replace(id, {
       userId,
-      date,
-      moment,
-      group,
-      isRedMeat: group === "meat" && isRedMeat,
-      productName: trimmed.slice(0, 120),
-      grams,
-      ...cleanNutrients(nutrients),
-      estimated: estimated || undefined,
-      createdAt: Date.now(),
+      ...customEntryFields(args),
+      legacyId: entry.legacyId,
+      createdAt: entry.createdAt,
     });
   },
 });

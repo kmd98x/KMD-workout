@@ -146,6 +146,7 @@ function describeDay(date: string, entries: Doc<"foodEntries">[], limits: Nutrie
             amount: `${e.estimated ? "ca. " : ""}${round(e.grams)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`,
             category: e.group ? FOOD_GROUPS[e.group].label : null,
             weightEstimated: e.estimated === true,
+            valuesMissing: e.valuesMissing === true,
             ...shortNutrients(e),
           })),
       }))
@@ -267,6 +268,67 @@ export const toolAddEntries = internalMutation({
       added,
       addedTotal: shortNutrients(sumNutrients(entries.filter((e) => added.some((a) => a.entryId === e._id)))),
       day: describeDay(date, entries, await limitsFor(ctx, userId)),
+    };
+  },
+});
+
+/** Correct one diary entry: name, amount, category, or its values (e.g. to
+ * fill in an entry the user typed in without nutrition values). */
+export const toolUpdateEntry = internalMutation({
+  args: {
+    userId: v.id("users"),
+    entryId: v.string(),
+    name: v.optional(v.string()),
+    grams: v.optional(v.number()),
+    group: v.optional(foodGroup),
+    isRedMeat: v.optional(v.boolean()),
+    estimated: v.optional(v.boolean()),
+    per100g: v.optional(nutrientsArg),
+    totals: v.optional(nutrientsArg),
+  },
+  handler: async (ctx, { userId, entryId, name, grams, group, isRedMeat, estimated, per100g, totals }) => {
+    const id = ctx.db.normalizeId("foodEntries", entryId);
+    const entry = id ? await ctx.db.get(id) : null;
+    if (!entry || entry.userId !== userId) throw new Error(`No diary entry with id "${entryId}".`);
+    const newGrams = grams ?? entry.grams;
+    let values: Nutrients;
+    let valuesMissing = entry.valuesMissing === true;
+    if (per100g) {
+      values = scaleNutrients(per100g, newGrams);
+      valuesMissing = false;
+    } else if (totals) {
+      values = nutrientsOf(totals);
+      valuesMissing = false;
+    } else if (grams !== undefined && entry.grams > 0 && !valuesMissing) {
+      // Same food, different amount: scale the values along.
+      const per100 = {} as Nutrients;
+      for (const k of NUTRIENT_KEYS) per100[k] = (entry[k] * 100) / entry.grams;
+      values = scaleNutrients(per100, newGrams);
+    } else {
+      values = nutrientsOf(entry);
+    }
+    const newGroup = group ?? entry.group;
+    // Values typed in here belong to this entry alone, not to a product.
+    const detach = per100g !== undefined || totals !== undefined;
+    await ctx.db.patch(entry._id, {
+      productName: name?.trim() ? name.trim().slice(0, 120) : entry.productName,
+      grams: Math.round(newGrams * 100) / 100,
+      group: newGroup,
+      isRedMeat: newGroup === "meat" && (isRedMeat ?? entry.isRedMeat),
+      ...values,
+      estimated: (estimated ?? entry.estimated) || undefined,
+      valuesMissing: valuesMissing || undefined,
+      productId: detach ? undefined : entry.productId,
+    });
+    const updated = (await ctx.db.get(entry._id))!;
+    return {
+      updated: {
+        entryId,
+        name: updated.productName,
+        amount: `${updated.estimated ? "ca. " : ""}${round(updated.grams)} g`,
+        valuesMissing: updated.valuesMissing === true,
+        ...shortNutrients(updated),
+      },
     };
   },
 });
