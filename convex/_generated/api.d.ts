@@ -19,6 +19,8 @@ import type * as lib_sessionAnalysis from "../lib/sessionAnalysis.js";
 import type * as logging from "../logging.js";
 import type * as mcp from "../mcp.js";
 import type * as measurements from "../measurements.js";
+import type * as oauth from "../oauth.js";
+import type * as oauthHttp from "../oauthHttp.js";
 import type * as profile from "../profile.js";
 import type * as progress from "../progress.js";
 import type * as stats from "../stats.js";
@@ -42,6 +44,8 @@ declare const fullApi: ApiFromModules<{
   logging: typeof logging;
   mcp: typeof mcp;
   measurements: typeof measurements;
+  oauth: typeof oauth;
+  oauthHttp: typeof oauthHttp;
   profile: typeof profile;
   progress: typeof progress;
   stats: typeof stats;

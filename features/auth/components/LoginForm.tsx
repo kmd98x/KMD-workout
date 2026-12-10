@@ -4,7 +4,7 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function LoginForm() {
+export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
   const { signIn } = useAuthActions();
   const router = useRouter();
   const [flow, setFlow] = useState<"signIn" | "signUp">("signIn");
@@ -28,7 +28,8 @@ export function LoginForm() {
             // can leave the URL/history stuck on /login (home renders, but
             // usePathname() still reports /login, hiding BottomNav) until a
             // manual reload. A real client navigation avoids the race.
-            router.replace("/");
+            if (onSignedIn) onSignedIn();
+            else router.replace("/");
           })
           .catch(() => {
             setError(
