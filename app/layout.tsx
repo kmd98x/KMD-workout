@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/features/i18n/LanguageSwitcher";
+import { WorkoutDraftRestorer } from "@/features/logging/components/WorkoutDraftRestorer";
 import { ActiveWorkoutProvider } from "@/features/logging/context/ActiveWorkoutContext";
 import { BottomNav } from "@/shared/ui/BottomNav";
 import { ConvexClientProvider } from "@/shared/ui/ConvexClientProvider";
@@ -67,6 +68,7 @@ export default async function RootLayout({
 						<ConvexClientProvider>
 							<SheetHost>
 								<ActiveWorkoutProvider>
+									<WorkoutDraftRestorer />
 									<div className="mx-auto w-full max-w-130 px-4.5 pt-5 pb-30 md:max-w-180 lg:max-w-250 xl:max-w-280">
 										<LanguageSwitcher />
 										{children}
