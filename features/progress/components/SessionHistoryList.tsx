@@ -1,18 +1,14 @@
 "use client";
 
 import { usePaginatedQuery } from "convex/react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
-import { useDateText } from "@/features/i18n/useDateText";
-import { intensityKey } from "@/features/logging/intensity";
-import { formatDuration } from "@/shared/lib/date";
+import { intensityLabel } from "@/features/logging/lib/intensity";
+import { formatDate, formatDuration } from "@/shared/lib/date";
 import { CardioIcon, StrengthIcon } from "@/shared/ui/icons";
 
 export function SessionHistoryList() {
-  const t = useTranslations("progress");
-  const common = useTranslations("common");
   const { results, status, loadMore } = usePaginatedQuery(
     api.logging.listRecentSessions,
     {},
@@ -26,7 +22,7 @@ export function SessionHistoryList() {
   if (results.length === 0) {
     return (
       <div className="py-8 text-center text-[14px] text-muted-2">
-        {t("noSessions")}
+        Nog geen trainingen.
       </div>
     );
   }
@@ -42,7 +38,7 @@ export function SessionHistoryList() {
           onClick={() => loadMore(20)}
           className="mt-1 w-full rounded-xl bg-surface py-3 text-[13.5px] font-bold text-blue"
         >
-          {common("loadMore")}
+          Meer laden
         </button>
       )}
       {status === "LoadingMore" && (
@@ -53,17 +49,10 @@ export function SessionHistoryList() {
 }
 
 function SessionRow({ session }: { session: Doc<"sessions"> }) {
-  const logging = useTranslations("logging");
-  const progress = useTranslations("progress");
-  const cardioLabel = useTranslations("cardio");
-  const intensityLabel = useTranslations("intensity");
-  const dates = useDateText();
   const isStrength = session.type === "strength";
   const title = isStrength
-    ? (session.routineName ?? logging("defaultTitle"))
-    : session.cardioType
-      ? cardioLabel(session.cardioType as "Walking")
-      : logging("cardio");
+    ? (session.routineName ?? "Training")
+    : (session.cardioType ?? "Cardio");
 
   let desc: string;
   if (isStrength) {
@@ -74,15 +63,13 @@ function SessionRow({ session }: { session: Doc<"sessions"> }) {
     );
     desc = [
       session.durationSec ? formatDuration(session.durationSec) : null,
-      progress("exerciseCount", { count: exercises.length }),
-      progress("setCount", { count: setCount }),
+      `${exercises.length} ${exercises.length === 1 ? "oefening" : "oefeningen"}`,
+      `${setCount} ${setCount === 1 ? "set" : "sets"}`,
     ]
       .filter(Boolean)
       .join(" · ");
   } else {
-    desc = `${logging("minutesValue", { count: session.duration ?? 0 })} · ${
-      session.intensity ? intensityLabel(intensityKey(session.intensity)) : ""
-    }`;
+    desc = `${session.duration} min · ${intensityLabel(session.intensity, true)}`;
   }
 
   return (
@@ -102,7 +89,7 @@ function SessionRow({ session }: { session: Doc<"sessions"> }) {
       <div className="min-w-0 flex-1">
         <div className="truncate text-[14.5px] font-bold text-ink">{title}</div>
         <div className="truncate text-[12px] text-muted-2">
-          {dates.formatDate(session.ts)} &middot; {desc}
+          {formatDate(session.ts)} &middot; {desc}
         </div>
       </div>
       <span className="text-lg text-muted-2">&rsaquo;</span>

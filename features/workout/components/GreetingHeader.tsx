@@ -1,7 +1,4 @@
-"use client";
-
-import { useTranslations } from "next-intl";
-import { useDateText } from "@/features/i18n/useDateText";
+import { greeting } from "@/shared/lib/date";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { MonthOverview } from "./MonthOverview";
 
@@ -10,20 +7,18 @@ export function GreetingHeader({
 }: {
   sessionsThisWeek: number | undefined;
 }) {
-  const t = useTranslations("workout");
-  const dates = useDateText();
   const sub =
     sessionsThisWeek === undefined
       ? undefined
       : sessionsThisWeek === 0
-        ? t("noneThisWeek")
+        ? "Nog geen trainingen deze week — en dat is oké."
         : sessionsThisWeek === 1
-          ? t("oneThisWeek")
-          : t("manyThisWeek", { count: sessionsThisWeek });
+          ? "1 training deze week. Mooi begin."
+          : `${sessionsThisWeek} trainingen deze week. Goed bezig.`;
 
   return (
     <div className="rounded-card bg-surface p-5">
-      <h2 className="text-[23px] font-bold">{dates.greeting()}.</h2>
+      <h2 className="text-[23px] font-bold">{greeting()}.</h2>
       {sub === undefined ? (
         <Skeleton className="mt-1.5 h-4 w-40" />
       ) : (

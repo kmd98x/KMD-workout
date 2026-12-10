@@ -28,6 +28,13 @@ export function todayKey(d: Date = new Date()): string {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 
+export function greeting(hour: number = new Date().getHours()): string {
+  if (hour < 6) return "Nog wakker?";
+  if (hour < 12) return "Goedemorgen";
+  if (hour < 18) return "Goedemiddag";
+  return "Goedenavond";
+}
+
 function pad(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
 }
@@ -52,54 +59,48 @@ export function formatDuration(totalSeconds: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
 
-export type RelativeDateLabels = { today: string; yesterday: string };
+const DAY_NAMES = ["zo", "ma", "di", "wo", "do", "vr", "za"];
+const MONTH_NAMES = [
+  "jan", "feb", "mrt", "apr", "mei", "jun",
+  "jul", "aug", "sep", "okt", "nov", "dec",
+];
 
-/** "Today", "Yesterday", or a short weekday date in `locale`. */
-export function formatDate(
-  ts: number,
-  locale = "en",
-  labels: RelativeDateLabels = { today: "Today", yesterday: "Yesterday" },
-): string {
+/** "Vandaag", "Gisteren", or "wo 12 jul". */
+export function formatDate(ts: number): string {
   const d = new Date(ts);
   const now = new Date();
   const yesterday = new Date(now.getTime() - 86400000);
-  if (todayKey(d) === todayKey(now)) return labels.today;
-  if (todayKey(d) === todayKey(yesterday)) return labels.yesterday;
-  return new Intl.DateTimeFormat(locale, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  }).format(d);
+  if (todayKey(d) === todayKey(now)) return "Vandaag";
+  if (todayKey(d) === todayKey(yesterday)) return "Gisteren";
+  return `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`;
 }
 
-/** Compact date for chart axis ticks. */
-export function formatShortDate(ts: number, locale = "en"): string {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(new Date(ts));
+/** "12 jul" — compact, non-relative date for chart axis ticks. */
+export function formatShortDate(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`;
 }
 
-/** Weekday, date, and time, in `locale`. */
-export function formatFullDate(ts: number, locale = "en"): string {
-  return new Intl.DateTimeFormat(locale, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(ts));
+/** "wo 12 jul 2026, 9:04". */
+export function formatFullDate(ts: number): string {
+  const d = new Date(ts);
+  return `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}, ${d.getHours()}:${pad(d.getMinutes())}`;
 }
 
-/** Monday–Sunday range for the Statistics week nav. */
-export function formatWeekRange(weekStartTs: number, locale = "en"): string {
+/** "12 jul – 18 jul" for the Statistics tab's week nav (Monday–Sunday). */
+export function formatWeekRange(weekStartTs: number): string {
   const start = new Date(weekStartTs);
   const end = new Date(weekStartTs + 6 * 86400000);
-  const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-  return `${fmt.format(start)} – ${fmt.format(end)}`;
+  return `${start.getDate()} ${MONTH_NAMES[start.getMonth()]} – ${end.getDate()} ${MONTH_NAMES[end.getMonth()]}`;
 }
 
-/** Month title for the workout home calendar. */
-export function formatMonthTitle(monthStartTs: number, locale = "en"): string {
-  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(
-    new Date(monthStartTs),
-  );
+const MONTH_NAMES_FULL = [
+  "Januari", "Februari", "Maart", "April", "Mei", "Juni",
+  "Juli", "Augustus", "September", "Oktober", "November", "December",
+];
+
+/** "Juli 2026" for the Workout home screen's month overview header. */
+export function formatMonthTitle(monthStartTs: number): string {
+  const d = new Date(monthStartTs);
+  return `${MONTH_NAMES_FULL[d.getMonth()]} ${d.getFullYear()}`;
 }

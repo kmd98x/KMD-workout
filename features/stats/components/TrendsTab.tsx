@@ -1,16 +1,12 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import { useTranslations } from "next-intl";
 import { api } from "@/convex/_generated/api";
-import { RADAR_AXES, type RadarAxis } from "@/features/exercises/library/library";
+import { nl } from "@/features/exercises/library/library";
 import { startOfWeek } from "@/shared/lib/date";
 import { RadarChart } from "@/shared/charts/RadarChart";
 
 export function TrendsTab() {
-  const t = useTranslations("stats");
-  const logging = useTranslations("logging");
-  const groups = useTranslations("groups");
   const currentWeekStartTs = startOfWeek().getTime();
   const data = useQuery(api.stats.getWeekTrends, { currentWeekStartTs });
 
@@ -19,42 +15,34 @@ export function TrendsTab() {
   }
 
   const axes = data.radar.axes.map((label) => ({
-    label: groups(asRadarAxis(label)),
+    label: nl(label),
     current: data.radar.current[label] ?? 0,
     previous: data.radar.previous[label] ?? 0,
   }));
 
   return (
     <div>
-      <div className="mb-2.5 text-center text-[13px] text-muted-2">{t("thisVsLast")}</div>
+      <div className="mb-2.5 text-center text-[13px] text-muted-2">Deze week vs. vorige week</div>
       <RadarChart axes={axes} />
 
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <TrendCard label={t("workouts")} current={data.current.workouts} previous={data.previous.workouts} />
+        <TrendCard label="Trainingen" current={data.current.workouts} previous={data.previous.workouts} />
         <TrendCard
-          label={logging("duration")}
+          label="Duur"
           current={Math.round(data.current.durationSec / 60)}
           previous={Math.round(data.previous.durationSec / 60)}
           unit=" min"
         />
         <TrendCard
-          label={logging("volume")}
+          label="Volume"
           current={Math.round(data.current.volume)}
           previous={Math.round(data.previous.volume)}
           unit=" kg"
         />
-        <TrendCard label={logging("sets")} current={data.current.sets} previous={data.previous.sets} />
+        <TrendCard label="Sets" current={data.current.sets} previous={data.previous.sets} />
       </div>
     </div>
   );
-}
-
-function asRadarAxis(label: string): RadarAxis {
-  const axis = RADAR_AXES.find((candidate) => candidate === label);
-  if (!axis) {
-    throw new Error(`Statistics radar has no translation for "${label}".`);
-  }
-  return axis;
 }
 
 function TrendCard({

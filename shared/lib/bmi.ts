@@ -7,7 +7,12 @@
 
 export type BmiCategory = "underweight" | "healthy" | "overweight" | "obesity";
 
-export type BmiInputError = "weightInvalid" | "heightInvalid";
+export const BMI_CATEGORY_LABEL: Record<BmiCategory, string> = {
+  underweight: "Ondergewicht",
+  healthy: "Gezond gewicht",
+  overweight: "Overgewicht",
+  obesity: "Obesitas",
+};
 
 /** WHO adult BMI thresholds (kg/m²), checked in ascending order. */
 const ADULT_THRESHOLDS: { belowMax: number; category: BmiCategory }[] = [
@@ -32,13 +37,13 @@ export function calculateAdultBmi(weightKg: number, heightCm: number): number {
   return Math.round((weightKg / (heightM * heightM)) * 10) / 10;
 }
 
-/** Returns a message key when the inputs are invalid, else null. */
-export function validateBmiInputs(weightKg: number, heightCm: number): BmiInputError | null {
+/** Returns a user-facing error message if the inputs are invalid, else null. */
+export function validateBmiInputs(weightKg: number, heightCm: number): string | null {
   if (!Number.isFinite(weightKg) || weightKg <= 0) {
-    return "weightInvalid";
+    return "Vul een gewicht groter dan 0 in.";
   }
   if (!Number.isFinite(heightCm) || heightCm <= 0) {
-    return "heightInvalid";
+    return "Vul een lengte groter dan 0 in.";
   }
   return null;
 }

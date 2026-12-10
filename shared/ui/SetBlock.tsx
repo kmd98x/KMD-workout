@@ -1,7 +1,6 @@
 "use client";
 
 import { GripVertical } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { forwardRef } from "react";
 import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
 import { CheckIcon, ClockIcon } from "./icons";
@@ -79,8 +78,6 @@ export const SetBlock = forwardRef<
   },
   ref
 ) {
-  const t = useTranslations("sets");
-  const logging = useTranslations("logging");
   function updateSet(i: number, patch: Partial<DraftSet>) {
     const sets = exercise.sets.map((s, idx) =>
       idx === i ? { ...s, ...patch } : s
@@ -135,7 +132,7 @@ export const SetBlock = forwardRef<
           <button
             type="button"
             onPointerDown={onDragHandlePointerDown}
-            aria-label={t("reorder", { name: exercise.name })}
+            aria-label={`${exercise.name} verplaatsen`}
             className="touch-none p-1 text-muted-2 active:cursor-grabbing"
           >
             <GripVertical className="h-4.5 w-4.5" strokeWidth={2} />
@@ -161,7 +158,7 @@ export const SetBlock = forwardRef<
           type="button"
           onClick={onRemove}
           className="px-1.5 text-[19px] leading-none text-muted-2"
-          aria-label={t("remove", { name: exercise.name })}
+          aria-label={`${exercise.name} verwijderen`}
         >
           &times;
         </button>
@@ -170,7 +167,7 @@ export const SetBlock = forwardRef<
       {!collapsed && mode === "log" && (
         <textarea
           rows={1}
-          placeholder={t("notesPlaceholder")}
+          placeholder="Notitie toevoegen…"
           value={exercise.notes ?? ""}
           onChange={(e) => onChange({ ...exercise, notes: e.target.value })}
           className="mb-2.5 w-full resize-none bg-transparent text-base text-muted outline-none placeholder:text-muted-2"
@@ -180,8 +177,8 @@ export const SetBlock = forwardRef<
       {!collapsed && (exercise.cardio ? (
         <>
           <div className="mb-1.5 grid grid-cols-[24px_1fr_32px] gap-2 px-0.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-2">
-            <span className="text-center">{t("set")}</span>
-            <span className="text-center">{t("minutes")}</span>
+            <span className="text-center">Set</span>
+            <span className="text-center">Minuten</span>
             <span />
           </div>
           {exercise.sets.map((s, i) => (
@@ -198,7 +195,7 @@ export const SetBlock = forwardRef<
                   type="number"
                   min={0}
                   inputMode="numeric"
-                  placeholder={t("minPlaceholder")}
+                  placeholder="min"
                   value={s.min ?? ""}
                   onChange={(e) => updateSet(i, { min: e.target.value })}
                   className={`w-full min-w-0 rounded-xl border px-2 py-2.5 text-center text-base outline-none focus:border-blue ${
@@ -222,7 +219,11 @@ export const SetBlock = forwardRef<
           {exercise.name === "StairMaster" && (
             <div className="mt-3 flex gap-3 rounded-card border border-line bg-surface p-4 text-[13.5px] leading-snug text-muted">
               <ClockIcon />
-              <span>{logging("stairNote")}</span>
+              <span>
+                Zo&rsquo;n 20–30 minuten in een tempo waarin je nog kunt praten
+                houdt de stress laag. Voel je je eerder opgefokt dan moe? Dan
+                mag je ook eerder stoppen.
+              </span>
             </div>
           )}
         </>
@@ -231,10 +232,10 @@ export const SetBlock = forwardRef<
           <div
             className={`mb-1.5 grid ${setCols} gap-2 px-0.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-2`}
           >
-            <span className="text-center">{t("set")}</span>
-            {showPrevious && <span className="text-center">{t("previous")}</span>}
-            <span className="text-center">{t("kg")}</span>
-            <span className="text-center">{t("reps")}</span>
+            <span className="text-center">Set</span>
+            {showPrevious && <span className="text-center">Vorige</span>}
+            <span className="text-center">Kg</span>
+            <span className="text-center">Reps</span>
             <span />
           </div>
           {exercise.sets.map((s, i) => {
@@ -252,9 +253,11 @@ export const SetBlock = forwardRef<
                     className={`text-center text-xs font-bold ${
                       s.warmup ? "text-orange" : "text-muted-2"
                     }`}
-                    aria-label={s.warmup ? t("warmupOn") : t("warmupOff")}
+                    aria-label={
+                      s.warmup ? "Warming-upset — tik om er een gewone set van te maken" : "Tik om als warming-up te markeren"
+                    }
                   >
-                    {s.warmup ? t("warmupMark") : workingSetNumber[i]}
+                    {s.warmup ? "W" : workingSetNumber[i]}
                   </button>
                   {showPrevious && (
                     <span className="truncate text-center text-[13px] text-muted-2">
@@ -307,7 +310,7 @@ export const SetBlock = forwardRef<
           onClick={addSet}
           className="mt-1 w-full rounded-[10px] bg-surface-2 py-2.5 text-[13px] font-bold text-blue"
         >
-          {t("add")}
+          + Set
         </button>
       )}
     </div>
