@@ -1,0 +1,180 @@
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { computeFrame } from "/engine/frame.js";
+import { EX } from "/exercises/index.js";
+
+const q = new URLSearchParams(location.search);
+const SIZE = +(q.get("size") || 512);
+const FPS = +(q.get("fps") || 24);
+const BG = q.get("bg") || "#151516";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(SIZE, SIZE);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 50);
+
+const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x2a2a30, 1.35);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2.6);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -2.6; key.shadow.camera.right = 2.6;
+key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -2.6;
+key.shadow.camera.near = 0.1; key.shadow.camera.far = 14;
+key.shadow.bias = -0.0008; key.shadow.normalBias = 0.02;
+key.shadow.radius = 4;
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0x9fbfff, 1.6);
+scene.add(rim, rim.target);
+const fill = new THREE.DirectionalLight(0xfff4e6, 0.55);
+scene.add(fill, fill.target);
+
+// floor: soft glow + shadow catcher
+const glowTex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,255,255,0.10)");
+  gr.addColorStop(0.55, "rgba(255,255,255,0.04)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
+glow.rotation.x = -Math.PI / 2; glow.position.y = 0.0005; glow.scale.set(3.6, 3.6, 1);
+scene.add(glow);
+const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.5 }));
+shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true;
+scene.add(shadowFloor);
+
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+const MATS = {
+  skin: std("#dcd7ce", { roughness: 0.62 }),
+  hair: std("#a69f95", { roughness: 0.8 }),
+  m1: std("#6b9cf2", { roughness: 0.45, emissive: "#24489a", emissiveIntensity: 0.32 }),
+  m2: std("#b3c9ef", { roughness: 0.55 }),
+  steel: std("#c9cdd2", { roughness: 0.3, metalness: 0.35 }),
+  iron: std("#44464d", { roughness: 0.5, metalness: 0.15 }),
+  rubber: std("#3a3c43", { roughness: 0.75 }),
+  pad: std("#43454d", { roughness: 0.85 }),
+  frame: std("#7a7e87", { roughness: 0.45, metalness: 0.25 }),
+  cable: std("#d6d6d6", { roughness: 0.4 }),
+  rope: std("#bdb6a8", { roughness: 0.9 }),
+  band: std("#d8b76a", { roughness: 0.6 }),
+  wood: std("#57504a", { roughness: 0.8 }),
+  kb: std("#4b4d55", { roughness: 0.45, metalness: 0.2 }),
+  mat: std("#2a2b30", { roughness: 0.95 }),
+  ball: std("#5a5d66", { roughness: 0.8 }),
+  machine: std("#2f3137", { roughness: 0.6 }),
+};
+const unitSphere = new THREE.SphereGeometry(1, 30, 20);
+
+let group = null;
+let frames = [];
+let meshes = [];
+
+function setBasis(mesh, X, Y, Z, p) {
+  mesh.matrix.set(X[0], Y[0], Z[0], p[0], X[1], Y[1], Z[1], p[1], X[2], Y[2], Z[2], p[2], 0, 0, 0, 1);
+  mesh.matrixWorldNeedsUpdate = true;
+}
+const vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const vlen = (a) => Math.hypot(a[0], a[1], a[2]);
+const vscale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vnorm = (a) => vscale(a, 1 / (vlen(a) || 1));
+function perp(v) { const a = Math.abs(v[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]; return vnorm(vcross(v, a)); }
+
+function makeMesh(p) {
+  let geo;
+  if (p.k === "ell") geo = unitSphere;
+  else if (p.k === "cyl") geo = new THREE.CylinderGeometry(p.r2, p.r1, 1, 26, 1, false);
+  else if (p.k === "box") geo = new RoundedBoxGeometry(p.s[0], p.s[1], p.s[2], 3, Math.min(p.rr ?? 0.02, Math.min(...p.s) / 2 - 1e-4));
+  else if (p.k === "tor") geo = new THREE.TorusGeometry(p.R0, p.r, 12, 36);
+  const m = new THREE.Mesh(geo, MATS[p.m] || MATS.frame);
+  m.matrixAutoUpdate = false;
+  m.castShadow = p.m !== "mat";
+  m.receiveShadow = true;
+  return m;
+}
+function place(mesh, p) {
+  if (p.k === "ell") setBasis(mesh, vscale(p.R[0], p.r[0]), vscale(p.R[1], p.r[1]), vscale(p.R[2], p.r[2]), p.c);
+  else if (p.k === "cyl") {
+    const d = vsub(p.b, p.a); const L = vlen(d) || 1e-6; const Y = vscale(d, 1 / L);
+    const X = perp(Y); const Z = vcross(X, Y);
+    setBasis(mesh, X, vscale(Y, L), Z, [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2, (p.a[2] + p.b[2]) / 2]);
+  } else setBasis(mesh, p.R[0], p.R[1], p.R[2], p.c);
+}
+
+function camDir(az, el) {
+  const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180;
+  return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)];
+}
+
+window.list = () => EX.map((e) => ({ id: e.id, title: e.title, nl: e.nl, group: e.group, dur: e.dur || 2.8, muscles: e.muscles, equipment: e.equipment, hevy: e.hevy || [], aliases: e.aliases || [] }));
+
+window.load = (id, nOverride) => {
+  const ex = EX.find((e) => e.id === id);
+  if (!ex) throw new Error("unknown " + id);
+  const dur = ex.dur || 2.8;
+  const n = nOverride || Math.round(dur * FPS);
+  frames = [];
+  for (let i = 0; i < n; i++) frames.push(computeFrame(ex, i / n));
+  if (group) { scene.remove(group); group.traverse((o) => { if (o.geometry && o.geometry !== unitSphere) o.geometry.dispose(); }); }
+  group = new THREE.Group();
+  meshes = frames[0].prims.map((p) => { const m = makeMesh(p); group.add(m); return m; });
+  scene.add(group);
+
+  // camera fit
+  const cam = { az: 30, el: 8, zoom: 1, ...(ex.cam || {}) };
+  const d = camDir(cam.az, cam.el);
+  const r = vnorm(vcross([0, 1, 0], d));
+  const u = vcross(d, r);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+  let gx = 0, gz = 0, gn = 0;
+  for (const f of frames) for (const p of f.fit) {
+    const x = p[0] * r[0] + p[1] * r[1] + p[2] * r[2];
+    const y = p[0] * u[0] + p[1] * u[1] + p[2] * u[2];
+    const z = p[0] * d[0] + p[1] * d[1] + p[2] * d[2];
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+    gx += p[0]; gz += p[2]; gn++;
+  }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + (cam.dy || 0), cz = (z0 + z1) / 2;
+  const half = (Math.max(x1 - x0, y1 - y0) / 2) * 1.13 / cam.zoom;
+  const fov = (camera.fov * Math.PI) / 180;
+  const dist = half / Math.tan(fov / 2) + (z1 - cz);
+  const target = [r[0] * cx + u[0] * cy + d[0] * cz, r[1] * cx + u[1] * cy + d[1] * cz, r[2] * cx + u[2] * cy + d[2] * cz];
+  camera.position.set(target[0] + d[0] * dist, target[1] + d[1] * dist, target[2] + d[2] * dist);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(target[0], target[1], target[2]);
+  camera.near = Math.max(0.05, dist - 6); camera.far = dist + 8;
+  camera.updateProjectionMatrix();
+
+  const lightAt = (light, az, el, dd = 6) => {
+    const v = camDir(az, el);
+    light.position.set(target[0] + v[0] * dd, target[1] + v[1] * dd, target[2] + v[2] * dd);
+    light.target.position.set(target[0], target[1], target[2]);
+    light.target.updateMatrixWorld();
+  };
+  lightAt(key, cam.az + 35, 55);
+  lightAt(rim, cam.az + 160, 25);
+  lightAt(fill, cam.az - 70, 10);
+  glow.position.set(gx / gn, 0.0005, gz / gn);
+  return n;
+};
+
+window.frame = (i, type = "image/jpeg", quality = 0.94) => {
+  const f = frames[i];
+  for (let k = 0; k < meshes.length; k++) place(meshes[k], f.prims[k]);
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL(type, quality);
+};
+window.ready = true;
