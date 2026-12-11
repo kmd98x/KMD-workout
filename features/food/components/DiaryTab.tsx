@@ -63,7 +63,7 @@ export function DiaryTab({
       {entries === undefined ? (
         MOMENT_KEYS.slice(0, 2).map((m) => <Skeleton key={m} className="mb-10 h-48 w-full rounded-card" />)
       ) : filled.length === 0 ? (
-        <p className="py-14 text-center text-[12.5px] text-muted-2">Nog niets in je dagboek voor deze dag.</p>
+        <p className="py-14 text-center text-[14.5px] text-muted-2">Nog niets in je dagboek voor deze dag.</p>
       ) : (
         <>
           {filled.map((m) => (
@@ -85,7 +85,7 @@ export function DiaryTab({
           ))}
 
           <section className="mt-16" aria-label="Per eetmoment en totaal">
-            <h2 className="title mb-4 px-1 text-[28px] leading-tight">Per eetmoment en totaal</h2>
+            <h2 className="mb-4 px-1 text-[19px] font-medium tracking-tight">Per eetmoment en totaal</h2>
             <div className="rounded-card bg-surface px-4.5 pt-5 pb-1.5 md:px-6">
               <NutritionTable
                 firstLabel="Moment"
@@ -97,7 +97,7 @@ export function DiaryTab({
               />
             </div>
             {missing > 0 && (
-              <p className="mt-4 px-1 text-[11px] leading-snug text-orange">
+              <p className="mt-4 px-1 text-[13px] leading-snug text-orange">
                 {missing === 1 ? "1 regel heeft" : `${missing} regels hebben`} nog geen voedingswaarden en{" "}
                 {missing === 1 ? "telt" : "tellen"} nog niet mee. Tik erop om ze in te vullen.
               </p>
@@ -146,7 +146,7 @@ function MomentSection({
 }) {
   return (
     <section className="mb-12" aria-label={MOMENT_LABEL[moment]}>
-      <h2 className="title mb-4 px-1 text-[28px] leading-tight">{MOMENT_LABEL[moment]}</h2>
+      <h2 className="mb-4 px-1 text-[19px] font-medium tracking-tight">{MOMENT_LABEL[moment]}</h2>
 
       <div className="rounded-card bg-surface px-4.5 pt-5 pb-1.5 md:px-6">
         <NutritionTable
@@ -176,7 +176,7 @@ function MomentSection({
       <button
         type="button"
         onClick={() => onSaveAsRecipe(entries)}
-        className="mt-3 flex items-center gap-2 px-1 py-1.5 text-[11.5px] text-muted hover:text-ink"
+        className="mt-3 flex items-center gap-2 px-1 py-1.5 text-[13.5px] text-muted hover:text-ink"
       >
         <BookmarkPlus className="h-4 w-4" strokeWidth={1.6} />
         Bewaar {MOMENT_LABEL[moment].toLowerCase()} als recept

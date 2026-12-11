@@ -98,7 +98,7 @@ export function DiarySearchSheet({
         <label htmlFor="food-search" className="sr-only">
           Zoek een product in je dagboek
         </label>
-        <div className="flex items-center gap-2.5 rounded-[14px] border border-transparent bg-surface pr-1.5 pl-3.5 focus-within:border-blue">
+        <div className="flex items-center gap-2.5 rounded-[6px] border border-transparent bg-surface pr-1.5 pl-3.5 focus-within:border-blue">
           <Search
             className="h-4.5 w-4.5 shrink-0 text-muted"
             strokeWidth={2.2}
@@ -142,13 +142,13 @@ export function DiarySearchSheet({
       </div>
 
       {debounced.length < 2 ? (
-        <p className="py-10 text-center text-[12px] text-muted-2">
+        <p className="py-10 text-center text-[14px] text-muted-2">
           Typ minstens twee letters om in al je eerdere dagen te zoeken.
         </p>
       ) : results === undefined ? (
         <div className="mt-4 h-40 animate-pulse rounded-card bg-surface" />
       ) : results.length === 0 ? (
-        <p className="py-10 text-center text-[12px] text-muted-2">
+        <p className="py-10 text-center text-[14px] text-muted-2">
           Niets gevonden voor &ldquo;{debounced}&rdquo;.
         </p>
       ) : (
@@ -158,12 +158,12 @@ export function DiarySearchSheet({
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-blue-dim text-blue">
                 <History className="h-5 w-5" strokeWidth={2} />
               </div>
-              <div className="text-[12px] leading-snug">
+              <div className="text-[14px] leading-snug">
                 <b>
                   Op {summary.times} {summary.times === 1 ? "dag" : "dagen"}{" "}
                   gegeten
                 </b>
-                <div className="text-[11px] text-muted tabular-nums">
+                <div className="text-[13px] text-muted tabular-nums">
                   Laatst op {formatLongDay(summary.last)} · meestal bij{" "}
                   {MOMENT_LABEL[summary.usual].toLowerCase()}
                 </div>
@@ -173,7 +173,7 @@ export function DiarySearchSheet({
 
           {months.map((m) => (
             <Fragment key={m.key}>
-              <div className="mt-5 mb-2 ml-1 text-[13px] font-medium text-ink">
+              <div className="mt-5 mb-2 ml-1 text-[15px] font-medium text-ink">
                 {m.label}
               </div>
               <div className="overflow-hidden rounded-card bg-surface">
@@ -190,15 +190,15 @@ export function DiarySearchSheet({
                         <div className="text-[11.5px] font-medium text-muted">
                           {DAYS[d.getDay()]}
                         </div>
-                        <div className="text-[15.5px] font-semibold tabular-nums">
+                        <div className="text-[18px] font-semibold tabular-nums">
                           {d.getDate()}
                         </div>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[12.5px] font-medium">
+                        <div className="truncate text-[14.5px] font-medium">
                           <Highlight text={e.productName} query={debounced} />
                         </div>
-                        <div className="truncate text-[11px] text-muted tabular-nums">
+                        <div className="truncate text-[12.5px] text-muted tabular-nums">
                           {MOMENT_LABEL[e.moment]} · {formatAmount(e.grams, 1)}{" "}
                           g · {formatAmount(e.kcal)} kcal
                         </div>
@@ -211,12 +211,12 @@ export function DiarySearchSheet({
             </Fragment>
           ))}
           {results.length >= 200 && (
-            <p className="mt-3 px-1 text-[11px] text-muted-2">
+            <p className="mt-3 px-1 text-[12.5px] text-muted-2">
               Alleen de eerste 200 treffers. Maak je zoekwoord specifieker om
               meer te vinden.
             </p>
           )}
-          <p className="mt-4 mb-2 px-1 text-[11px] leading-snug text-muted-2">
+          <p className="mt-4 mb-2 px-1 text-[12.5px] leading-snug text-muted-2">
             Tik op een regel om naar die dag in je dagboek te gaan.
           </p>
         </>

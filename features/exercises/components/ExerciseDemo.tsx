@@ -23,7 +23,9 @@ export function ExerciseDemo({ name }: { name: string }) {
   return <DrawingDemo name={name} />;
 }
 
-/** Looping video of the exercise. Blue = muscles doing the most work. */
+/** Looping video of the exercise. Dark rose = muscles doing the most work,
+ * light rose = muscles that help. The tile has the video's own background
+ * colour, so the video runs seamlessly into it. */
 function ExerciseAnimation({ id, name }: { id: string; name: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
@@ -37,7 +39,7 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
   }, [playing, id]);
 
   return (
-    <div className="relative mb-4 overflow-hidden rounded-card bg-surface">
+    <div className="relative mb-4 overflow-hidden rounded-card bg-[#3b1727]">
       <button
         type="button"
         onClick={() => setPlaying((p) => !p)}
@@ -55,7 +57,7 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
           playsInline
           autoPlay={playing}
           preload="auto"
-          className="mx-auto block aspect-square w-full max-w-96"
+          className="mx-auto block aspect-square w-full max-w-96 [mask-image:linear-gradient(to_bottom,#000_88%,transparent)]"
         />
         <span className="absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-muted">
           {playing ? <Pause className="h-4 w-4" strokeWidth={2.2} /> : <Play className="h-4 w-4" strokeWidth={2.2} />}
@@ -73,9 +75,9 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
       </button>
 
       {showInfo && (
-        <p className="absolute inset-x-3 bottom-13 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
-          <span className="font-medium text-[#6b9cf2]">Blauw</span>: deze spieren doen het meeste werk.{" "}
-          <span className="font-medium text-[#b3c9ef]">Lichtblauw</span>: deze helpen mee. Tik op de animatie om te pauzeren.
+        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-[#4a2333] px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
+          <span className="font-medium text-[#d9798f]">Donkerroze</span>: deze spieren doen het meeste werk.{" "}
+          <span className="font-medium text-[#ecc3c9]">Lichtroze</span>: deze helpen mee. Tik op de animatie om te pauzeren.
         </p>
       )}
     </div>

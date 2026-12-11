@@ -26,8 +26,8 @@ export function WeekNav({
         <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
       </button>
       <div className="text-center">
-        <div className="text-[14px] font-medium tracking-tight text-ink">{title}</div>
-        <div className="mt-0.5 text-[11px] text-muted-2">{formatWeekRange(weekStartTs)}</div>
+        <div className="text-[16px] font-medium tracking-tight text-ink">{title}</div>
+        <div className="mt-0.5 text-[12.5px] text-muted-2">{formatWeekRange(weekStartTs)}</div>
       </div>
       <button
         type="button"

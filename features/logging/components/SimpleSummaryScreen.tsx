@@ -23,14 +23,14 @@ export function SimpleSummaryScreen({
   return (
     <div className="p-4">
       <SheetHeader title="Training opgeslagen" onClose={onDone} />
-      <h2 className="title mt-1 mb-3.5 px-0.5 text-[32px] leading-tight">
+      <h2 className="mt-1 mb-3.5 px-0.5 text-[26px] leading-tight font-medium tracking-[-0.03em]">
         {title}
       </h2>
 
       <div className="mb-4.5 flex gap-2.5 border-b border-line pb-4.5">
         {stats.map((s) => (
           <div key={s.label} className="flex-1">
-            <div className="text-[11px] font-medium text-muted">
+            <div className="text-[13px] font-medium text-muted">
               {s.label}
             </div>
             <div
@@ -46,7 +46,7 @@ export function SimpleSummaryScreen({
 
       {muscleSection && (
         <>
-          <div className="title mb-4 text-[28px] leading-tight text-ink">
+          <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
             Getrainde spieren
           </div>
           {muscleSection}
@@ -54,7 +54,7 @@ export function SimpleSummaryScreen({
       )}
 
       <div className="mt-4.5 mb-4.5">
-        <label className="mb-1.5 block text-[11px] font-medium text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Notitie (optioneel)
         </label>
         <textarea
@@ -69,7 +69,7 @@ export function SimpleSummaryScreen({
       <button
         type="button"
         onClick={onDone}
-        className="w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg"
+        className="w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg"
       >
         Klaar
       </button>

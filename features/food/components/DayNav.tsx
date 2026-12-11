@@ -19,8 +19,8 @@ export function DayNav({ day, onChange }: { day: string; onChange: (day: string)
         className="text-center"
         aria-label={isToday ? undefined : "Terug naar vandaag"}
       >
-        <div className="title text-[25px] leading-tight text-ink">{formatDay(day)}</div>
-        <div className="mt-2 text-[11px] text-muted">{isToday ? formatLongDay(day) : "Tik voor vandaag"}</div>
+        <div className="text-[16px] font-medium tracking-tight text-ink">{formatDay(day)}</div>
+        <div className="mt-2 text-[12.5px] text-muted">{isToday ? formatLongDay(day) : "Tik voor vandaag"}</div>
       </button>
       <button type="button" aria-label="Volgende dag" onClick={() => onChange(addDays(day, 1))} className={arrow}>
         <ChevronRight className="h-5 w-5" strokeWidth={1.6} />

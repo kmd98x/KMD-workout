@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
-import { Alegreya_Sans, Alegreya_Sans_SC } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { WorkoutDraftRestorer } from "@/features/logging/components/WorkoutDraftRestorer";
 import { ActiveWorkoutProvider } from "@/features/logging/context/ActiveWorkoutContext";
 import { BottomNav } from "@/shared/ui/BottomNav";
@@ -11,16 +11,14 @@ import { ServiceWorkerRegister } from "@/shared/ui/ServiceWorkerRegister";
 import { SheetHost } from "@/shared/ui/SheetHost";
 import "./globals.css";
 
-const alegreya = Alegreya_Sans({
-	variable: "--font-alegreya",
+const geistSans = Geist({
+	variable: "--font-geist-sans",
 	subsets: ["latin"],
-	weight: ["300", "400", "500"],
 });
 
-const alegreyaSc = Alegreya_Sans_SC({
-	variable: "--font-alegreya-sc",
+const geistMono = Geist_Mono({
+	variable: "--font-geist-mono",
 	subsets: ["latin"],
-	weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -33,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-	themeColor: "#1e0812",
+	themeColor: "#320d1e",
 	colorScheme: "dark",
 	interactiveWidget: "resizes-content",
 	width: "device-width",
@@ -51,7 +49,7 @@ export default function RootLayout({
 		<ConvexAuthNextjsServerProvider>
 			<html
 				lang="nl"
-				className={`${alegreya.variable} ${alegreyaSc.variable} h-full antialiased`}
+				className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
 			>
 				<body className="min-h-full text-ink">
 					<ServiceWorkerRegister />

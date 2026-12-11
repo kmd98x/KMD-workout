@@ -44,7 +44,7 @@ export function FoodScreen() {
   return (
     <div className="pt-2">
       <div className="flex items-center justify-between pt-8 pb-7">
-        <h1 className="title text-[44px] leading-none">Voeding</h1>
+        <h1 className="text-[30px] leading-tight font-medium tracking-[-0.03em]">Voeding</h1>
         <div className="flex gap-2">
         <button
           type="button"

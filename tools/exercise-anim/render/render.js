@@ -6,7 +6,10 @@ import { EX } from "/exercises/index.js";
 const q = new URLSearchParams(location.search);
 const SIZE = +(q.get("size") || 512);
 const FPS = +(q.get("fps") || 24);
-const BG = q.get("bg") || "#151516";
+// Colours of the app (bordeaux design): the background is the colour of a
+// card in the app, so the video runs seamlessly into it.
+const PAL = q.get("pal") || "a";
+const BG = q.get("bg") || "#3b1727";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
@@ -22,7 +25,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
 const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 50);
 
-const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x2a2a30, 1.35);
+const hemi = new THREE.HemisphereLight(0xf4ece4, 0x3a1a26, 1.35);
 scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffffff, 2.6);
 key.castShadow = true;
@@ -33,7 +36,7 @@ key.shadow.camera.near = 0.1; key.shadow.camera.far = 14;
 key.shadow.bias = -0.0008; key.shadow.normalBias = 0.02;
 key.shadow.radius = 4;
 scene.add(key, key.target);
-const rim = new THREE.DirectionalLight(0x9fbfff, 1.6);
+const rim = new THREE.DirectionalLight(0xffd2c8, 1.5);
 scene.add(rim, rim.target);
 const fill = new THREE.DirectionalLight(0xfff4e6, 0.55);
 scene.add(fill, fill.target);
@@ -57,24 +60,30 @@ shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.receiveShadow = true;
 scene.add(shadowFloor);
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+const MUSCLE = {
+  // a: porcelain figure, cherry-rose muscles
+  a: { skin: "#e6ddd3", hair: "#a8968e", m1: ["#a83d58", "#4a0f22", 0.35], m2: "#dcaab2" },
+  // b: dusky figure, beige muscles
+  b: { skin: "#8c6c72", hair: "#5e444b", m1: ["#ead6bf", "#6a4a36", 0.3], m2: "#bf9c86" },
+}[PAL];
 const MATS = {
-  skin: std("#dcd7ce", { roughness: 0.62 }),
-  hair: std("#a69f95", { roughness: 0.8 }),
-  m1: std("#6b9cf2", { roughness: 0.45, emissive: "#24489a", emissiveIntensity: 0.32 }),
-  m2: std("#b3c9ef", { roughness: 0.55 }),
-  steel: std("#c9cdd2", { roughness: 0.3, metalness: 0.35 }),
-  iron: std("#44464d", { roughness: 0.5, metalness: 0.15 }),
-  rubber: std("#3a3c43", { roughness: 0.75 }),
-  pad: std("#43454d", { roughness: 0.85 }),
-  frame: std("#7a7e87", { roughness: 0.45, metalness: 0.25 }),
-  cable: std("#d6d6d6", { roughness: 0.4 }),
-  rope: std("#bdb6a8", { roughness: 0.9 }),
-  band: std("#d8b76a", { roughness: 0.6 }),
-  wood: std("#57504a", { roughness: 0.8 }),
-  kb: std("#4b4d55", { roughness: 0.45, metalness: 0.2 }),
-  mat: std("#2a2b30", { roughness: 0.95 }),
-  ball: std("#5a5d66", { roughness: 0.8 }),
-  machine: std("#2f3137", { roughness: 0.6 }),
+  skin: std(MUSCLE.skin, { roughness: 0.62 }),
+  hair: std(MUSCLE.hair, { roughness: 0.8 }),
+  m1: std(MUSCLE.m1[0], { roughness: 0.45, emissive: MUSCLE.m1[1], emissiveIntensity: MUSCLE.m1[2] }),
+  m2: std(MUSCLE.m2, { roughness: 0.55 }),
+  steel: std("#cbc3bd", { roughness: 0.3, metalness: 0.35 }),
+  iron: std("#4a3a40", { roughness: 0.5, metalness: 0.15 }),
+  rubber: std("#3e2a32", { roughness: 0.75 }),
+  pad: std("#4a2c38", { roughness: 0.85 }),
+  frame: std("#8a7a7c", { roughness: 0.45, metalness: 0.25 }),
+  cable: std("#ddd3cb", { roughness: 0.4 }),
+  rope: std("#c4b4a2", { roughness: 0.9 }),
+  band: std("#d9c5b2", { roughness: 0.6 }),
+  wood: std("#5e4a44", { roughness: 0.8 }),
+  kb: std("#523e46", { roughness: 0.45, metalness: 0.2 }),
+  mat: std("#2c121c", { roughness: 0.95 }),
+  ball: std("#6a535a", { roughness: 0.8 }),
+  machine: std("#2e1820", { roughness: 0.6 }),
 };
 const unitSphere = new THREE.SphereGeometry(1, 30, 20);
 

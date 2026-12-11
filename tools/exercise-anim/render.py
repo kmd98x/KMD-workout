@@ -39,7 +39,8 @@ async def open_page(p, port, size, fps=24):
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "favicon" not in m.text and "404" not in m.text else None)
-    await pg.goto(f"http://127.0.0.1:{port}/render/index.html?size={size}&fps={fps}")
+    pal = os.environ.get("PAL", "a")
+    await pg.goto(f"http://127.0.0.1:{port}/render/index.html?size={size}&fps={fps}&pal={pal}")
     for _ in range(200):
         if await pg.evaluate("window.ready === true"):
             break

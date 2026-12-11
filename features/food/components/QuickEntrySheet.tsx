@@ -146,7 +146,7 @@ export function QuickEntrySheet({
         title={entry ? "Aanpassen" : "Zelf invullen"}
         onClose={pop}
       />
-      <p className="-mt-2 mb-4 text-center text-[11px] text-muted">
+      <p className="-mt-2 mb-4 text-center text-[12.5px] text-muted">
         {formatLongDay(entry?.date ?? day)}
       </p>
 
@@ -188,7 +188,7 @@ export function QuickEntrySheet({
         placeholder="bijv. 150"
         className={`${inputClass} mb-2`}
       />
-      <label className="mb-5 flex items-start gap-3 px-0.5 text-[12px]">
+      <label className="mb-5 flex items-start gap-3 px-0.5 text-[14px]">
         <input
           type="checkbox"
           checked={estimated}
@@ -218,7 +218,7 @@ export function QuickEntrySheet({
             type="button"
             onClick={() => setBasis(id)}
             aria-pressed={basis === id}
-            className={`rounded-[6px] px-1 py-2 text-[11px] font-medium ${
+            className={`rounded-[6px] px-1 py-2 text-[12.5px] font-medium ${
               basis === id ? "bg-surface-2 text-ink" : "text-muted"
             }`}
           >
@@ -228,7 +228,7 @@ export function QuickEntrySheet({
       </div>
 
       {basis === "unknown" ? (
-        <p className="mb-5 rounded-[6px] bg-surface px-3.5 py-3 text-[11px] leading-snug text-muted">
+        <p className="mb-5 rounded-[6px] bg-surface px-3.5 py-3 text-[13px] leading-snug text-muted">
           Prima: dan zet je alleen de naam en het gewicht in je dagboek. Bij de
           regel staat &ldquo;waarden ontbreken&rdquo; en hij telt nog niet mee
           in je totalen. Tik er later op om de waarden in te vullen, of vraag
@@ -258,7 +258,7 @@ export function QuickEntrySheet({
                     placeholder="0"
                     className="min-w-0 flex-1 bg-transparent py-2.5 pl-3 text-base outline-none placeholder:text-muted-2"
                   />
-                  <span className="pr-3 text-[11px] text-muted">
+                  <span className="pr-3 text-[12.5px] text-muted">
                     {f.unit}
                   </span>
                 </div>
@@ -270,7 +270,7 @@ export function QuickEntrySheet({
           </p>
           {basis === "per100" && amount > 0 && typed.kcal > 0 && (
             <div className="mb-4">
-              <div className="mb-1.5 px-0.5 text-[11px] text-muted">
+              <div className="mb-1.5 px-0.5 text-[12.5px] text-muted">
                 Voor {estimated ? "ca. " : ""}
                 {formatAmount(amount, 1)} {unit}
               </div>
@@ -289,7 +289,7 @@ export function QuickEntrySheet({
         ))}
       </div>
       {group === "meat" && (
-        <label className="mb-3 flex items-center gap-3 rounded-[6px] bg-surface px-3.5 py-3 text-[12.5px]">
+        <label className="mb-3 flex items-center gap-3 rounded-[6px] bg-surface px-3.5 py-3 text-[14.5px]">
           <input
             type="checkbox"
             checked={isRedMeat}
@@ -305,7 +305,7 @@ export function QuickEntrySheet({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
+        className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
         {saving
           ? "Opslaan…"

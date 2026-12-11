@@ -34,7 +34,7 @@ export function InstallPrompt() {
       style={{ paddingTop: "max(12px, env(safe-area-inset-top))" }}
     >
       <div className="flex w-full max-w-130 items-start gap-3 rounded-[6px] border border-transparent bg-surface p-4 shadow-[0_10px_34px_rgba(0,0,0,0.55)]">
-        <p className="flex-1 text-[11.5px] leading-snug text-ink">
+        <p className="flex-1 text-[13.5px] leading-snug text-ink">
           Installeer deze app: tik op{" "}
           <span aria-hidden className="font-medium">
             ⎋

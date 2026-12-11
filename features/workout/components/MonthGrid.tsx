@@ -26,7 +26,7 @@ export function MonthGrid({
     <div>
       <div
         style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}
-        className="pb-2 text-center text-[10.5px] tracking-[0.12em] text-muted"
+        className="pb-2 text-center text-[11.5px] font-medium text-muted"
       >
         {DAY_LABELS.map((label, i) => (
           <span key={i}>{label}</span>
@@ -46,7 +46,7 @@ export function MonthGrid({
               <div
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-[13px] tabular-nums transition-colors ${
                   done ? "bg-surface-2 text-ink" : "text-muted"
-                } ${isToday ? "font-bold text-beige" : ""}`}
+                } ${isToday ? "font-semibold text-beige" : ""}`}
               >
                 {day}
               </div>

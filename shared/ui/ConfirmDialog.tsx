@@ -35,19 +35,19 @@ export function ConfirmDialog({
       }}
     >
       <div className="w-full max-w-85 rounded-[6px] border border-transparent bg-surface p-5.5">
-        <p className="mb-5 text-[13px] leading-snug text-ink">{message}</p>
+        <p className="mb-5 text-[15px] leading-snug text-ink">{message}</p>
         <div className="flex justify-end gap-2.5">
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded-[10px] bg-surface-2 px-4.5 py-2.75 text-sm font-semibold text-ink"
+            className="cursor-pointer rounded-[6px] bg-surface-2 px-4.5 py-2.75 text-sm font-semibold text-ink"
           >
             Annuleren
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`cursor-pointer rounded-[6px] px-4.5 py-2.75 text-sm font-bold tracking-[0.1em] text-bg ${
+            className={`cursor-pointer rounded-[6px] px-4.5 py-2.75 text-sm font-medium text-bg ${
               danger ? "bg-danger" : "bg-beige"
             }`}
           >

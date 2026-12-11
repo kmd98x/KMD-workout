@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { usePreloadedQuery, useQuery, type Preloaded } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -34,18 +35,20 @@ export function WorkoutHome({
 
   return (
     <div className="pt-2">
-      <div className="flex items-start justify-between pt-6">
+      <div className="flex items-center justify-between pt-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-        <img src="/kmd-logo.png" alt="KMD" width={96} height={84} className="h-auto w-24" />
+        <img src="/kmd-logo.png" alt="KMD" width={46} height={40} className="h-auto w-11.5" />
         <button
           type="button"
           onClick={() => void signOut()}
-          className="py-2 text-[11.5px] text-muted hover:text-ink"
+          aria-label="Uitloggen"
+          title="Uitloggen"
+          className="-mr-2 flex h-10 w-10 items-center justify-center text-muted hover:text-ink"
         >
-          Uitloggen
+          <LogOut className="h-5 w-5" strokeWidth={1.8} />
         </button>
       </div>
-      <h1 className="title pt-4 pb-7 text-[44px] leading-none">Training</h1>
+      <h1 className="pt-5 pb-7 text-[30px] leading-tight font-medium tracking-[-0.03em]">Training</h1>
 
       <div className="lg:grid lg:grid-cols-[360px_1fr] lg:items-start lg:gap-6 xl:grid-cols-[380px_1fr]">
         <div>
@@ -65,11 +68,11 @@ export function WorkoutHome({
 
         <div>
           <div className="mt-14 mb-4 flex items-center justify-between lg:mt-0">
-            <h2 className="text-[30px] leading-none text-ink">Schema&apos;s</h2>
+            <h2 className="text-[17px] font-medium tracking-tight text-ink">Schema&apos;s</h2>
             <button
               type="button"
               onClick={() => push("folder-editor", <FolderEditorSheet />)}
-              className="px-1 py-0.5 text-[11.5px] text-blue"
+              className="px-1 py-0.5 text-[13.5px] text-blue"
             >
               + Nieuwe map
             </button>
@@ -78,7 +81,7 @@ export function WorkoutHome({
           <button
             type="button"
             onClick={() => push("routine-editor", <RoutineEditorSheet />)}
-            className="mb-3 w-full rounded-card bg-surface py-5 text-center text-[12px] text-muted hover:text-ink"
+            className="mb-3 w-full rounded-card bg-surface py-5 text-center text-[14.5px] text-muted hover:text-ink"
           >
             + Nieuw schema
           </button>
@@ -92,7 +95,7 @@ export function WorkoutHome({
           ))}
 
           {data.routines.length === 0 && data.folders.length === 0 ? (
-            <div className="pt-1.5 text-center text-[12px] text-muted-2">
+            <div className="pt-1.5 text-center text-[14px] text-muted-2">
               <span className="mb-1.5 block text-lg font-semibold text-muted">
                 Nog geen schema&apos;s.
               </span>
@@ -103,7 +106,7 @@ export function WorkoutHome({
             ungrouped.length > 0 && (
               <>
                 {data.folders.length > 0 && (
-                  <div className="title mt-16 mb-4 text-[28px] leading-tight text-ink">
+                  <div className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">
                     Mijn schema&apos;s
                   </div>
                 )}

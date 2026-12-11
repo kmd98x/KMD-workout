@@ -12,8 +12,8 @@ export function RoutineCard({ routine }: { routine: Doc<"routines"> }) {
     >
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <div className="title text-[24px] leading-tight">{routine.name}</div>
-          <div className="mt-1.5 text-[11px] leading-snug text-muted">
+          <div className="text-[16.5px] font-semibold tracking-tight">{routine.name}</div>
+          <div className="mt-1.5 text-[12.5px] leading-snug text-muted">
             {summary || "Geen oefeningen"}
           </div>
         </div>
