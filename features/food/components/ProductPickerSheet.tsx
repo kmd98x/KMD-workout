@@ -64,14 +64,14 @@ export function ProductPickerSheet({ onPick }: { onPick: (p: PickedProduct) => v
           placeholder="Zoek een product…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
       </div>
 
       <button
         type="button"
         onClick={() => setCreating(true)}
-        className="mt-1 mb-6 w-full rounded-xl border border-dashed border-line py-3 text-[14px] text-muted hover:text-ink"
+        className="mt-1 mb-6 w-full rounded-[6px] bg-surface py-3 text-[12px] text-muted hover:text-ink"
       >
         + Nieuw product{query.trim() ? ` "${query.trim()}"` : ""}
       </button>
@@ -118,13 +118,13 @@ function ProductTable({
 }) {
   return (
     <section className="mb-6">
-      {title && <h3 className="mb-2.5 px-1 text-[15px] font-medium">{title}</h3>}
+      {title && <h3 className="mb-2.5 px-1 text-[19px]">{title}</h3>}
       <div className="rounded-card bg-surface px-4.5 md:px-6 pt-5 pb-1">
         <NutritionTable
           firstLabel="Per 100 g"
           rows={products.map((p) => ({ key: `${keyPrefix}${p._id}`, title: p.name, values: p, onOpen: () => onPick(p) }))}
         />
-        {footer && <p className="border-t border-line/70 py-3 text-center text-[12.5px] text-muted-2">{footer}</p>}
+        {footer && <p className="border-t border-line/70 py-3 text-center text-[11px] text-muted-2">{footer}</p>}
       </div>
     </section>
   );

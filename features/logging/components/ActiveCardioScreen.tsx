@@ -72,7 +72,7 @@ export function ActiveCardioScreen() {
             type="button"
             onClick={handleFinish}
             disabled={finishing}
-            className="text-[15px] font-semibold text-blue disabled:opacity-50"
+            className="text-[13px] font-semibold text-blue disabled:opacity-50"
           >
             Afronden
           </button>
@@ -80,7 +80,7 @@ export function ActiveCardioScreen() {
       />
 
       <div className="mb-4">
-        <label className="mb-2 block text-[12.5px] font-medium text-muted">
+        <label className="mb-2 block text-[11px] font-medium text-muted">
           Wat ga je doen?
         </label>
         <div className="flex flex-wrap gap-2">
@@ -93,7 +93,7 @@ export function ActiveCardioScreen() {
       </div>
 
       <div className="mb-4">
-        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
+        <label className="mb-1.5 block text-[11px] font-medium text-muted">
           Duur (minuten)
         </label>
         <input
@@ -102,12 +102,12 @@ export function ActiveCardioScreen() {
           inputMode="numeric"
           value={duration}
           onChange={(e) => setDuration(e.target.value)}
-          className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
       </div>
 
       <div className="mb-4">
-        <label className="mb-2 block text-[12.5px] font-medium text-muted">
+        <label className="mb-2 block text-[11px] font-medium text-muted">
           Intensiteit
         </label>
         <div className="flex flex-wrap gap-2">
@@ -120,7 +120,7 @@ export function ActiveCardioScreen() {
       </div>
 
       {cardioType === "StairMaster" && (
-        <div className="mt-3 flex gap-3 rounded-card border border-line bg-surface p-4 text-[13.5px] leading-snug text-muted">
+        <div className="mt-3 flex gap-3 rounded-card border border-transparent bg-surface p-4 text-[11.5px] leading-snug text-muted">
           <ClockIcon />
           <span>
             Zo&rsquo;n 20–30 minuten in een tempo waarin je nog kunt praten

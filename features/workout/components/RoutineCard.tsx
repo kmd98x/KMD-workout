@@ -8,12 +8,12 @@ export function RoutineCard({ routine }: { routine: Doc<"routines"> }) {
   return (
     <Link
       href={`/routines/${routine._id}`}
-      className="mb-3 block rounded-card bg-surface p-4 transition-[outline] hover:outline hover:outline-1 hover:outline-line"
+      className="mb-3 block rounded-card bg-surface px-5 py-4.5 transition-colors hover:bg-surface-2"
     >
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <div className="text-[16.5px] font-semibold tracking-tight">{routine.name}</div>
-          <div className="mt-1 text-[12.5px] leading-snug text-muted-2">
+          <div className="title text-[24px] leading-tight">{routine.name}</div>
+          <div className="mt-1.5 text-[11px] leading-snug text-muted">
             {summary || "Geen oefeningen"}
           </div>
         </div>

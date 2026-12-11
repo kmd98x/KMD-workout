@@ -5,7 +5,7 @@ export default function Loading() {
     <div className="pt-2">
       <div className="flex items-baseline justify-between pt-6.5 pb-4.5">
         <Skeleton className="h-6.5 w-24" />
-        <Skeleton className="h-8 w-20 rounded-lg" />
+        <Skeleton className="h-8 w-20 rounded-[6px]" />
       </div>
 
       <div className="lg:grid lg:grid-cols-[360px_1fr] lg:items-start lg:gap-6 xl:grid-cols-[380px_1fr]">

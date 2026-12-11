@@ -167,7 +167,7 @@ export function LineChart({
 
       {activePoint && active !== null && (
         <div
-          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-[110%] whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] shadow-lg"
+          className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-[110%] whitespace-nowrap rounded-[6px] border border-transparent bg-surface px-2.5 py-1.5 text-[11px] shadow-lg"
           style={{ left: `${(xAt(active) / width) * 100}%` }}
         >
           <div className="font-semibold text-ink">{formatValue(activePoint.value)}</div>

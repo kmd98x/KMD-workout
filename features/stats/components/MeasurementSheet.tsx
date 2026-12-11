@@ -91,10 +91,10 @@ export function MeasurementSheet({
     const prev = previousOf(def.key);
     return (
       <div key={def.key}>
-        <label htmlFor={`m-${def.key}`} className="mb-1.5 block text-[13px] font-medium text-muted">
+        <label htmlFor={`m-${def.key}`} className="mb-1.5 block text-[11px] font-medium text-muted">
           {def.label}
         </label>
-        <div className="flex items-center rounded-xl border border-line bg-surface focus-within:border-blue">
+        <div className="flex items-center rounded-[6px] border border-transparent bg-surface focus-within:border-blue">
           <input
             id={`m-${def.key}`}
             type="text"
@@ -104,7 +104,7 @@ export function MeasurementSheet({
             onChange={(e) => setValues((v) => ({ ...v, [def.key]: e.target.value }))}
             className="min-w-0 flex-1 bg-transparent py-3 pl-3.5 text-base text-ink outline-none placeholder:text-muted-2"
           />
-          <span className="pr-3.5 text-[13px] text-muted">{def.unit}</span>
+          <span className="pr-3.5 text-[11px] text-muted">{def.unit}</span>
         </div>
         <div className="mt-1 text-[11.5px] text-muted-2 tabular-nums">
           {prev !== undefined ? `vorige: ${fmt(prev, def.decimals)}` : "eerste meting"}
@@ -116,9 +116,9 @@ export function MeasurementSheet({
   return (
     <div className="p-4">
       <SheetHeader title={existing ? "Meting aanpassen" : "Nieuwe meting"} onClose={pop} />
-      <p className="mb-4 text-[13.5px] text-muted">Vul in wat je gemeten hebt. Alles mag leeg blijven.</p>
+      <p className="mb-4 text-[11.5px] text-muted">Vul in wat je gemeten hebt. Alles mag leeg blijven.</p>
 
-      <label htmlFor="m-date" className="mb-1.5 block text-[13px] font-medium text-muted">
+      <label htmlFor="m-date" className="mb-1.5 block text-[11px] font-medium text-muted">
         Datum
       </label>
       <input
@@ -127,7 +127,7 @@ export function MeasurementSheet({
         value={date}
         max={toDateInputValue()}
         onChange={(e) => setDate(e.target.value)}
-        className="mb-1 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+        className="mb-1 w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
       />
       {sameDay && (
         <p className="mb-1 text-[12px] text-muted-2">Op deze dag staat al een meting; je invoer wordt daarbij gezet.</p>
@@ -136,10 +136,10 @@ export function MeasurementSheet({
       <Section icon={<Scale className="h-4 w-4" strokeWidth={2.2} />} tone="blue" title="Weegschaal">
         {SCALE_FIELDS.map(field)}
         <div>
-          <div className="mb-1.5 text-[13px] font-medium text-muted">BMI</div>
-          <div className="flex items-center rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-base">
+          <div className="mb-1.5 text-[11px] font-medium text-muted">BMI</div>
+          <div className="flex items-center rounded-[6px] border border-transparent bg-surface-2 px-3.5 py-3 text-base">
             <span className="flex-1 tabular-nums">{bmi !== null ? fmt(bmi) : "—"}</span>
-            <span className="text-[13px] text-muted">auto</span>
+            <span className="text-[11px] text-muted">auto</span>
           </div>
           <div className="mt-1 text-[11.5px] text-muted-2">
             {profile?.heightCm ? "uit gewicht en lengte" : "vul je lengte in bij BMI"}
@@ -156,7 +156,7 @@ export function MeasurementSheet({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-5 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
+        className="mt-5 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
       >
         {saving ? "Opslaan…" : "Meting opslaan"}
       </button>
@@ -164,7 +164,7 @@ export function MeasurementSheet({
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-danger"
+          className="mx-auto mt-5 mb-1 block text-[13px] font-medium text-danger"
         >
           Meting verwijderen
         </button>
@@ -204,13 +204,13 @@ function Section({
     <div className="mt-6">
       <div className="mb-3 flex items-center gap-2.5">
         <span
-          className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+          className={`flex h-8 w-8 items-center justify-center rounded-[6px] ${
             tone === "blue" ? "bg-blue-dim text-blue" : "bg-orange/15 text-orange"
           }`}
         >
           {icon}
         </span>
-        <span className="text-[14px] font-medium">{title}</span>
+        <span className="text-[12px] font-medium">{title}</span>
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-3">{children}</div>
     </div>

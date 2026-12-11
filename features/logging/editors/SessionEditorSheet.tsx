@@ -94,7 +94,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
       {session.type === "strength" ? (
         <>
           {exercises.length === 0 && (
-            <div className="py-8 text-center text-[14px] text-muted-2">
+            <div className="py-8 text-center text-[12px] text-muted-2">
               <span className="mb-1.5 block text-lg font-semibold text-muted">
                 Nog geen oefeningen.
               </span>
@@ -118,7 +118,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
           <button
             type="button"
             onClick={openPicker}
-            className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-semibold text-blue"
+            className="w-full rounded-[6px] bg-surface py-4 text-[13.5px] font-semibold text-blue"
           >
             + Oefening toevoegen
           </button>
@@ -126,7 +126,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
       ) : (
         <>
           <div className="mb-4">
-            <label className="mb-2 block text-[12.5px] font-medium text-muted">
+            <label className="mb-2 block text-[11px] font-medium text-muted">
               Wat ga je doen?
             </label>
             <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
           </div>
 
           <div className="mb-4">
-            <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
+            <label className="mb-1.5 block text-[11px] font-medium text-muted">
               Duur (minuten)
             </label>
             <input
@@ -148,12 +148,12 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
               inputMode="numeric"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+              className="w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
             />
           </div>
 
           <div className="mb-4">
-            <label className="mb-2 block text-[12.5px] font-medium text-muted">
+            <label className="mb-2 block text-[11px] font-medium text-muted">
               Intensiteit
             </label>
             <div className="flex flex-wrap gap-2">
@@ -168,14 +168,14 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
       )}
 
       <div className="mt-2 mb-4">
-        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
+        <label className="mb-1.5 block text-[11px] font-medium text-muted">
           Notitie (optioneel)
         </label>
         <textarea
           placeholder="Hoe ging het? Schrijf een notitie…"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          className="min-h-18.5 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="min-h-18.5 w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
       </div>
 
@@ -183,7 +183,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
         type="button"
         onClick={save}
         disabled={saving}
-        className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
+        className="w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
       >
         Opslaan
       </button>

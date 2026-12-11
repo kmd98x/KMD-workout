@@ -43,9 +43,10 @@ const SHAPES: Record<string, { front?: string[]; back?: string[] }> = {
 const FRONT_HEAD = FEMALE_FRONT.find((p) => p.slug === "head")?.d ?? [];
 const BACK_HEAD_SHIFT = "translate(822 0)";
 
-const BASE = "#3a3a3e";
-const PRIMARY = "#2f80ff";
-const SECONDARY = "#2a5ca8";
+const BASE = "rgba(230, 214, 200, 0.07)";
+const PRIMARY = "#d9c5b2";
+const SECONDARY = "rgba(217, 197, 178, 0.45)";
+const LINE = "rgba(230, 214, 200, 0.28)";
 
 /** Fill per shape (slug) for one side of the body. */
 function fills(props: BodyMapProps, side: "front" | "back"): Map<string, string> {
@@ -59,7 +60,7 @@ function fills(props: BodyMapProps, side: "front" | "back"): Map<string, string>
       for (const slug of SHAPES[id]?.[side] ?? []) level.set(slug, Math.max(level.get(slug) ?? 0, v));
     }
     for (const [slug, v] of level) {
-      if (v > 0) out.set(slug, `rgba(47,128,255,${(0.3 + 0.7 * Math.min(1, v)).toFixed(2)})`);
+      if (v > 0) out.set(slug, `rgba(217,197,178,${(0.25 + 0.75 * Math.min(1, v)).toFixed(2)})`);
     }
   }
   return out;
@@ -84,7 +85,7 @@ function Figure({
 }) {
   return (
     <svg viewBox={viewBox} className={className} role="img" aria-label={label}>
-      <path d={outline} fill="none" stroke="#5a5a60" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      <path d={outline} fill="none" stroke={LINE} strokeWidth={2} vectorEffect="non-scaling-stroke" />
       {parts.map((p, i) =>
         p.d.map((d, j) => <path key={`${p.slug}-${i}-${j}`} d={d} fill={fill.get(p.slug) ?? BASE} />)
       )}
@@ -95,7 +96,7 @@ function Figure({
             d={d}
             transform={BACK_HEAD_SHIFT}
             fill={BASE}
-            stroke="#5a5a60"
+            stroke={LINE}
             strokeWidth={2}
             vectorEffect="non-scaling-stroke"
           />

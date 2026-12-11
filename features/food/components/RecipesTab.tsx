@@ -33,12 +33,12 @@ export function RecipesTab({ day }: { day: string }) {
           placeholder={recipes?.length ? `Zoek in ${recipes.length} recepten…` : "Zoek een recept…"}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="min-w-0 flex-1 rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
         <button
           type="button"
           onClick={() => push("food-recipe-edit", <RecipeEditorSheet initialName={query.trim()} />)}
-          className="shrink-0 rounded-xl bg-ink px-4 text-[14px] font-medium text-bg"
+          className="shrink-0 rounded-[6px] bg-beige px-4 text-[12px] font-bold tracking-[0.1em] text-bg"
         >
           + Nieuw
         </button>
@@ -50,7 +50,7 @@ export function RecipesTab({ day }: { day: string }) {
         <p className="py-10 text-center text-sm text-muted-2">Geen recepten gevonden.</p>
       ) : matches.length > 0 ? (
         <div className="rounded-card bg-surface px-4.5 md:px-6 pt-5 pb-1.5">
-          <p className="mb-3 text-[13px] text-muted">Tik op een recept om het toe te voegen.</p>
+          <p className="mb-3 text-[11px] text-muted">Tik op een recept om het toe te voegen.</p>
           <NutritionTable
             firstLabel="Per portie"
             rows={matches.map((r) => ({
@@ -71,9 +71,9 @@ export function RecipesTab({ day }: { day: string }) {
         </div>
       ) : null}
 
-      <div className="mt-10 flex gap-3 rounded-card border border-dashed border-line p-5">
+      <div className="mt-10 flex gap-3 rounded-card bg-surface p-5">
         <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-blue" strokeWidth={2} />
-        <p className="text-[13px] leading-snug text-muted">
+        <p className="text-[11px] leading-snug text-muted">
           <b className="text-ink">Sneller:</b> staat een maaltijd al in je dagboek? Tik daar op{" "}
           <span className="font-medium text-blue">Bewaar als recept</span>, geef hem een naam en klaar.
         </p>

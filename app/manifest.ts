@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Een simpele tracker voor je training en voeding.",
     start_url: "/",
     display: "standalone",
-    background_color: "#000000",
-    theme_color: "#2f80ff",
+    background_color: "#1e0812",
+    theme_color: "#1e0812",
     icons: [
       {
         src: "/icon-192.png",

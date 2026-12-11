@@ -54,8 +54,8 @@ function GroupsDay({ day, onDayChange }: { day: string; onDayChange: (d: string)
             return (
               <div key={g} className="border-b border-line/70 py-4 last:border-b-0">
                 <div className="mb-2.5 flex items-baseline justify-between gap-3">
-                  <span className="truncate text-[14.5px]">{goal.label}</span>
-                  <span className={`shrink-0 text-[13.5px] tabular-nums ${levelText(pct) || "text-muted"}`}>
+                  <span className="truncate text-[12.5px]">{goal.label}</span>
+                  <span className={`shrink-0 text-[11.5px] tabular-nums ${levelText(pct) || "text-muted"}`}>
                     {formatAmount(eaten)} / {goal.max} {goal.unit}
                   </span>
                 </div>
@@ -102,7 +102,7 @@ function GroupsWeek({ day }: { day: string }) {
           &#8592;
         </button>
         <div className="text-center">
-          <div className="text-[14px] font-semibold">{isThisWeek ? "Deze week" : "Week"}</div>
+          <div className="text-[12px] font-semibold">{isThisWeek ? "Deze week" : "Week"}</div>
           <div className="text-[12px] text-muted-2">
             {formatDayMonth(monday)} – {formatDayMonth(friday)}
           </div>
@@ -119,9 +119,9 @@ function GroupsWeek({ day }: { day: string }) {
 
       <div className="mb-4 rounded-card bg-surface p-6">
         <div className="mb-2.5 flex items-baseline justify-between">
-          <span className="text-[14.5px]">Rood vlees deze week</span>
+          <span className="text-[12.5px]">Rood vlees deze week</span>
           <span
-            className={`text-[13.5px] font-medium tabular-nums ${
+            className={`text-[11.5px] font-medium tabular-nums ${
               redPct > 100 ? "text-danger" : redPct > 80 ? "text-orange" : "text-muted"
             }`}
           >
@@ -140,7 +140,7 @@ function GroupsWeek({ day }: { day: string }) {
         <Skeleton className="h-96 w-full rounded-card" />
       ) : (
         <div className="overflow-x-auto rounded-card bg-surface">
-          <table className="w-full min-w-[340px] border-collapse text-[12.5px] tabular-nums">
+          <table className="w-full min-w-[340px] border-collapse text-[11px] tabular-nums">
             <thead>
               <tr className="border-b border-line text-muted-2">
                 <th className="px-3 py-2.5 text-left font-semibold">Categorie</th>

@@ -28,14 +28,14 @@ export function ProductsTab() {
     <button
       type="button"
       onClick={() => push("food-import", <ImportSheet />)}
-      className="mb-4 flex w-full items-center gap-3 rounded-card border border-line bg-surface p-4 text-left"
+      className="mb-4 flex w-full items-center gap-3 rounded-card border border-transparent bg-surface p-4 text-left"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-dim text-blue">
         <Upload className="h-5 w-5" strokeWidth={2} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[14.5px] font-semibold">Importeren uit de oude Food Tracker</span>
-        <span className="block text-[12.5px] leading-snug text-muted-2">
+        <span className="block text-[12.5px] font-semibold">Importeren uit de oude Food Tracker</span>
+        <span className="block text-[11px] leading-snug text-muted-2">
           Haal je producten, dagboek en limieten op uit de database-export (.sql of .sql.gz).
         </span>
       </span>
@@ -53,12 +53,12 @@ export function ProductsTab() {
             setQuery(e.target.value);
             setShown(PAGE);
           }}
-          className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="min-w-0 flex-1 rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
         <button
           type="button"
           onClick={() => push("food-product-new", <ProductEditorSheet initialName={query.trim()} />)}
-          className="shrink-0 rounded-xl bg-ink px-4 text-[14px] font-medium text-bg"
+          className="shrink-0 rounded-[6px] bg-beige px-4 text-[12px] font-bold tracking-[0.1em] text-bg"
         >
           + Nieuw
         </button>
@@ -87,7 +87,7 @@ export function ProductsTab() {
             <button
               type="button"
               onClick={() => setShown((n) => n + PAGE)}
-              className="w-full border-t border-line/70 py-3.5 text-[14px] font-medium text-blue"
+              className="w-full border-t border-line/70 py-3.5 text-[12px] font-medium text-blue"
             >
               Meer tonen (nog {matches.length - shown})
             </button>

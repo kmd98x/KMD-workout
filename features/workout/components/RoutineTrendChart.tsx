@@ -93,11 +93,11 @@ export function RoutineTrendChart({ routine }: { routine: Doc<"routines"> }) {
           </Chip>
         ))}
       </div>
-      <div className="mb-1 text-[24px] font-light tracking-[-0.03em]">{headline}</div>
+      <div className="title mb-1 text-[24px] font-light tracking-[-0.03em]">{headline}</div>
       {sessions.length >= 2 ? (
         <LineChart points={points} formatValue={(v) => formatValue(metric, v)} />
       ) : sessions.length === 1 ? (
-        <div className="py-3 text-[13px] text-muted-2">Doe hem nog een keer om een trend te zien.</div>
+        <div className="py-3 text-[11px] text-muted-2">Doe hem nog een keer om een trend te zien.</div>
       ) : null}
     </div>
   );

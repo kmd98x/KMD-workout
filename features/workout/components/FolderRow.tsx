@@ -19,7 +19,7 @@ export function FolderRow({
   const open = !folder.collapsed;
 
   return (
-    <div className="mb-3 overflow-hidden rounded-2xl border border-line">
+    <div className="mb-3 overflow-hidden rounded-[6px] border border-transparent">
       <div
         className="flex cursor-pointer items-center gap-2.5 bg-surface-2 px-3.5 py-3"
         onClick={() => updateFolder({ id: folder._id, collapsed: open })}
@@ -32,10 +32,10 @@ export function FolderRow({
         <span className="text-blue">
           <FolderIcon />
         </span>
-        <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold">
+        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
           {folder.name}
         </span>
-        <span className="rounded-full bg-bg px-2.5 py-0.5 text-[12.5px] font-semibold text-muted-2">
+        <span className="rounded-full bg-bg px-2.5 py-0.5 text-[11px] font-semibold text-muted-2">
           {routines.length}
         </span>
         <button
@@ -53,7 +53,7 @@ export function FolderRow({
       {open && (
         <div className="p-3">
           {routines.length === 0 ? (
-            <div className="px-1 py-0.5 text-[13px] leading-snug text-muted-2">
+            <div className="px-1 py-0.5 text-[11px] leading-snug text-muted-2">
               Lege map. Maak een schema en kies als map &ldquo;
               {folder.name}&rdquo;.
             </div>

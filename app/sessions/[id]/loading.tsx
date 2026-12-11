@@ -3,7 +3,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 export default function Loading() {
   return (
     <div className="pt-2">
-      <Skeleton className="mb-2 h-8 w-20 rounded-lg" />
+      <Skeleton className="mb-2 h-8 w-20 rounded-[6px]" />
       <Skeleton className="mb-1 h-6 w-36" />
       <Skeleton className="mb-5 h-3.5 w-44" />
 

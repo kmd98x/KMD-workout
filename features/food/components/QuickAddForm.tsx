@@ -23,12 +23,12 @@ import { QuickEntrySheet } from "./QuickEntrySheet";
 const MAX_SUGGESTIONS = 6;
 
 const field =
-  "h-12 w-full rounded-[12px] border border-line bg-bg/50 px-3.5 text-[15.5px] text-ink outline-none transition-colors placeholder:text-muted-2 focus:border-muted";
+  "h-12 w-full rounded-[6px] border border-transparent bg-surface-2 px-3.5 text-[14px] text-ink outline-none transition-colors placeholder:text-muted-2 focus:border-beige/60";
 
 function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={htmlFor} className="mb-1.5 block text-[12.5px] text-muted">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[11px] text-muted">
         {label}
       </label>
       {children}
@@ -186,8 +186,8 @@ export function QuickAddForm({ day }: { day: string }) {
   const optionId = (i: number) => `${uid}-opt-${i}`;
 
   return (
-    <section aria-labelledby={`${uid}-title`} className="rounded-card bg-surface px-6 pt-6 pb-6">
-      <h2 id={`${uid}-title`} className="text-[19px] font-medium tracking-tight">
+    <section aria-labelledby={`${uid}-title`} className="rounded-card bg-surface px-5 pt-7 pb-6">
+      <h2 id={`${uid}-title`} className="title text-[28px] leading-tight">
         Wat heb je gegeten?
       </h2>
 
@@ -252,7 +252,7 @@ export function QuickAddForm({ day }: { day: string }) {
                 id={listId}
                 role="listbox"
                 aria-label={q ? "Gevonden producten" : "Recent gegeten"}
-                className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-[12px] border border-line bg-surface-2 py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+                className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-[6px] bg-[#2e1a23] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
               >
                 {!q && <li className="px-3.5 pt-1.5 pb-1 text-[12px] text-muted-2">Recent gegeten</li>}
                 {suggestions.map((p, i) => (
@@ -264,14 +264,11 @@ export function QuickAddForm({ day }: { day: string }) {
                     onPointerDown={(e) => e.preventDefault()}
                     onClick={() => choose(p)}
                     onPointerEnter={() => setActive(i)}
-                    className={`flex cursor-pointer items-baseline justify-between gap-3 px-3.5 py-2.5 text-[15px] ${
+                    className={`flex cursor-pointer items-baseline justify-between gap-3 px-3.5 py-2.5 text-[13px] ${
                       active === i ? "bg-white/[0.05]" : ""
                     }`}
                   >
                     <span className="truncate">{p.name}</span>
-                    <span className="shrink-0 text-[12.5px] text-muted tabular-nums">
-                      {formatNutrient(p.kcal)} kcal / 100 g
-                    </span>
                   </li>
                 ))}
                 {showTypeOwn && (
@@ -282,7 +279,7 @@ export function QuickAddForm({ day }: { day: string }) {
                     onPointerDown={(e) => e.preventDefault()}
                     onClick={typeOwn}
                     onPointerEnter={() => setActive(suggestions.length)}
-                    className={`cursor-pointer border-t border-line/70 px-3.5 py-2.5 text-[14.5px] text-muted ${
+                    className={`cursor-pointer border-t border-line/70 px-3.5 py-2.5 text-[12.5px] text-muted ${
                       active === suggestions.length ? "bg-white/[0.05]" : ""
                     }`}
                   >
@@ -323,7 +320,7 @@ export function QuickAddForm({ day }: { day: string }) {
         </div>
 
         {group === "meat" && (
-          <label className="flex items-center gap-3 text-[14.5px]">
+          <label className="flex items-center gap-3 text-[12.5px]">
             <input
               type="checkbox"
               checked={isRedMeat}
@@ -335,25 +332,21 @@ export function QuickAddForm({ day }: { day: string }) {
         )}
 
         {kcal !== null && (
-          <p className="text-[13.5px] text-muted tabular-nums">Komt neer op {formatNutrient(kcal)} kcal.</p>
+          <p className="text-[11.5px] text-muted tabular-nums">Komt neer op {formatNutrient(kcal)} kcal.</p>
         )}
 
-        {error && <p className="text-[13.5px] text-danger">{error}</p>}
+        {error && <p className="text-[11.5px] text-danger">{error}</p>}
 
         <button
           type="submit"
           disabled={saving}
-          className="mt-1 h-12 w-full rounded-full bg-ink text-[15px] font-medium text-bg disabled:opacity-50"
+          className="mt-1 h-12 w-full rounded-[6px] bg-beige text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
         >
           {saving ? "Toevoegen…" : "Toevoegen aan dagboek"}
         </button>
 
-        <p aria-live="polite" className="min-h-5 text-center text-[13px] text-muted">
-          {saved ?? (
-            <button type="button" onClick={typeOwn} className="text-muted hover:text-ink">
-              Staat het niet in je lijst? <span className="text-ink">Vul het zelf in</span>
-            </button>
-          )}
+        <p aria-live="polite" className="min-h-5 text-center text-[11px] text-muted">
+          {saved}
         </p>
       </form>
     </section>

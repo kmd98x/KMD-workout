@@ -17,12 +17,12 @@ export function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border font-medium transition-colors ${
-        small ? "px-3 py-1.5 text-[12.5px]" : "px-3.75 py-2.25 text-[13.5px]"
+      className={`rounded-[6px] border font-bold tracking-[0.1em] transition-colors ${
+        small ? "px-3 py-1.5 text-[11px]" : "px-3.75 py-2.25 text-[11.5px]"
       } ${
         active
-          ? "border-ink bg-ink text-bg"
-          : "border-line bg-surface text-muted hover:border-muted-2"
+          ? "border-transparent bg-beige text-bg"
+          : "border-transparent bg-surface text-muted hover:bg-surface-2"
       }`}
     >
       {children}

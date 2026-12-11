@@ -1,25 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  /* Quiet, warm-dark palette: soft contrast between page and cards, ivory
-     text instead of pure white, and one restrained accent. */
-  --color-bg: #0b0b0c;
-  --color-surface: #151516;
-  --color-surface-2: #212123;
-  --color-line: #2a2a2c;
-  --color-blue: #6b9cf2;
-  --color-blue-dim: rgba(107, 156, 242, 0.14);
-  --color-green: #58c08f;
-  --color-danger: #e8695f;
-  --color-orange: #e2a77e;
-  --color-gold: #d8b76a;
-  --color-ink: #f3f1ec;
-  --color-muted: #a19f9a;
-  --color-muted-2: #6c6a66;
-  --color-thumb: #c7c7cc;
-  --radius-card: 20px;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Bordeaux luxe: dark cherry silk behind everything, translucent panels on
+     top, warm ivory text and one beige accent (buttons, active states). */
+  --color-bg: #1e0812;
+  --color-surface: rgba(230, 214, 200, 0.05);
+  --color-surface-2: rgba(230, 214, 200, 0.09);
+  --color-line: rgba(230, 214, 200, 0.13);
+  --color-blue: #d9c5b2;
+  --color-blue-dim: rgba(217, 197, 178, 0.14);
+  --color-green: #d9c5b2;
+  --color-danger: #e8a08c;
+  --color-orange: #e2b48f;
+  --color-gold: #d9c5b2;
+  --color-beige: #d9c5b2;
+  --color-wine: #1e0710;
+  --color-nav: #2a1820;
+  --color-ink: #e6dad0;
+  --color-muted: #bcafad;
+  --color-muted-2: #a3918f;
+  --color-thumb: #bcafad;
+  --radius-card: 6px;
+  --font-sans: var(--font-alegreya-sc), "Alegreya Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-title: var(--font-alegreya), "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: ui-monospace, monospace;
 }
 
 html,
@@ -31,9 +36,72 @@ body {
   touch-action: manipulation;
 }
 
+html {
+  background: #320d1e;
+}
+
 body {
-  background: var(--color-bg);
+  background: transparent;
   color: var(--color-ink);
+  /* All running text in small caps, set in capitals with a little air. */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-variant-numeric: lining-nums;
+}
+
+/* Form controls don't inherit these from the page by themselves. */
+button,
+input,
+select,
+textarea {
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+
+/* Titles: Alegreya Sans, light, in normal letters. */
+h1,
+h2,
+h3,
+.title {
+  font-family: var(--font-title);
+  font-weight: 300;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* The moving silk behind every screen, with a dark veil over it. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  inset: -6%;
+  background: #320d1e url("/bg/zijde.jpg") center top / cover no-repeat;
+  animation: silk-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+body::after {
+  background: rgba(6, 1, 4, 0.56);
+}
+@keyframes silk-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(-3.5%, 2%, 0) scale(1.08) rotate(-1deg);
+  }
+  100% {
+    transform: translate3d(2.5%, -1.5%, 0) scale(1.05) rotate(0.8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
 }
 
 /* "Nieuw record": slides in, stays a moment, fades out by itself. */
@@ -59,4 +127,15 @@ body {
   .record-notice {
     animation-timing-function: step-end;
   }
+}
+
+/* Number fields: no browser up/down arrows, the field itself is the control. */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
