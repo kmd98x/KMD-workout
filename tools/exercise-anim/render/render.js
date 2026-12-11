@@ -9,7 +9,7 @@ const FPS = +(q.get("fps") || 24);
 // Colours of the app (bordeaux design): the background is the colour of a
 // card in the app, so the video runs seamlessly into it.
 const PAL = q.get("pal") || "a";
-const BG = q.get("bg") || "#3b1727";
+const BG = q.get("bg") || "#301420";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
@@ -29,7 +29,7 @@ const hemi = new THREE.HemisphereLight(0xf4ece4, 0x3a1a26, 1.35);
 scene.add(hemi);
 const key = new THREE.DirectionalLight(0xffffff, 2.6);
 key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
+key.shadow.mapSize.set(SIZE > 600 ? 2048 : 1024, SIZE > 600 ? 2048 : 1024);
 key.shadow.camera.left = -2.6; key.shadow.camera.right = 2.6;
 key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -2.6;
 key.shadow.camera.near = 0.1; key.shadow.camera.far = 14;

@@ -19,6 +19,7 @@ import {
 } from "../lib/measurements";
 import { HistorySheet } from "./HistorySheet";
 import { MeasurementSheet } from "./MeasurementSheet";
+import { AppHeader } from "@/shared/ui/AppHeader";
 
 const SCALE_KEYS = SCALE_FIELDS.map((f) => f.key);
 const TAPE_KEYS = TAPE_FIELDS.map((f) => f.key);
@@ -35,8 +36,7 @@ export function BodyScreen() {
 
   return (
     <div className="pt-2">
-      <div className="flex items-center justify-between pt-8 pb-7">
-        <h1 className="text-[30px] leading-tight font-medium tracking-[-0.03em]">Lichaam</h1>
+      <AppHeader title="Lichaam">
         <button
           type="button"
           onClick={openNew}
@@ -44,7 +44,7 @@ export function BodyScreen() {
         >
           + Meting
         </button>
-      </div>
+      </AppHeader>
 
       {entries === undefined ? (
         <div className="h-120 animate-pulse rounded-card bg-surface" />

@@ -222,7 +222,7 @@ export const SetBlock = forwardRef<
             role="status"
             className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+14px)] z-[200] flex justify-center px-6"
           >
-            <div className="record-notice flex max-w-full items-center gap-2.5 rounded-[6px] bg-[rgba(74,34,50,0.96)] py-3 pr-5 pl-4 text-[13px] text-ink shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur">
+            <div className="record-notice flex max-w-full items-center gap-2.5 rounded-[6px] bg-[rgba(64,30,44,0.97)] py-3 pr-5 pl-4 text-[13px] text-ink shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur">
               <Trophy className="h-4 w-4 shrink-0 text-beige" strokeWidth={1.6} />
               <span className="truncate">
                 Nieuw record bij {exercise.name}:{" "}

@@ -4,7 +4,9 @@ python3 render.py list
 python3 render.py stills ID [ID...] [--at 0,0.25,0.5,0.75] [--size 384]
 python3 render.py video ID|all [--size 512]
 """
-import asyncio, base64, functools, http.server, io, json, os, subprocess, sys, threading, time
+import asyncio
+from PIL import Image
+import base64, functools, http.server, io, json, os, subprocess, sys, threading, time
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -76,7 +78,6 @@ async def main():
             pref = [i[:-1] for i in ids if i.endswith("*")]
             ids = [e["id"] for e in allex if any(e["id"].startswith(x) for x in pref)] + [i for i in ids if not i.endswith("*")]
         if mode == "stills":
-            from PIL import Image
             os.makedirs(os.path.join(OUT, "stills"), exist_ok=True)
             for i in ids:
                 n = await pg.evaluate(f"window.load({json.dumps(i)})")
@@ -104,7 +105,7 @@ async def main():
                 n = await pg.evaluate(f"window.load({json.dumps(i)})")
                 ff = subprocess.Popen(
                     ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-",
-                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                     "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                      "-tune", "animation", mp4],
                     stdin=subprocess.PIPE,
                 )
@@ -116,8 +117,9 @@ async def main():
                         poster = data
                 ff.stdin.close()
                 ff.wait()
-                with open(os.path.join(OUT, "poster", f"{i}.jpg"), "wb") as f:
-                    f.write(poster)
+                # Poster: the first frame, a little more compressed (it is
+                # also used as a small thumbnail in lists).
+                Image.open(io.BytesIO(poster)).save(os.path.join(OUT, "poster", f"{i}.jpg"), quality=82, optimize=False)
                 if errs:
                     print("ERR", i, errs[-3:])
                     errs.clear()

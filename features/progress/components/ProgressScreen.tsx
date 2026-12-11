@@ -14,6 +14,7 @@ import { MuscleLabelMap } from "./MuscleLabelMap";
 import { RhythmChart } from "./RhythmChart";
 import { SessionHistoryList } from "./SessionHistoryList";
 import { StrengthPerExerciseChart } from "./StrengthPerExerciseChart";
+import { AppHeader } from "@/shared/ui/AppHeader";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const DAYS = ["zo", "ma", "di", "wo", "do", "vr", "za"];
@@ -35,7 +36,7 @@ export function ProgressScreen() {
 
   return (
     <div className="pt-2">
-      <h1 className="pt-8 pb-7 text-[30px] leading-tight font-medium tracking-[-0.03em]">Prestaties</h1>
+      <AppHeader title="Prestaties" />
       <div className="mb-9">
         <Segmented label="Prestaties" options={TABS} value={tab} onChange={setTab} />
       </div>

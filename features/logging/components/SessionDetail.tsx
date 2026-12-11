@@ -14,6 +14,7 @@ import { BackIcon, TrashIcon } from "@/shared/ui/icons";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { SetTable } from "@/shared/ui/SetTable";
 import { intensityLabel } from "../lib/intensity";
+import { AppHeader } from "@/shared/ui/AppHeader";
 
 export function SessionDetail({
   preloaded,
@@ -53,6 +54,7 @@ export function SessionDetail({
 
   return (
     <div className="pt-2">
+      <AppHeader />
       <button
         type="button"
         onClick={() => router.back()}

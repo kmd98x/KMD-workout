@@ -24,6 +24,7 @@ import { CARDIO, muscleLabel, nl } from "../library/library";
 import { BodyMap } from "./BodyMap";
 import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseThumb } from "./ExerciseThumb";
+import { AppHeader } from "@/shared/ui/AppHeader";
 
 type Tab = "summary" | "history";
 const TABS: { id: Tab; label: string }[] = [
@@ -49,6 +50,7 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
 
   return (
     <div className={onBack ? "px-4 pt-3 pb-6" : "pt-2"}>
+      {!onBack && <AppHeader />}
       <button
         type="button"
         onClick={() => (onBack ? onBack() : router.back())}

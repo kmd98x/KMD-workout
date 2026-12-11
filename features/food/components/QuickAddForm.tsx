@@ -252,7 +252,7 @@ export function QuickAddForm({ day }: { day: string }) {
                 id={listId}
                 role="listbox"
                 aria-label={q ? "Gevonden producten" : "Recent gegeten"}
-                className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-[6px] bg-[#47202f] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+                className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-[6px] bg-[#3c1d2a] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
               >
                 {!q && <li className="px-3.5 pt-1.5 pb-1 text-[12px] text-muted-2">Recent gegeten</li>}
                 {suggestions.map((p, i) => (

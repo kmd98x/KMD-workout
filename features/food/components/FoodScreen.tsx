@@ -12,6 +12,7 @@ import { GroupsTab } from "./GroupsTab";
 import { OverviewTab } from "./OverviewTab";
 import { ProductsTab } from "./ProductsTab";
 import { RecipesTab } from "./RecipesTab";
+import { AppHeader } from "@/shared/ui/AppHeader";
 
 type Tab = "diary" | "overview" | "groups" | "recipes" | "products";
 const TABS: { id: Tab; label: string }[] = [
@@ -43,9 +44,7 @@ export function FoodScreen() {
 
   return (
     <div className="pt-2">
-      <div className="flex items-center justify-between pt-8 pb-7">
-        <h1 className="text-[30px] leading-tight font-medium tracking-[-0.03em]">Voeding</h1>
-        <div className="flex gap-2">
+      <AppHeader title="Voeding">
         <button
           type="button"
           onClick={() => push("claude-connect", <ClaudeConnectSheet />)}
@@ -62,8 +61,7 @@ export function FoodScreen() {
         >
           <Search className="h-5 w-5" strokeWidth={2.2} />
         </button>
-        </div>
-      </div>
+      </AppHeader>
 
       <div className="mb-9">
         <Segmented label="Voeding" options={TABS} value={tab} onChange={setTab} />

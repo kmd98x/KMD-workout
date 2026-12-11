@@ -34,10 +34,10 @@ body {
   touch-action: manipulation;
 }
 
-/* Dark cherry, flat and still. */
+/* Dark cherry (a step darker than #320D1E), flat and still. */
 html,
 body {
-  background: #320d1e;
+  background: #260a17;
 }
 
 body {
