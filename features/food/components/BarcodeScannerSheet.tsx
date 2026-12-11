@@ -68,10 +68,10 @@ export function BarcodeScannerSheet({ onCode }: { onCode: (code: string) => void
         className="mb-3 min-h-40 w-full overflow-hidden rounded-card bg-surface [&_video]:w-full"
       />
       {status === "starting" && (
-        <p className="mb-3 text-center text-[11px] text-muted-2">Camera starten…</p>
+        <p className="mb-3 text-center text-[13px] text-muted-2">Camera starten…</p>
       )}
       {status === "failed" && (
-        <p className="mb-3 text-center text-[11px] text-muted">
+        <p className="mb-3 text-center text-[13px] text-muted">
           De camera kon niet starten. Typ de barcode hieronder in.
         </p>
       )}
@@ -92,7 +92,7 @@ export function BarcodeScannerSheet({ onCode }: { onCode: (code: string) => void
             onCode(manual.trim());
             pop();
           }}
-          className="shrink-0 rounded-[6px] bg-beige px-4 text-[12px] font-bold tracking-[0.1em] text-bg disabled:opacity-40"
+          className="shrink-0 rounded-[6px] bg-beige px-4 text-[14px] font-medium text-bg disabled:opacity-40"
         >
           Gebruik
         </button>

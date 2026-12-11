@@ -2,7 +2,7 @@ import { artInner } from "../library/exArt";
 
 export function ExerciseThumb({ name }: { name: string }) {
   return (
-    <div className="flex h-9.5 w-9.5 flex-shrink-0 items-center justify-center rounded-[11px] bg-surface-2">
+    <div className="flex h-9.5 w-9.5 flex-shrink-0 items-center justify-center rounded-[6px] bg-surface-2">
       <svg
         viewBox="0 0 48 48"
         fill="none"

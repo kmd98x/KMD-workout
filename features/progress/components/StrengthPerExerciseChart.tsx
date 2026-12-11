@@ -26,7 +26,7 @@ export function StrengthPerExerciseChart() {
 
   return (
     <div>
-      <div className="title mb-4 text-[28px] leading-tight text-ink">
+      <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
         Kracht per oefening
       </div>
       <div className="rounded-card bg-surface p-6">
@@ -55,7 +55,7 @@ function ExerciseWeightChart({ name }: { name: string }) {
   }
   if (points.length < 2) {
     return (
-      <div className="py-3 text-[11px] text-muted-2">
+      <div className="py-3 text-[13px] text-muted-2">
         Nog te weinig gegevens. Doe deze oefening een paar keer om je lijn te zien.
       </div>
     );

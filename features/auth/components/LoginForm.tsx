@@ -43,7 +43,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <label className="text-[11px] font-medium text-muted" htmlFor="email">
+        <label className="text-[12.5px] font-medium text-muted" htmlFor="email">
           E-mailadres
         </label>
         <input
@@ -56,7 +56,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label className="text-[11px] font-medium text-muted" htmlFor="password">
+        <label className="text-[12.5px] font-medium text-muted" htmlFor="password">
           Wachtwoord
         </label>
         <input
@@ -70,7 +70,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
       </div>
       {flow === "signUp" && (
         <div className="flex flex-col gap-1.5">
-          <label className="text-[11px] font-medium text-muted" htmlFor="signupCode">
+          <label className="text-[12.5px] font-medium text-muted" htmlFor="signupCode">
             Toegangscode
           </label>
           <input
@@ -88,7 +88,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
       <button
         type="submit"
         disabled={submitting}
-        className="mt-2 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.12em] text-bg disabled:opacity-40"
+        className="mt-2 w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg disabled:opacity-40"
       >
         {flow === "signIn" ? "Inloggen" : "Account aanmaken"}
       </button>

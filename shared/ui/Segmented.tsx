@@ -32,8 +32,8 @@ export function Segmented<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.id)}
-            className={`shrink-0 border-b-2 pt-1 pb-3 whitespace-nowrap transition-colors md:text-[12.5px] ${
-              options.length > 4 ? "text-[11.5px]" : "text-[12.5px]"
+            className={`shrink-0 border-b-2 pt-1 pb-3 whitespace-nowrap transition-colors md:text-[14.5px] ${
+              options.length > 4 ? "text-[13.5px]" : "text-[14.5px]"
             } ${
               active ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink"
             }`}

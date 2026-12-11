@@ -24,7 +24,7 @@ export function MusclePanel({
 
   if (ids.length === 0) {
     return (
-      <div className="px-0.5 py-2 text-[11px] text-muted-2">
+      <div className="px-0.5 py-2 text-[13px] text-muted-2">
         Nog geen spiergegevens voor deze oefeningen.
       </div>
     );
@@ -49,13 +49,13 @@ export function MusclePanel({
           const pct = Math.round((eff[id] / maxv) * 100);
           return (
             <div key={id} className="mb-2.5 flex items-center gap-2.75">
-              <span className="w-22.5 flex-shrink-0 text-[11px] text-ink">
+              <span className="w-22.5 flex-shrink-0 text-[13px] text-ink">
                 {muscleLabel(id)}
               </span>
               <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-surface-2">
                 <div className="h-full rounded-full bg-blue" style={{ width: `${pct}%` }} />
               </div>
-              <span className="w-8.5 text-right text-[11px] font-semibold text-muted">
+              <span className="w-8.5 text-right text-[12.5px] font-semibold text-muted">
                 {Math.round(eff[id] * 10) / 10}
               </span>
             </div>

@@ -21,7 +21,7 @@ export function SessionHistoryList() {
 
   if (results.length === 0) {
     return (
-      <div className="py-8 text-center text-[12px] text-muted-2">
+      <div className="py-8 text-center text-[14px] text-muted-2">
         Nog geen trainingen.
       </div>
     );
@@ -36,7 +36,7 @@ export function SessionHistoryList() {
         <button
           type="button"
           onClick={() => loadMore(20)}
-          className="w-full py-3.5 text-[12px] font-medium text-blue"
+          className="w-full py-3.5 text-[14px] font-medium text-blue"
         >
           Meer laden
         </button>
@@ -87,7 +87,7 @@ function SessionRow({ session }: { session: Doc<"sessions"> }) {
         </span>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[12.5px] font-semibold text-ink">{title}</div>
+        <div className="truncate text-[14.5px] font-semibold text-ink">{title}</div>
         <div className="truncate text-[12px] text-muted-2">
           {formatDate(session.ts)} &middot; {desc}
         </div>

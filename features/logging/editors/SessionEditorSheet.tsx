@@ -94,7 +94,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
       {session.type === "strength" ? (
         <>
           {exercises.length === 0 && (
-            <div className="py-8 text-center text-[12px] text-muted-2">
+            <div className="py-8 text-center text-[14px] text-muted-2">
               <span className="mb-1.5 block text-lg font-semibold text-muted">
                 Nog geen oefeningen.
               </span>
@@ -118,7 +118,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
           <button
             type="button"
             onClick={openPicker}
-            className="w-full rounded-[6px] bg-surface py-4 text-[13.5px] font-semibold text-blue"
+            className="w-full rounded-[6px] bg-surface py-4 text-[15.5px] font-semibold text-blue"
           >
             + Oefening toevoegen
           </button>
@@ -126,7 +126,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
       ) : (
         <>
           <div className="mb-4">
-            <label className="mb-2 block text-[11px] font-medium text-muted">
+            <label className="mb-2 block text-[12.5px] font-medium text-muted">
               Wat ga je doen?
             </label>
             <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
           </div>
 
           <div className="mb-4">
-            <label className="mb-1.5 block text-[11px] font-medium text-muted">
+            <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
               Duur (minuten)
             </label>
             <input
@@ -153,7 +153,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
           </div>
 
           <div className="mb-4">
-            <label className="mb-2 block text-[11px] font-medium text-muted">
+            <label className="mb-2 block text-[12.5px] font-medium text-muted">
               Intensiteit
             </label>
             <div className="flex flex-wrap gap-2">
@@ -168,7 +168,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
       )}
 
       <div className="mt-2 mb-4">
-        <label className="mb-1.5 block text-[11px] font-medium text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Notitie (optioneel)
         </label>
         <textarea
@@ -183,7 +183,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
         type="button"
         onClick={save}
         disabled={saving}
-        className="w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
+        className="w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
         Opslaan
       </button>

@@ -1,0 +1,8 @@
+{
+  "name": "exercise-anim",
+  "private": true,
+  "description": "Generator for public/exercise-anim (see README.md)",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

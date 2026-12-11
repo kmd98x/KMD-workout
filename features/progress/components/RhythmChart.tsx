@@ -16,7 +16,7 @@ export function RhythmChart() {
 
   return (
     <div>
-      <div className="title mb-4 text-[28px] leading-tight text-ink">
+      <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
         Trainingen per week
       </div>
       {weeks === undefined ? (

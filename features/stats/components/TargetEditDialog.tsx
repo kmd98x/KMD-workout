@@ -40,7 +40,7 @@ export function TargetEditDialog({
         </p>
         <div className="mb-5 flex gap-2.5">
           <label className="flex-1">
-            <div className="mb-1.5 text-[11px] font-medium text-muted">
+            <div className="mb-1.5 text-[12.5px] font-medium text-muted">
               Min
             </div>
             <input
@@ -48,11 +48,11 @@ export function TargetEditDialog({
               min={0}
               value={min}
               onChange={(e) => setMin(e.target.value)}
-              className="w-full rounded-[10px] border border-transparent bg-surface-2 px-3 py-2.5 text-base text-ink outline-none focus:border-blue"
+              className="w-full rounded-[6px] border border-transparent bg-surface-2 px-3 py-2.5 text-base text-ink outline-none focus:border-blue"
             />
           </label>
           <label className="flex-1">
-            <div className="mb-1.5 text-[11px] font-medium text-muted">
+            <div className="mb-1.5 text-[12.5px] font-medium text-muted">
               Max
             </div>
             <input
@@ -60,7 +60,7 @@ export function TargetEditDialog({
               min={0}
               value={max}
               onChange={(e) => setMax(e.target.value)}
-              className="w-full rounded-[10px] border border-transparent bg-surface-2 px-3 py-2.5 text-base text-ink outline-none focus:border-blue"
+              className="w-full rounded-[6px] border border-transparent bg-surface-2 px-3 py-2.5 text-base text-ink outline-none focus:border-blue"
             />
           </label>
         </div>
@@ -68,14 +68,14 @@ export function TargetEditDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[10px] bg-surface-2 px-4.5 py-2.75 text-sm font-semibold text-ink"
+            className="rounded-[6px] bg-surface-2 px-4.5 py-2.75 text-sm font-semibold text-ink"
           >
             Annuleren
           </button>
           <button
             type="button"
             onClick={save}
-            className="rounded-[6px] bg-beige px-4.5 py-2.75 text-sm font-bold tracking-[0.1em] text-bg"
+            className="rounded-[6px] bg-beige px-4.5 py-2.75 text-sm font-medium text-bg"
           >
             Opslaan
           </button>

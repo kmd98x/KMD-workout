@@ -2,7 +2,7 @@
 
 import { useQuery } from "convex/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { api } from "@/convex/_generated/api";
 import {
   FEMALE_BACK,
@@ -11,6 +11,8 @@ import {
   FEMALE_FRONT_OUTLINE,
 } from "@/features/exercises/library/femaleBody";
 import { startOfWeek } from "@/shared/lib/date";
+import { useSheet } from "@/shared/ui/SheetHost";
+import { MuscleExercisesSheet } from "./MuscleExercisesSheet";
 
 /** Where each muscle shape sits on the drawing (centre of the left and right
  * shape, in the drawing's own units), so a label line can point at it. */
@@ -102,6 +104,35 @@ const SHAPES: Record<string, { front?: string[]; back?: string[] }> = {
   calves: { front: ["calves"], back: ["calves"] },
 };
 
+/** What a tap on a shape opens: the muscle group it belongs to. */
+const TAP: Record<"front" | "back", Record<string, { label: string; ids: string[] }>> = {
+  front: {
+    deltoids: { label: "Schouders", ids: ["shoulders_front", "shoulders_side"] },
+    chest: { label: "Borst", ids: ["chest"] },
+    biceps: { label: "Biceps", ids: ["biceps"] },
+    triceps: { label: "Triceps", ids: ["triceps"] },
+    forearm: { label: "Onderarmen", ids: ["forearms"] },
+    trapezius: { label: "Trapezius", ids: ["traps"] },
+    abs: { label: "Buikspieren", ids: ["abs"] },
+    obliques: { label: "Schuine buik", ids: ["obliques"] },
+    quadriceps: { label: "Quadriceps", ids: ["quadriceps"] },
+    adductors: { label: "Adductoren", ids: ["adductors"] },
+    calves: { label: "Kuiten", ids: ["calves"] },
+  },
+  back: {
+    trapezius: { label: "Trapezius", ids: ["traps"] },
+    deltoids: { label: "Achterste schouder", ids: ["shoulders_rear"] },
+    "upper-back": { label: "Rug", ids: ["lats", "upper_back"] },
+    "lower-back": { label: "Onderrug", ids: ["lower_back"] },
+    triceps: { label: "Triceps", ids: ["triceps"] },
+    forearm: { label: "Onderarmen", ids: ["forearms"] },
+    gluteal: { label: "Billen", ids: ["glutes", "abductors"] },
+    hamstring: { label: "Hamstrings", ids: ["hamstrings"] },
+    adductors: { label: "Adductoren", ids: ["adductors"] },
+    calves: { label: "Kuiten", ids: ["calves"] },
+  },
+};
+
 const BOX_W = 346;
 const FIG_H = 520;
 const CHIP_H = 26;
@@ -141,6 +172,8 @@ export function MuscleLabelMap() {
   // Recompute the range once per choice, so the query args stay stable.
   const { fromTs, toTs } = useMemo(() => range(period), [period]);
   const data = useQuery(api.stats.getMuscleLoadRange, { fromTs, toTs });
+  const { push } = useSheet();
+  const periodText = period === "week" ? "deze week" : period === "month" ? "deze maand" : "tot nu toe";
 
   const total = data ? Object.values(data.fine).reduce((a, b) => a + b, 0) : 0;
   const share = (ids: string[]) =>
@@ -181,10 +214,28 @@ export function MuscleLabelMap() {
       .forEach((x) => {
         const y = Math.min(FIG_H - CHIP_H / 2, Math.max(CHIP_H / 2, x.ay, lastY + CHIP_GAP));
         lastY = y;
-        const w = Math.round(26 + (x.l.label.length + String(x.pct).length + 1) * 7.3);
+        const w = Math.round(24 + (x.l.label.length + String(x.pct).length + 1) * 6.7);
         placed.push({ ...x, y, w });
       });
   }
+
+  const openMuscle = (label: string, ids: string[]) => {
+    const pct = Math.round(share(ids) * 100);
+    push(
+      "muscle-exercises",
+      <MuscleExercisesSheet
+        label={label}
+        ids={ids}
+        share={pct >= 1 ? `${pct}% van je sets ${periodText}` : null}
+      />
+    );
+  };
+  const onKey = (e: KeyboardEvent, label: string, ids: string[]) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openMuscle(label, ids);
+    }
+  };
 
   const parts = side === "front" ? FEMALE_FRONT : FEMALE_BACK;
   const outline = side === "front" ? FEMALE_FRONT_OUTLINE : FEMALE_BACK_OUTLINE;
@@ -211,8 +262,8 @@ export function MuscleLabelMap() {
             role="tab"
             aria-selected={period === p.id}
             onClick={() => setPeriod(p.id)}
-            className={`h-9 rounded-[4px] text-[11px] tracking-[0.08em] ${
-              period === p.id ? "bg-surface-2 font-bold text-ink" : "font-medium text-muted"
+            className={`h-9 rounded-[4px] text-[12.5px] ${
+              period === p.id ? "bg-surface-2 font-medium text-ink" : "text-muted"
             }`}
           >
             {p.label}
@@ -220,9 +271,7 @@ export function MuscleLabelMap() {
         ))}
       </div>
       <div className="mt-4 flex items-center justify-between text-[11px]">
-        <span className="text-muted">
-          Deel van je sets {period === "week" ? "deze week" : period === "month" ? "deze maand" : "tot nu toe"}
-        </span>
+        <span className="text-muted">Deel van je sets {periodText}</span>
         <button
           type="button"
           onClick={() => setSide(side === "front" ? "back" : "front")}
@@ -240,28 +289,43 @@ export function MuscleLabelMap() {
         </button>
       </div>
 
-      <div
-        role="img"
-        aria-label={`Spierkaart ${side === "front" ? "voorkant" : "achterkant"}: ${summary}`}
-        className="relative mx-auto mt-5"
-        style={{ width: BOX_W, height: FIG_H }}
-      >
+      <p className="sr-only">
+        Spierkaart {side === "front" ? "voorkant" : "achterkant"}: {summary}. Kies een spier om oefeningen te zien.
+      </p>
+      <div className="relative mx-auto mt-5" style={{ width: BOX_W, height: FIG_H }}>
         <svg
-          aria-hidden="true"
           viewBox={viewBox}
           width={figW}
           height={FIG_H}
           className="absolute top-0"
           style={{ left: x0 }}
         >
-          <path d={outline} fill="none" stroke="rgba(230, 214, 200, 0.28)" strokeWidth={3} />
-          {parts.map((p) => p.d.map((d, j) => <path key={`${p.slug}-${j}`} d={d} fill={fill(p.slug)} />))}
+          <path d={outline} aria-hidden="true" fill="none" stroke="rgba(230, 214, 200, 0.28)" strokeWidth={3} />
+          {parts.map((p) => {
+            const tap = TAP[side][p.slug];
+            if (!tap) return p.d.map((d, j) => <path key={`${p.slug}-${j}`} d={d} fill={fill(p.slug)} aria-hidden="true" />);
+            return (
+              <g
+                key={p.slug}
+                role="button"
+                tabIndex={0}
+                aria-label={`${tap.label}: oefeningen bekijken`}
+                onClick={() => openMuscle(tap.label, tap.ids)}
+                onKeyDown={(e) => onKey(e, tap.label, tap.ids)}
+                className="cursor-pointer outline-none [&:focus-visible>path]:stroke-[#e6dad0] [&:focus-visible>path]:stroke-[4] [&:hover>path]:brightness-125"
+              >
+                {p.d.map((d, j) => (
+                  <path key={j} d={d} fill={fill(p.slug)} />
+                ))}
+              </g>
+            );
+          })}
           {side === "back" &&
             FRONT_HEAD.map((d, j) => (
-              <path key={`head-${j}`} d={d} transform="translate(822 0)" fill="rgba(230, 214, 200, 0.06)" stroke="rgba(230, 214, 200, 0.28)" strokeWidth={3} />
+              <path key={`head-${j}`} aria-hidden="true" d={d} transform="translate(822 0)" fill="rgba(230, 214, 200, 0.06)" stroke="rgba(230, 214, 200, 0.28)" strokeWidth={3} />
             ))}
         </svg>
-        <svg aria-hidden="true" width={BOX_W} height={FIG_H} className="absolute top-0 left-0 overflow-visible">
+        <svg aria-hidden="true" width={BOX_W} height={FIG_H} className="pointer-events-none absolute top-0 left-0 overflow-visible">
           {placed.map((p) => {
             const ex = p.l.side === "L" ? p.w : BOX_W - p.w;
             return (
@@ -273,10 +337,12 @@ export function MuscleLabelMap() {
           })}
         </svg>
         {placed.map((p) => (
-          <span
+          <button
+            type="button"
             key={p.l.label}
-            aria-hidden="true"
-            className="absolute flex items-center justify-center gap-1 rounded-[4px] bg-[rgba(30,8,19,0.86)] text-[11px] whitespace-nowrap backdrop-blur-sm"
+            onClick={() => openMuscle(p.l.label, p.l.ids)}
+            aria-label={`${p.l.label}, ${p.pct}%: oefeningen bekijken`}
+            className="absolute flex items-center justify-center gap-1 rounded-[4px] bg-[rgba(30,8,19,0.86)] text-[12px] whitespace-nowrap text-ink backdrop-blur-sm"
             style={{
               top: p.y - CHIP_H / 2,
               height: CHIP_H,
@@ -284,14 +350,14 @@ export function MuscleLabelMap() {
               ...(p.l.side === "L" ? { left: 0 } : { right: 0 }),
             }}
           >
-            <b className="font-bold">{p.pct}%</b>
+            <b className="font-semibold">{p.pct}%</b>
             {p.l.label}
-          </span>
+          </button>
         ))}
       </div>
-      {data && total === 0 && (
-        <p className="mt-4 text-center text-[11.5px] text-muted">Nog geen sets in deze periode.</p>
-      )}
+      <p className="mt-4 text-center text-[13px] text-muted">
+        {data && total === 0 ? "Nog geen sets in deze periode. " : ""}Tik op een spier voor oefeningen die hem trainen.
+      </p>
     </section>
   );
 }

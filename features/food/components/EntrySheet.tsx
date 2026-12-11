@@ -120,7 +120,7 @@ export function EntrySheet({
   return (
     <div className="p-4">
       <SheetHeader title={entry ? "Eten bewerken" : "Eten toevoegen"} onClose={pop} />
-      <p className="mb-4 text-center text-[11px] text-muted-2">
+      <p className="mb-4 text-center text-[12.5px] text-muted-2">
         {formatDay(entry?.date ?? day)}
       </p>
 
@@ -142,19 +142,19 @@ export function EntrySheet({
         <span className={`truncate ${productName ? "" : "text-muted-2"}`}>
           {productName ?? "Zoek in je producten…"}
         </span>
-        <span className="pl-2 text-[11px] font-semibold text-blue">{productName ? "Wijzig" : "Kies"}</span>
+        <span className="pl-2 text-[13px] font-semibold text-blue">{productName ? "Wijzig" : "Kies"}</span>
       </button>
       {!entry && !picked && (
         <button
           type="button"
           onClick={() => replace("food-quick", <QuickEntrySheet day={day} initialMoment={moment} />)}
-          className="-mt-2.5 mb-4 px-0.5 text-[11px] font-medium text-blue"
+          className="-mt-2.5 mb-4 px-0.5 text-[13px] font-medium text-blue"
         >
           Staat het niet in je lijst? Vul het zelf in
         </button>
       )}
       {entry?.estimated && (
-        <p className="-mt-2.5 mb-4 px-0.5 text-[11px] text-muted">De hoeveelheid is geschat.</p>
+        <p className="-mt-2.5 mb-4 px-0.5 text-[12.5px] text-muted">De hoeveelheid is geschat.</p>
       )}
 
       <label className={labelClass} htmlFor="food-grams">
@@ -171,7 +171,7 @@ export function EntrySheet({
       />
       {preview || product ? (
         <div className="mb-6">
-          <div className="mb-1.5 px-0.5 text-[11px] text-muted">
+          <div className="mb-1.5 px-0.5 text-[12.5px] text-muted">
             {preview ? `Voor ${formatAmount(amount, 1)} ${unit}` : "Per 100 g"}
           </div>
           <NutrientStrip values={preview ?? product!} />
@@ -191,7 +191,7 @@ export function EntrySheet({
       </div>
 
       {group === "meat" && (
-        <label className="mb-3 flex items-center gap-3 rounded-[6px] bg-surface px-3.5 py-3 text-[12.5px]">
+        <label className="mb-3 flex items-center gap-3 rounded-[6px] bg-surface px-3.5 py-3 text-[14.5px]">
           <input
             type="checkbox"
             checked={isRedMeat}
@@ -208,7 +208,7 @@ export function EntrySheet({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
+        className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
         {saving ? "Opslaan…" : entry ? "Wijzigingen opslaan" : "Toevoegen aan dagboek"}
       </button>
@@ -217,7 +217,7 @@ export function EntrySheet({
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="mx-auto mt-5 mb-1 block text-[13px] font-medium text-danger"
+          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-danger"
         >
           Verwijderen uit dagboek
         </button>

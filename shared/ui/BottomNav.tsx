@@ -97,7 +97,7 @@ export function BottomNav() {
 							<span className="flex h-15 w-15 items-center justify-center rounded-full bg-beige text-wine shadow-[0_10px_24px_rgba(0,0,0,0.5)]">
 								<Icon size={24} strokeWidth={1.5} />
 							</span>
-							<span className="mt-3.5 text-[11px] leading-none font-bold tracking-[0.1em]">{label}</span>
+							<span className="mt-3.5 text-[11.5px] leading-none font-semibold">{label}</span>
 						</Link>
 					) : (
 						<Link
@@ -107,7 +107,7 @@ export function BottomNav() {
 							style={{ left, width: colW, top: BAR_TOP, height: BOX_H - BAR_TOP }}
 						>
 							<Icon size={21} strokeWidth={1.4} />
-							<span className="text-[10.5px] leading-none font-medium tracking-[0.1em]">{label}</span>
+							<span className="text-[11px] leading-none font-medium">{label}</span>
 						</Link>
 					);
 				})}
@@ -125,7 +125,7 @@ export function BottomNav() {
 							key={href}
 							href={href}
 							aria-current={active ? (pathname === href ? "page" : "true") : undefined}
-							className={`flex items-center gap-2 rounded-[4px] px-5 py-2.5 text-[12px] font-bold tracking-[0.1em] ${
+							className={`flex items-center gap-2 rounded-[4px] px-5 py-2.5 text-[12.5px] font-medium ${
 								active ? "bg-beige text-wine" : "text-[#a8968e] hover:text-ink"
 							}`}
 						>

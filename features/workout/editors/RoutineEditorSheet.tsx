@@ -191,7 +191,7 @@ export function RoutineEditorSheet({
       <SheetHeader title={draft.id ? "Schema" : "Nieuw schema"} onClose={pop} />
 
       <div className="mb-4">
-        <label className="mb-1.5 block text-[11px] font-medium text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Naam van het schema
         </label>
         <input
@@ -203,7 +203,7 @@ export function RoutineEditorSheet({
       </div>
 
       <div className="relative mb-4">
-        <label className="mb-1.5 block text-[11px] font-medium text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Map (optioneel)
         </label>
         <input
@@ -224,7 +224,7 @@ export function RoutineEditorSheet({
                   setDraft((d) => ({ ...d, folderName: f.name }));
                   setFolderMenuOpen(false);
                 }}
-                className="block w-full px-3.5 py-2.5 text-left text-[12px] text-ink hover:bg-surface-2"
+                className="block w-full px-3.5 py-2.5 text-left text-[14px] text-ink hover:bg-surface-2"
               >
                 {f.name}
               </button>
@@ -234,7 +234,7 @@ export function RoutineEditorSheet({
       </div>
 
       {draft.exercises.length === 0 && (
-        <div className="py-8 text-center text-[12px] text-muted-2">
+        <div className="py-8 text-center text-[14px] text-muted-2">
           <span className="mb-1.5 block text-lg font-semibold text-muted">
             Nog geen oefeningen.
           </span>
@@ -266,7 +266,7 @@ export function RoutineEditorSheet({
       <button
         type="button"
         onClick={openPicker}
-        className="w-full rounded-[6px] bg-surface py-4 text-[13.5px] font-semibold text-blue"
+        className="w-full rounded-[6px] bg-surface py-4 text-[15.5px] font-semibold text-blue"
       >
         + Oefening toevoegen
       </button>
@@ -274,7 +274,7 @@ export function RoutineEditorSheet({
       <button
         type="button"
         onClick={save}
-        className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg"
+        className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg"
       >
         Schema opslaan
       </button>

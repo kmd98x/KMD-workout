@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefening-animaties</title>
+<meta name="claude:search" content="A dark gallery of looping 3D exercise animations for a workout app, like the demos in gym tracker apps. Visitors search or filter by muscle group and watch each exercise play, with the working muscles shown in dark rose. Also called an exercise library or movement demo catalogue.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#320d1e;--card:#3b1727;--card2:#47202f;--ink:#e6dad0;--mute:#bcafad;--blue:#d9798f;--pale:#ecc3c9}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+</style>
+</head>
+<body>
+<style>
+header{padding:40px 0 28px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero video{width:100%;aspect-ratio:1;border-radius:28px;background:var(--card);display:block}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 16px;font-weight:700;letter-spacing:-.02em}
+.lede{color:var(--mute);max-width:46ch;margin:0 0 22px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin:0 0 22px}
+.stats b{display:block;font-size:34px;line-height:1;font-weight:500}
+.stats span{color:var(--mute);font-size:14px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero video{max-width:420px}}
+</style>
+<header class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Elke oefening, voorgedaan in 3D</h1>
+      <p class="lede">Eigen animaties voor de workout-app: een 3D-figuur die de oefening echt uitvoert, in een loop. Zoek een oefening of kies een spiergroep.</p>
+      <div class="stats"><div><b id="n-all">444</b><span>animaties</span></div><div><b id="n-hevy">428</b><span>van de Hevy-lijst</span></div><div><b id="n-groups">20</b><span>groepen</span></div></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>doet het meeste werk</span><span><i style="background:var(--pale)"></i>helpt mee</span></div>
+    </div>
+    <video id="hero" src="mp4/hip-thrust-barbell.mp4" poster="poster/hip-thrust-barbell.jpg" muted loop playsinline autoplay aria-label="Animatie van een hip thrust met stang"></video>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);padding:12px 0;border-bottom:1px solid #1d1d20}
+.bar .wrap{display:flex;flex-direction:column;gap:10px}
+input[type=search]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid #2a2a2d;border-radius:14px;padding:12px 16px;min-height:46px}
+input[type=search]:focus{outline:2px solid var(--blue);outline-offset:1px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips button{flex:none;font:inherit;font-size:14px;color:var(--mute);background:var(--card);border:1px solid #2a2a2d;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chips button[aria-pressed=true]{color:#0b0b0c;background:var(--ink);border-color:var(--ink)}
+.chips button:focus-visible{outline:2px solid var(--blue)}
+</style>
+<div class="bar"><div class="wrap">
+  <input id="q" type="search" placeholder="Zoek een oefening, bijv. hip thrust, squat, row…" aria-label="Zoek een oefening" autocomplete="off">
+  <div class="chips" id="chips" role="toolbar" aria-label="Spiergroep"></div>
+</div></div>
+
+<style>
+main{padding:24px 0 60px}
+.count{color:var(--mute);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid transparent}
+.card:focus-visible{outline:2px solid var(--blue)}
+.card video{width:100%;aspect-ratio:1;display:block;background:var(--card)}
+.card .t{padding:10px 14px 14px}
+.card h3{font-size:15px;line-height:1.3;margin:0 0 3px;font-weight:600}
+.card p{margin:0;font-size:13px;color:var(--mute);line-height:1.4}
+.card p b{color:var(--blue);font-weight:500}
+.empty{color:var(--mute);padding:40px 0}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .t{padding:8px 10px 12px}.card h3{font-size:14px}}
+</style>
+<main class="wrap">
+  <p class="count" id="count">Laden…</p>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>Niets gevonden. Probeer een ander woord, bijvoorbeeld in het Engels.</p>
+</main>
+
+<style>
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:28px;max-width:min(560px,94vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog video{width:100%;aspect-ratio:1;display:block}
+dialog .t{padding:16px 22px 22px}
+dialog h2{font-size:24px;line-height:1.15;margin:0 0 4px}
+dialog .en{color:var(--mute);margin:0 0 12px;font-size:14px}
+dialog dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:6px 12px;margin:0 0 16px;font-size:14px}
+dialog dt{color:var(--mute)}dialog dd{margin:0}
+dialog .row{display:flex;gap:10px}
+dialog button{font:inherit;font-size:15px;border-radius:999px;padding:10px 18px;min-height:44px;border:1px solid #2a2a2d;background:var(--card2);color:var(--ink);cursor:pointer}
+dialog button.primary{background:var(--ink);color:#0b0b0c;border-color:var(--ink)}
+</style>
+<dialog id="dlg" aria-label="Oefening">
+  <video id="dv" muted loop playsinline autoplay></video>
+  <div class="t">
+    <h2 id="dn"></h2>
+    <p class="en" id="de"></p>
+    <dl id="dd"></dl>
+    <div class="row"><button class="primary" id="dclose">Sluiten</button><button id="dpause">Pauzeren</button></div>
+  </div>
+</dialog>
+
+<script>
+{
+const MUS={chest:"Borst",shoulders_front:"Voorkant schouder",shoulders_side:"Zijkant schouder",shoulders_rear:"Achterkant schouder",biceps:"Biceps",triceps:"Triceps",forearms:"Onderarmen",traps:"Trapezius",lats:"Lats",upper_back:"Bovenrug",lower_back:"Onderrug",abs:"Buikspieren",obliques:"Schuine buikspieren",glutes:"Billen",quadriceps:"Quadriceps",hamstrings:"Hamstrings",calves:"Kuiten",hip_flexors:"Heupbuigers",adductors:"Adductoren",abductors:"Abductoren"};
+const ORDER=["Benen","Billen","Hamstrings","Kuiten","Borst","Schouders","Trapezius","Lats","Bovenrug","Rug","Onderrug","Biceps","Triceps","Onderarmen","Core","Nek","Olympisch","Hele lichaam","Cardio","Mobiliteit"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let data=[],group="Alle",query="";
+const io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}},{rootMargin:"120px 0px",threshold:.25});
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function card(e){return `<article class="card" tabindex="0" data-id="${esc(e.id)}"><video muted loop playsinline preload="none" poster="${esc(e.poster)}" data-src="${esc(e.video)}" aria-label="Animatie van ${esc(e.nl)}"></video><div class="t"><h3>${esc(e.nl)}</h3><p>${esc(e.equipment)} · <b>${esc(e.primary.map(m=>MUS[m]||m).join(", "))}</b></p></div></article>`}
+function render(){
+  const q=query.trim().toLowerCase();
+  const list=data.filter(e=>(group==="Alle"||e.group===group)&&(!q||[e.nl,e.title,...e.aliases,e.equipment,e.group,...e.primary.map(m=>MUS[m]||m)].join(" ").toLowerCase().includes(q)));
+  io.disconnect();
+  $("grid").innerHTML=list.map(card).join("");
+  $("count").textContent=list.length+(list.length===1?" oefening":" oefeningen")+(group==="Alle"?"":" · "+group);
+  $("empty").hidden=list.length>0;
+  if(!reduce)for(const v of $("grid").querySelectorAll("video"))io.observe(v);
+}
+function chips(){
+  const groups=["Alle",...ORDER.filter(g=>data.some(e=>e.group===g))];
+  $("chips").innerHTML=groups.map(g=>`<button type="button" aria-pressed="${g===group}">${esc(g)}</button>`).join("");
+  $("n-groups").textContent=groups.length-1;
+}
+function open(id){
+  const e=data.find(x=>x.id===id);if(!e)return;
+  $("dv").src=e.video;$("dv").poster=e.poster;$("dn").textContent=e.nl;$("de").textContent=e.title;
+  const rows=[["Groep",e.group],["Materiaal",e.equipment],["Werkt vooral",e.primary.map(m=>MUS[m]||m).join(", ")],["Helpt mee",e.secondary.map(m=>MUS[m]||m).join(", ")||"–"],["Bestand",e.id+".mp4"]];
+  $("dd").innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  $("dpause").textContent="Pauzeren";
+  $("dlg").showModal();$("dv").play().catch(()=>{});
+}
+$("chips").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;group=b.textContent;chips();render()});
+$("q").addEventListener("input",ev=>{query=ev.target.value;render()});
+$("grid").addEventListener("click",ev=>{const c=ev.target.closest(".card");if(c)open(c.dataset.id)});
+$("grid").addEventListener("keydown",ev=>{if(ev.key==="Enter"){const c=ev.target.closest(".card");if(c)open(c.dataset.id)}});
+$("dclose").addEventListener("click",()=>$("dlg").close());
+$("dlg").addEventListener("close",()=>{$("dv").pause()});
+$("dpause").addEventListener("click",()=>{const v=$("dv");if(v.paused){v.play();$("dpause").textContent="Pauzeren"}else{v.pause();$("dpause").textContent="Afspelen"}});
+if(reduce)$("hero").removeAttribute("autoplay");
+fetch("catalog.json").then(r=>r.json()).then(j=>{data=j.sort((a,b)=>(ORDER.indexOf(a.group)-ORDER.indexOf(b.group))||a.nl.localeCompare(b.nl,"nl"));$("n-all").textContent=data.length;chips();render()}).catch(()=>{$("count").textContent="De lijst kon niet laden."});
+}
+</script>
+</body>
+</html>
