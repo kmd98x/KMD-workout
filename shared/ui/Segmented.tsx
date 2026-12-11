@@ -1,7 +1,9 @@
 "use client";
 
-/** Calm tab bar for switching between views of one screen: one quiet track,
- * the chosen view lifted out of it. Choices inside forms keep using Chip. */
+/** Quiet text tabs for switching between views of one screen: plain words
+ * on a hairline, the chosen one in full ink with a thin line under it. The
+ * row scrolls sideways when the labels don't fit, so nothing is cut off.
+ * Choices inside forms keep using Chip. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -14,7 +16,13 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex rounded-full bg-surface p-1 md:inline-flex">
+    <div
+      role="tablist"
+      aria-label={label}
+      className={`flex overflow-x-auto border-b border-line/70 [scrollbar-width:none] md:justify-start md:gap-9 ${
+        options.length > 4 ? "justify-between gap-3" : "gap-8"
+      }`}
+    >
       {options.map((o) => {
         const active = o.id === value;
         return (
@@ -24,8 +32,10 @@ export function Segmented<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.id)}
-            className={`min-w-0 flex-1 truncate rounded-full px-1 py-2 text-[12.5px] font-semibold transition-colors md:flex-none md:px-4.5 md:text-[13.5px] ${
-              active ? "bg-surface-2 text-ink shadow-[0_1px_2px_rgba(0,0,0,0.4)]" : "text-muted hover:text-ink"
+            className={`-mb-px shrink-0 border-b-[1.5px] pt-1 pb-3 whitespace-nowrap transition-colors md:text-[14.5px] ${
+              options.length > 4 ? "text-[13.5px]" : "text-[14.5px]"
+            } ${
+              active ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
           >
             {o.label}

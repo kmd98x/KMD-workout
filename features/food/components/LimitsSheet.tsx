@@ -73,7 +73,7 @@ export function LimitsSheet({ initial }: { initial: Nutrients }) {
           for (const k of NUTRIENT_KEYS) f[k] = String(DEFAULT_LIMITS[k]);
           setFields(f);
         }}
-        className="mt-1 text-[13px] font-semibold text-muted"
+        className="mt-1 text-[13px] font-medium text-muted"
       >
         Terug naar standaard
       </button>
@@ -82,7 +82,7 @@ export function LimitsSheet({ initial }: { initial: Nutrients }) {
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-5 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-50"
+        className="mt-5 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
         {saving ? "Opslaan…" : "Limieten opslaan"}
       </button>

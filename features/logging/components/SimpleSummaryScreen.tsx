@@ -23,7 +23,7 @@ export function SimpleSummaryScreen({
   return (
     <div className="p-4">
       <SheetHeader title="Training opgeslagen" onClose={onDone} />
-      <h2 className="mt-1 mb-3.5 px-0.5 text-[26px] font-extrabold tracking-tight">
+      <h2 className="mt-1 mb-3.5 px-0.5 text-[26px] leading-tight font-medium tracking-[-0.03em]">
         {title}
       </h2>
 
@@ -34,7 +34,7 @@ export function SimpleSummaryScreen({
               {s.label}
             </div>
             <div
-              className={`mt-1 text-2xl font-extrabold tracking-tight ${
+              className={`mt-1 text-2xl font-semibold tracking-tight ${
                 s.accent ? "text-blue" : ""
               }`}
             >
@@ -46,7 +46,7 @@ export function SimpleSummaryScreen({
 
       {muscleSection && (
         <>
-          <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
+          <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
             Getrainde spieren
           </div>
           {muscleSection}
@@ -54,7 +54,7 @@ export function SimpleSummaryScreen({
       )}
 
       <div className="mt-4.5 mb-4.5">
-        <label className="mb-1.5 block text-[12.5px] font-semibold text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Notitie (optioneel)
         </label>
         <textarea
@@ -69,7 +69,7 @@ export function SimpleSummaryScreen({
       <button
         type="button"
         onClick={onDone}
-        className="w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white"
+        className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg"
       >
         Klaar
       </button>

@@ -191,7 +191,7 @@ export function RoutineEditorSheet({
       <SheetHeader title={draft.id ? "Schema" : "Nieuw schema"} onClose={pop} />
 
       <div className="mb-4">
-        <label className="mb-1.5 block text-[12.5px] font-semibold text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Naam van het schema
         </label>
         <input
@@ -203,7 +203,7 @@ export function RoutineEditorSheet({
       </div>
 
       <div className="relative mb-4">
-        <label className="mb-1.5 block text-[12.5px] font-semibold text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Map (optioneel)
         </label>
         <input
@@ -235,7 +235,7 @@ export function RoutineEditorSheet({
 
       {draft.exercises.length === 0 && (
         <div className="py-8 text-center text-[14px] text-muted-2">
-          <span className="mb-1.5 block text-lg font-bold text-muted">
+          <span className="mb-1.5 block text-lg font-semibold text-muted">
             Nog geen oefeningen.
           </span>
           Voeg oefeningen toe en stel per oefening de sets en reps in.
@@ -266,7 +266,7 @@ export function RoutineEditorSheet({
       <button
         type="button"
         onClick={openPicker}
-        className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-bold text-blue"
+        className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-semibold text-blue"
       >
         + Oefening toevoegen
       </button>
@@ -274,7 +274,7 @@ export function RoutineEditorSheet({
       <button
         type="button"
         onClick={save}
-        className="mt-4 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white"
+        className="mt-4 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg"
       >
         Schema opslaan
       </button>

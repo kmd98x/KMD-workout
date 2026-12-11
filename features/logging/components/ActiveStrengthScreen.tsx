@@ -194,7 +194,7 @@ export function ActiveStrengthScreen({
               type="button"
               onClick={handleFinish}
               disabled={finishing}
-              className="text-[15px] font-bold text-blue disabled:opacity-50"
+              className="text-[15px] font-semibold text-blue disabled:opacity-50"
             >
               Afronden
             </button>
@@ -205,7 +205,7 @@ export function ActiveStrengthScreen({
 
       {exercises.length === 0 && (
         <div className="py-8 text-center text-[14px] text-muted-2">
-          <span className="mb-1.5 block text-lg font-bold text-muted">
+          <span className="mb-1.5 block text-lg font-semibold text-muted">
             Nog geen oefeningen.
           </span>
           Voeg er een toe om te beginnen.
@@ -227,7 +227,7 @@ export function ActiveStrengthScreen({
       <button
         type="button"
         onClick={openPicker}
-        className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-bold text-blue"
+        className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-semibold text-blue"
       >
         + Oefening toevoegen
       </button>

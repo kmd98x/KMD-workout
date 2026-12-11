@@ -26,10 +26,10 @@ export function StrengthPerExerciseChart() {
 
   return (
     <div>
-      <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
+      <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
         Kracht per oefening
       </div>
-      <div className="rounded-card bg-surface p-5">
+      <div className="rounded-card bg-surface p-6">
         <select
           value={current}
           onChange={(e) => setSelected(e.target.value)}

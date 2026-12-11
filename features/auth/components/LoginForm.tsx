@@ -42,7 +42,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <label className="text-[12.5px] font-semibold text-muted" htmlFor="email">
+        <label className="text-[12.5px] font-medium text-muted" htmlFor="email">
           E-mail
         </label>
         <input
@@ -55,7 +55,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label className="text-[12.5px] font-semibold text-muted" htmlFor="password">
+        <label className="text-[12.5px] font-medium text-muted" htmlFor="password">
           Wachtwoord
         </label>
         <input
@@ -69,7 +69,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
       </div>
       {flow === "signUp" && (
         <div className="flex flex-col gap-1.5">
-          <label className="text-[12.5px] font-semibold text-muted" htmlFor="signupCode">
+          <label className="text-[12.5px] font-medium text-muted" htmlFor="signupCode">
             Toegangscode
           </label>
           <input
@@ -87,14 +87,14 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-40"
+        className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-40"
       >
         {flow === "signIn" ? "Inloggen" : "Account aanmaken"}
       </button>
       <button
         type="button"
         onClick={() => setFlow(flow === "signIn" ? "signUp" : "signIn")}
-        className="text-[13.5px] font-semibold text-blue"
+        className="text-[13.5px] font-medium text-blue"
       >
         {flow === "signIn"
           ? "Nieuw hier? Maak een account aan"

@@ -72,7 +72,7 @@ export function ActiveCardioScreen() {
             type="button"
             onClick={handleFinish}
             disabled={finishing}
-            className="text-[15px] font-bold text-blue disabled:opacity-50"
+            className="text-[15px] font-semibold text-blue disabled:opacity-50"
           >
             Afronden
           </button>
@@ -80,7 +80,7 @@ export function ActiveCardioScreen() {
       />
 
       <div className="mb-4">
-        <label className="mb-2 block text-[12.5px] font-semibold text-muted">
+        <label className="mb-2 block text-[12.5px] font-medium text-muted">
           Wat ga je doen?
         </label>
         <div className="flex flex-wrap gap-2">
@@ -93,7 +93,7 @@ export function ActiveCardioScreen() {
       </div>
 
       <div className="mb-4">
-        <label className="mb-1.5 block text-[12.5px] font-semibold text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Duur (minuten)
         </label>
         <input
@@ -107,7 +107,7 @@ export function ActiveCardioScreen() {
       </div>
 
       <div className="mb-4">
-        <label className="mb-2 block text-[12.5px] font-semibold text-muted">
+        <label className="mb-2 block text-[12.5px] font-medium text-muted">
           Intensiteit
         </label>
         <div className="flex flex-wrap gap-2">

@@ -16,13 +16,13 @@ export function RhythmChart() {
 
   return (
     <div>
-      <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
+      <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
         Trainingen per week
       </div>
       {weeks === undefined ? (
         <div className="h-44.25 animate-pulse rounded-card bg-surface" />
       ) : (
-        <div className="rounded-card bg-surface p-5">
+        <div className="rounded-card bg-surface p-6">
           <BarChart
             points={weeks.map((w, i) => ({
               label: weekLabel(w.weekStartTs),

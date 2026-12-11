@@ -71,7 +71,7 @@ export function HistorySheet() {
                 <div className="mb-2 flex items-start justify-between">
                   <div>
                     <div className="text-[13px] font-medium text-muted">{def.label}</div>
-                    <span className="text-[30px] font-extrabold tracking-tight tabular-nums">
+                    <span className="text-[30px] font-light tracking-[-0.03em] tabular-nums">
                       {fmt(all[all.length - 1].value, def.decimals)}
                     </span>
                     <span className="ml-1 text-[14px] text-muted">{def.unit}</span>
@@ -79,7 +79,7 @@ export function HistorySheet() {
                   {all.length > 1 && (
                     <div className="text-right text-[12.5px] text-muted">
                       Sinds {dayMonth(all[0].ts)}
-                      <div className="text-[16px] font-bold text-[#7fb1ff] tabular-nums">
+                      <div className="text-[16px] font-semibold text-blue tabular-nums">
                         {signed(all[all.length - 1].value - all[0].value, def.decimals)} {def.unit}
                       </div>
                     </div>
@@ -122,7 +122,7 @@ export function HistorySheet() {
                       className="grid w-full grid-cols-[1fr_88px_64px] items-center border-t border-line px-4 py-3 text-left text-[14.5px]"
                     >
                       <span>{dateShort(p.ts)}</span>
-                      <span className="text-right font-bold tabular-nums">
+                      <span className="text-right font-semibold tabular-nums">
                         {fmt(p.value, def.decimals, def.unit !== "cm")} {def.unit}
                       </span>
                       <span className="text-right text-[13.5px] text-muted tabular-nums">
@@ -135,7 +135,7 @@ export function HistorySheet() {
                   <button
                     type="button"
                     onClick={() => setShowAll(true)}
-                    className="w-full border-t border-line py-3.5 text-[14.5px] font-bold text-blue"
+                    className="w-full border-t border-line py-3.5 text-[14.5px] font-semibold text-blue"
                   >
                     Toon alle {rows.length} metingen
                   </button>

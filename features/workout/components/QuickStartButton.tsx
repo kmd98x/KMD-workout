@@ -7,10 +7,10 @@ export function QuickStartButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="mt-0.5 flex w-full items-center justify-center gap-3 rounded-card bg-blue px-4 py-4.5 text-white"
+      className="flex w-full items-center justify-center gap-3 rounded-full bg-ink px-4 py-4 text-bg"
     >
       <StrengthIcon />
-      <span className="text-[16px] font-bold tracking-tight">Snel starten</span>
+      <span className="text-[15.5px] font-medium">Snel starten</span>
     </button>
   );
 }

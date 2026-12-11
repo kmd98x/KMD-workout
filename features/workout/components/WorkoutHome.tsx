@@ -34,14 +34,12 @@ export function WorkoutHome({
 
   return (
     <div className="pt-2">
-      <div className="flex items-baseline justify-between pt-6.5 pb-4.5">
-        <div className="text-[26px] font-extrabold tracking-tight">
-          <span className="text-blue">KMD&apos;s Workout</span>
-        </div>
+      <div className="flex items-baseline justify-between pt-8 pb-7">
+        <h1 className="text-[30px] leading-tight font-medium tracking-[-0.03em]">Training</h1>
         <button
           type="button"
           onClick={() => void signOut()}
-          className="rounded-lg bg-surface-2 px-3 py-2 text-[13px] font-semibold text-muted hover:text-ink"
+          className="py-2 text-[13.5px] text-muted hover:text-ink"
         >
           Uitloggen
         </button>
@@ -50,7 +48,7 @@ export function WorkoutHome({
       <div className="lg:grid lg:grid-cols-[360px_1fr] lg:items-start lg:gap-6 xl:grid-cols-[380px_1fr]">
         <div>
           <GreetingHeader sessionsThisWeek={weekSummary?.count} />
-          <div className="mt-4">
+          <div className="mt-5">
             <QuickStartButton
               onClick={() => {
                 const startTs = Date.now();
@@ -64,14 +62,14 @@ export function WorkoutHome({
         </div>
 
         <div>
-          <div className="mt-10 mb-3.5 flex items-center justify-between lg:mt-0">
-            <span className="text-[17px] font-semibold tracking-tight text-ink">
+          <div className="mt-14 mb-4 flex items-center justify-between lg:mt-0">
+            <span className="text-[17px] font-medium tracking-tight text-ink">
               Schema&apos;s
             </span>
             <button
               type="button"
               onClick={() => push("folder-editor", <FolderEditorSheet />)}
-              className="px-1 py-0.5 text-[12.5px] font-bold text-blue"
+              className="px-1 py-0.5 text-[13.5px] text-blue"
             >
               + Nieuwe map
             </button>
@@ -80,7 +78,7 @@ export function WorkoutHome({
           <button
             type="button"
             onClick={() => push("routine-editor", <RoutineEditorSheet />)}
-            className="mb-4 w-full rounded-card border-[1.6px] border-dashed border-line py-4.5 text-center text-[14.5px] font-semibold text-blue"
+            className="mb-4 w-full rounded-card border border-dashed border-line py-5 text-center text-[14.5px] text-muted hover:text-ink"
           >
             + Nieuw schema
           </button>
@@ -95,7 +93,7 @@ export function WorkoutHome({
 
           {data.routines.length === 0 && data.folders.length === 0 ? (
             <div className="pt-1.5 text-center text-[14px] text-muted-2">
-              <span className="mb-1.5 block text-lg font-bold text-muted">
+              <span className="mb-1.5 block text-lg font-semibold text-muted">
                 Nog geen schema&apos;s.
               </span>
               Maak een vaste training — geef hem een naam en start hem elke
@@ -105,7 +103,7 @@ export function WorkoutHome({
             ungrouped.length > 0 && (
               <>
                 {data.folders.length > 0 && (
-                  <div className="mt-10 mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
+                  <div className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">
                     Mijn schema&apos;s
                   </div>
                 )}

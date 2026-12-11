@@ -32,10 +32,10 @@ export function FolderRow({
         <span className="text-blue">
           <FolderIcon />
         </span>
-        <span className="min-w-0 flex-1 truncate text-[15.5px] font-bold">
+        <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold">
           {folder.name}
         </span>
-        <span className="rounded-full bg-bg px-2.5 py-0.5 text-[12.5px] font-bold text-muted-2">
+        <span className="rounded-full bg-bg px-2.5 py-0.5 text-[12.5px] font-semibold text-muted-2">
           {routines.length}
         </span>
         <button

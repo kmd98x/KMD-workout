@@ -34,7 +34,7 @@ export function ProductsTab() {
         <Upload className="h-5 w-5" strokeWidth={2} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[14.5px] font-bold">Importeren uit de oude Food Tracker</span>
+        <span className="block text-[14.5px] font-semibold">Importeren uit de oude Food Tracker</span>
         <span className="block text-[12.5px] leading-snug text-muted-2">
           Haal je producten, dagboek en limieten op uit de database-export (.sql of .sql.gz).
         </span>
@@ -58,7 +58,7 @@ export function ProductsTab() {
         <button
           type="button"
           onClick={() => push("food-product-new", <ProductEditorSheet initialName={query.trim()} />)}
-          className="shrink-0 rounded-xl bg-blue px-4 text-[14px] font-bold text-white"
+          className="shrink-0 rounded-xl bg-ink px-4 text-[14px] font-medium text-bg"
         >
           + Nieuw
         </button>
@@ -73,7 +73,7 @@ export function ProductsTab() {
           {products.length === 0 ? "Nog geen producten." : "Geen producten gevonden."}
         </p>
       ) : (
-        <div className="rounded-card bg-surface px-5 pt-4">
+        <div className="rounded-card bg-surface px-4.5 md:px-6 pt-5">
           <NutritionTable
             firstLabel="Per 100 g"
             rows={matches.slice(0, shown).map((p) => ({
@@ -87,7 +87,7 @@ export function ProductsTab() {
             <button
               type="button"
               onClick={() => setShown((n) => n + PAGE)}
-              className="w-full border-t border-line/70 py-3.5 text-[14px] font-semibold text-blue"
+              className="w-full border-t border-line/70 py-3.5 text-[14px] font-medium text-blue"
             >
               Meer tonen (nog {matches.length - shown})
             </button>

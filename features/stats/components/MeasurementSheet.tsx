@@ -91,7 +91,7 @@ export function MeasurementSheet({
     const prev = previousOf(def.key);
     return (
       <div key={def.key}>
-        <label htmlFor={`m-${def.key}`} className="mb-1.5 block text-[13px] font-semibold text-muted">
+        <label htmlFor={`m-${def.key}`} className="mb-1.5 block text-[13px] font-medium text-muted">
           {def.label}
         </label>
         <div className="flex items-center rounded-xl border border-line bg-surface focus-within:border-blue">
@@ -118,7 +118,7 @@ export function MeasurementSheet({
       <SheetHeader title={existing ? "Meting aanpassen" : "Nieuwe meting"} onClose={pop} />
       <p className="mb-4 text-[13.5px] text-muted">Vul in wat je gemeten hebt. Alles mag leeg blijven.</p>
 
-      <label htmlFor="m-date" className="mb-1.5 block text-[13px] font-semibold text-muted">
+      <label htmlFor="m-date" className="mb-1.5 block text-[13px] font-medium text-muted">
         Datum
       </label>
       <input
@@ -136,7 +136,7 @@ export function MeasurementSheet({
       <Section icon={<Scale className="h-4 w-4" strokeWidth={2.2} />} tone="blue" title="Weegschaal">
         {SCALE_FIELDS.map(field)}
         <div>
-          <div className="mb-1.5 text-[13px] font-semibold text-muted">BMI</div>
+          <div className="mb-1.5 text-[13px] font-medium text-muted">BMI</div>
           <div className="flex items-center rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-base">
             <span className="flex-1 tabular-nums">{bmi !== null ? fmt(bmi) : "—"}</span>
             <span className="text-[13px] text-muted">auto</span>
@@ -156,7 +156,7 @@ export function MeasurementSheet({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-5 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-50"
+        className="mt-5 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
         {saving ? "Opslaan…" : "Meting opslaan"}
       </button>
@@ -164,7 +164,7 @@ export function MeasurementSheet({
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="mx-auto mt-5 mb-1 block text-[15px] font-semibold text-danger"
+          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-danger"
         >
           Meting verwijderen
         </button>
@@ -210,7 +210,7 @@ function Section({
         >
           {icon}
         </span>
-        <span className="text-[14px] font-semibold">{title}</span>
+        <span className="text-[14px] font-medium">{title}</span>
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-3">{children}</div>
     </div>

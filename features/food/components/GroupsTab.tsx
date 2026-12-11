@@ -24,7 +24,7 @@ export function GroupsTab({ day, onDayChange }: { day: string; onDayChange: (d: 
   const [view, setView] = useState<"day" | "week">("day");
   return (
     <div>
-      <div className="mb-5 flex gap-2">
+      <div className="mb-7 flex gap-2">
         <Chip small active={view === "day"} onClick={() => setView("day")}>
           Dag
         </Chip>
@@ -46,20 +46,20 @@ function GroupsDay({ day, onDayChange }: { day: string; onDayChange: (d: string)
       {totals === undefined ? (
         <Skeleton className="h-96 w-full rounded-card" />
       ) : (
-        <div className="rounded-card bg-surface px-5 py-2">
+        <div className="rounded-card bg-surface px-6 py-2">
           {FOOD_GROUP_KEYS.map((g) => {
             const goal = FOOD_GROUPS[g];
             const eaten = groups[g] ?? 0;
             const pct = (eaten / goal.max) * 100;
             return (
-              <div key={g} className="border-b border-line/70 py-3.5 last:border-b-0">
-                <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                  <span className="truncate text-[14.5px] font-semibold">{goal.label}</span>
-                  <span className={`shrink-0 text-[13px] tabular-nums ${levelText(pct) || "text-muted"}`}>
+              <div key={g} className="border-b border-line/70 py-4 last:border-b-0">
+                <div className="mb-2.5 flex items-baseline justify-between gap-3">
+                  <span className="truncate text-[14.5px]">{goal.label}</span>
+                  <span className={`shrink-0 text-[13.5px] tabular-nums ${levelText(pct) || "text-muted"}`}>
                     {formatAmount(eaten)} / {goal.max} {goal.unit}
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-surface-2">
+                <div className="h-[3px] overflow-hidden rounded-full bg-surface-2">
                   <div
                     className={`h-full rounded-full ${levelColor(pct)}`}
                     style={{ width: `${Math.min(100, pct)}%` }}
@@ -97,12 +97,12 @@ function GroupsWeek({ day }: { day: string }) {
           type="button"
           aria-label="Vorige week"
           onClick={() => setOffset((o) => o - 1)}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-lg font-bold text-ink active:bg-surface-2"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-lg font-semibold text-ink active:bg-surface-2"
         >
           &#8592;
         </button>
         <div className="text-center">
-          <div className="text-[14px] font-bold">{isThisWeek ? "Deze week" : "Week"}</div>
+          <div className="text-[14px] font-semibold">{isThisWeek ? "Deze week" : "Week"}</div>
           <div className="text-[12px] text-muted-2">
             {formatDayMonth(monday)} – {formatDayMonth(friday)}
           </div>
@@ -111,24 +111,24 @@ function GroupsWeek({ day }: { day: string }) {
           type="button"
           aria-label="Volgende week"
           onClick={() => setOffset((o) => o + 1)}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-lg font-bold text-ink active:bg-surface-2"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-lg font-semibold text-ink active:bg-surface-2"
         >
           &#8594;
         </button>
       </div>
 
-      <div className="mb-4 rounded-card bg-surface p-5">
-        <div className="mb-1.5 flex items-baseline justify-between">
-          <span className="text-[14.5px] font-bold">Rood vlees deze week</span>
+      <div className="mb-4 rounded-card bg-surface p-6">
+        <div className="mb-2.5 flex items-baseline justify-between">
+          <span className="text-[14.5px]">Rood vlees deze week</span>
           <span
-            className={`text-[13.5px] font-semibold tabular-nums ${
+            className={`text-[13.5px] font-medium tabular-nums ${
               redPct > 100 ? "text-danger" : redPct > 80 ? "text-orange" : "text-muted"
             }`}
           >
             {formatAmount(redMeat)} / {RED_MEAT_WEEKLY_LIMIT} g
           </span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-surface-2">
+        <div className="h-[3px] overflow-hidden rounded-full bg-surface-2">
           <div
             className={`h-full rounded-full ${redPct > 100 ? "bg-danger" : redPct > 80 ? "bg-orange" : "bg-blue"}`}
             style={{ width: `${Math.min(100, redPct)}%` }}
@@ -143,11 +143,11 @@ function GroupsWeek({ day }: { day: string }) {
           <table className="w-full min-w-[340px] border-collapse text-[12.5px] tabular-nums">
             <thead>
               <tr className="border-b border-line text-muted-2">
-                <th className="px-3 py-2.5 text-left font-bold">Categorie</th>
+                <th className="px-3 py-2.5 text-left font-semibold">Categorie</th>
                 {days.map((d, i) => (
-                  <th key={d} className="px-1 py-2.5 text-right font-bold last:pr-3">
+                  <th key={d} className="px-1 py-2.5 text-right font-semibold last:pr-3">
                     {DAY_LABELS[i]}
-                    <div className="text-[10.5px] font-semibold">{formatDayMonth(d)}</div>
+                    <div className="text-[10.5px] font-medium">{formatDayMonth(d)}</div>
                   </th>
                 ))}
               </tr>
@@ -158,7 +158,7 @@ function GroupsWeek({ day }: { day: string }) {
                 return (
                   <tr key={g} className="border-b border-line last:border-b-0">
                     <td className="max-w-[118px] px-3 py-2.25">
-                      <div className="truncate font-semibold text-ink">{goal.label}</div>
+                      <div className="truncate font-medium text-ink">{goal.label}</div>
                       <div className="text-[10.5px] text-muted-2">
                         max {goal.max} {goal.unit}
                       </div>

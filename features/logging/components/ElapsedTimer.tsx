@@ -19,7 +19,7 @@ export function ElapsedTimer({
 
   return (
     <div className={className}>
-      <span className="rounded-full bg-surface-2 px-4 py-1.5 text-[15px] font-bold tabular-nums text-blue">
+      <span className="rounded-full bg-surface-2 px-4 py-1.5 text-[15px] font-semibold tabular-nums text-blue">
         {formatDuration((now - startTs) / 1000)}
       </span>
     </div>

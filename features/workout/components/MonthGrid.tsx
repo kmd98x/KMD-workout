@@ -44,12 +44,12 @@ export function MonthGrid({
           return (
             <div key={i} className="flex items-center justify-center">
               <div
-                className={`flex h-7.5 w-7.5 items-center justify-center rounded-full border-[1.5px] text-[11.5px] transition-colors ${
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-[12.5px] tabular-nums transition-colors ${
                   done
-                    ? "border-blue bg-blue text-white"
+                    ? "bg-blue font-medium text-bg"
                     : isToday
-                      ? "border-dashed border-blue text-muted-2"
-                      : "border-line bg-surface-2 text-muted-2"
+                      ? "text-ink ring-1 ring-muted-2"
+                      : "text-muted-2"
                 }`}
               >
                 {day}

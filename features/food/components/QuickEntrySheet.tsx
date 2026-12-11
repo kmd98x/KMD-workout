@@ -26,18 +26,18 @@ import { NutrientStrip } from "./NutritionTable";
 
 const FIELDS: { key: NutrientKey; label: string; unit: string }[] = [
   { key: "kcal", label: "Calorieën", unit: "kcal" },
-  { key: "protein", label: "Eiwit", unit: "g" },
-  { key: "carbs", label: "Koolhydraten", unit: "g" },
-  { key: "sugar", label: "Suiker", unit: "g" },
   { key: "fat", label: "Vet", unit: "g" },
   { key: "saturatedFat", label: "Verzadigd vet", unit: "g" },
+  { key: "carbs", label: "Koolhydraten", unit: "g" },
+  { key: "sugar", label: "Suiker", unit: "g" },
+  { key: "protein", label: "Eiwit", unit: "g" },
 ];
 
 type Basis = "per100" | "total" | "unknown";
 
 const inputClass =
   "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
-const labelClass = "mb-1.5 block text-[12.5px] font-semibold text-muted";
+const labelClass = "mb-1.5 block text-[12.5px] font-medium text-muted";
 const toInput = (n: number) =>
   n ? String(Math.round(n * 100) / 100).replace(".", ",") : "";
 
@@ -213,7 +213,7 @@ export function QuickEntrySheet({
             type="button"
             onClick={() => setBasis(id)}
             aria-pressed={basis === id}
-            className={`rounded-lg px-1 py-2 text-[12.5px] font-semibold ${
+            className={`rounded-lg px-1 py-2 text-[12.5px] font-medium ${
               basis === id ? "bg-surface-2 text-ink" : "text-muted"
             }`}
           >
@@ -300,7 +300,7 @@ export function QuickEntrySheet({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-4 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-50"
+        className="mt-4 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
         {saving
           ? "Opslaan…"

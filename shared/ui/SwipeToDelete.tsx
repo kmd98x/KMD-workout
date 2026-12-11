@@ -71,7 +71,7 @@ export function SwipeToDelete({
           onDelete();
         }}
         style={{ width: REVEAL }}
-        className="absolute inset-y-0 right-0 flex items-center justify-center rounded-lg bg-danger text-[13px] font-bold text-white"
+        className="absolute inset-y-0 right-0 flex items-center justify-center rounded-lg bg-danger text-[13px] font-semibold text-white"
         aria-label="Verwijderen"
       >
         Verwijderen

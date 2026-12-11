@@ -92,7 +92,7 @@ export function BarcodeScannerSheet({ onCode }: { onCode: (code: string) => void
             onCode(manual.trim());
             pop();
           }}
-          className="shrink-0 rounded-xl bg-blue px-4 text-[14px] font-bold text-white disabled:opacity-40"
+          className="shrink-0 rounded-xl bg-ink px-4 text-[14px] font-medium text-bg disabled:opacity-40"
         >
           Gebruik
         </button>
