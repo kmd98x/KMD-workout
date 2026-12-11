@@ -28,7 +28,7 @@ export function SetTable({
       {sets.map((s, i) => (
         <div
           key={i}
-          className={`grid ${cols} items-center rounded-lg px-1.5 py-3.5 text-base ${
+          className={`grid ${cols} items-center rounded-[6px] px-1.5 py-3.5 text-base ${
             i % 2 === 1 ? "bg-surface" : ""
           } ${s.warmup ? "opacity-60" : ""}`}
         >

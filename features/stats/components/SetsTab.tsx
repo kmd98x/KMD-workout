@@ -36,7 +36,7 @@ export function SetsTab({
             <StatTile label="reps totaal" value={data.totalReps} />
           </div>
 
-          <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
+          <div className="title mb-4 text-[28px] leading-tight text-ink">
             Sets per spiergroep
           </div>
 
@@ -61,10 +61,10 @@ export function SetsTab({
                   className="block w-full border-b border-line/70 px-5 py-4 text-left last:border-b-0"
                 >
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className="text-[15.5px] font-medium text-ink">{nl(grp)}</span>
-                    <span className={`text-[12.5px] font-medium ${statusColor}`}>{STATUS_LABEL[status]}</span>
+                    <span className="text-[13.5px] font-medium text-ink">{nl(grp)}</span>
+                    <span className={`text-[11px] font-medium ${statusColor}`}>{STATUS_LABEL[status]}</span>
                   </span>
-                  <span className="mt-1 block text-[13px] text-muted tabular-nums">
+                  <span className="mt-1 block text-[11px] text-muted tabular-nums">
                     {formatSets(sets)} van {target.min}&ndash;{target.max} sets · {reps} reps
                   </span>
                   <span className="mt-3.5 block h-[3px] overflow-hidden rounded-full bg-surface-2">
@@ -74,7 +74,7 @@ export function SetsTab({
               );
             })}
           </div>
-          <p className="mt-3 px-1 text-[12.5px] leading-snug text-muted-2">
+          <p className="mt-3 px-1 text-[11px] leading-snug text-muted-2">
             Tik op een spiergroep om je doel aan te passen. Een hulpspier telt als een halve set.
           </p>
         </>
@@ -102,7 +102,7 @@ const formatSets = (n: number) => String(n).replace(".", ",");
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex-1 rounded-card bg-surface p-6">
-      <div className="text-[28px] leading-none font-light tracking-[-0.03em]">{value}</div>
+      <div className="title text-[28px] leading-none font-light tracking-[-0.03em]">{value}</div>
       <div className="mt-1 text-[12px] text-muted-2">{label}</div>
     </div>
   );

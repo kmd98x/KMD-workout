@@ -72,7 +72,7 @@ export function ExercisePickerSheet({
                 });
                 pick(pendingName);
               }}
-              className="mb-2 w-full rounded-xl border border-line bg-surface px-3.25 py-2.5 text-left text-[15px] font-medium text-ink"
+              className="mb-2 w-full rounded-[6px] border border-transparent bg-surface px-3.25 py-2.5 text-left text-[13px] font-medium text-ink"
             >
               {m.label}
             </button>
@@ -103,7 +103,7 @@ export function ExercisePickerSheet({
           placeholder="Zoek een oefening…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
       </div>
 
@@ -131,9 +131,9 @@ export function ExercisePickerSheet({
             <button
               type="button"
               onClick={() => setPendingName(query.trim())}
-              className="mb-2 w-full rounded-xl border border-line bg-surface px-3.25 py-2.5 text-left"
+              className="mb-2 w-full rounded-[6px] border border-transparent bg-surface px-3.25 py-2.5 text-left"
             >
-              <span className="text-[13.5px] font-semibold text-blue">
+              <span className="text-[11.5px] font-semibold text-blue">
                 + &ldquo;{query.trim()}&rdquo; toevoegen
               </span>
             </button>
@@ -157,7 +157,7 @@ function PickerGroup({
 }) {
   return (
     <div className="mb-4.5">
-      <div className="mb-2.5 text-[15px] font-medium text-ink">
+      <div className="mb-2.5 text-[13px] font-medium text-ink">
         {label}
       </div>
       {names.map((n) => (
@@ -180,10 +180,10 @@ function PickerItem({
     <button
       type="button"
       onClick={onClick}
-      className="mb-2 flex w-full items-center gap-3 rounded-xl border border-line bg-surface px-3.25 py-2.5 text-left hover:bg-surface-2"
+      className="mb-2 flex w-full items-center gap-3 rounded-[6px] border border-transparent bg-surface px-3.25 py-2.5 text-left hover:bg-surface-2"
     >
       <ExerciseThumb name={name} />
-      <span className="min-w-0 flex-1 text-[15px] font-medium text-ink">
+      <span className="min-w-0 flex-1 text-[13px] font-medium text-ink">
         {name}
       </span>
       {custom && (

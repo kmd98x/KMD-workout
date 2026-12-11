@@ -21,7 +21,7 @@ import { BarcodeScannerSheet } from "./BarcodeScannerSheet";
 import type { PickedProduct } from "./ProductPickerSheet";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
+  "w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
 
 type Fields = Record<NutrientKey, string>;
 
@@ -118,7 +118,7 @@ export function ProductEditorSheet({
       />
 
       <div className="mb-4 rounded-card bg-surface p-3.5">
-        <div className="mb-2 text-[12.5px] font-medium text-muted">Barcode (optioneel)</div>
+        <div className="mb-2 text-[11px] font-medium text-muted">Barcode (optioneel)</div>
         <div className="flex gap-2">
           <input
             type="text"
@@ -132,7 +132,7 @@ export function ProductEditorSheet({
             type="button"
             disabled={!barcode.trim() || lookupState.busy}
             onClick={() => runLookup(barcode)}
-            className="shrink-0 rounded-xl bg-surface-2 px-3.5 text-[13.5px] font-semibold text-blue disabled:opacity-40"
+            className="shrink-0 rounded-[6px] bg-surface-2 px-3.5 text-[11.5px] font-semibold text-blue disabled:opacity-40"
           >
             {lookupState.busy ? "…" : "Opzoeken"}
           </button>
@@ -142,17 +142,17 @@ export function ProductEditorSheet({
             onClick={() =>
               push("food-barcode", <BarcodeScannerSheet onCode={(code) => void runLookup(code)} />)
             }
-            className="flex shrink-0 items-center justify-center rounded-xl bg-ink px-3.5 text-bg"
+            className="flex shrink-0 items-center justify-center rounded-[6px] bg-beige px-3.5 text-bg"
           >
             <ScanBarcode className="h-5 w-5" strokeWidth={2} />
           </button>
         </div>
         {lookupState.message && (
-          <p className="mt-2 text-[12.5px] leading-snug text-muted">{lookupState.message}</p>
+          <p className="mt-2 text-[11px] leading-snug text-muted">{lookupState.message}</p>
         )}
       </div>
 
-      <label className="mb-1.5 block text-[12.5px] font-medium text-muted" htmlFor="product-name">
+      <label className="mb-1.5 block text-[11px] font-medium text-muted" htmlFor="product-name">
         Naam
       </label>
       <input
@@ -164,11 +164,11 @@ export function ProductEditorSheet({
         className={`${inputClass} mb-4`}
       />
 
-      <div className="mb-1.5 text-[12.5px] font-medium text-muted">Per 100 g</div>
+      <div className="mb-1.5 text-[11px] font-medium text-muted">Per 100 g</div>
       <div className="mb-2 grid grid-cols-2 gap-2.5">
         {NUTRIENT_KEYS.map((k) => (
           <label key={k} className="block">
-            <span className="mb-1 block text-[12.5px] font-medium text-muted">
+            <span className="mb-1 block text-[11px] font-medium text-muted">
               {NUTRIENT_LABEL[k]} ({NUTRIENT_UNIT[k]})
             </span>
             <input
@@ -189,7 +189,7 @@ export function ProductEditorSheet({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-4 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
+        className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
       >
         {saving ? "Opslaan…" : existing ? "Product opslaan" : "Product toevoegen"}
       </button>
@@ -199,7 +199,7 @@ export function ProductEditorSheet({
           <button
             type="button"
             onClick={() => setConfirmDelete(true)}
-            className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-danger"
+            className="mx-auto mt-5 mb-1 block text-[13px] font-medium text-danger"
           >
             Product verwijderen
           </button>

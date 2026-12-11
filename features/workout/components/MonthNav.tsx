@@ -21,7 +21,7 @@ export function MonthNav({
       >
         &#8592;
       </button>
-      <div className="text-[13.5px] font-semibold text-ink">{formatMonthTitle(monthStartTs)}</div>
+      <div className="title text-[19px] text-ink">{formatMonthTitle(monthStartTs)}</div>
       <button
         type="button"
         aria-label="Volgende maand"

@@ -23,14 +23,14 @@ export function SimpleSummaryScreen({
   return (
     <div className="p-4">
       <SheetHeader title="Training opgeslagen" onClose={onDone} />
-      <h2 className="mt-1 mb-3.5 px-0.5 text-[26px] leading-tight font-medium tracking-[-0.03em]">
+      <h2 className="title mt-1 mb-3.5 px-0.5 text-[32px] leading-tight">
         {title}
       </h2>
 
       <div className="mb-4.5 flex gap-2.5 border-b border-line pb-4.5">
         {stats.map((s) => (
           <div key={s.label} className="flex-1">
-            <div className="text-[13px] font-medium text-muted">
+            <div className="text-[11px] font-medium text-muted">
               {s.label}
             </div>
             <div
@@ -46,7 +46,7 @@ export function SimpleSummaryScreen({
 
       {muscleSection && (
         <>
-          <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
+          <div className="title mb-4 text-[28px] leading-tight text-ink">
             Getrainde spieren
           </div>
           {muscleSection}
@@ -54,7 +54,7 @@ export function SimpleSummaryScreen({
       )}
 
       <div className="mt-4.5 mb-4.5">
-        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
+        <label className="mb-1.5 block text-[11px] font-medium text-muted">
           Notitie (optioneel)
         </label>
         <textarea
@@ -62,14 +62,14 @@ export function SimpleSummaryScreen({
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
           onBlur={onNotesBlur}
-          className="min-h-18.5 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="min-h-18.5 w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
       </div>
 
       <button
         type="button"
         onClick={onDone}
-        className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg"
+        className="w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg"
       >
         Klaar
       </button>

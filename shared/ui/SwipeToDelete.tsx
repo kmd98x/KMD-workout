@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 
 const REVEAL = 76;
@@ -70,11 +71,12 @@ export function SwipeToDelete({
           setDragX(0);
           onDelete();
         }}
-        style={{ width: REVEAL }}
-        className="absolute inset-y-0 right-0 flex items-center justify-center rounded-lg bg-danger text-[13px] font-semibold text-white"
+        style={{ width: REVEAL - 6, opacity: dragX < 0 ? 1 : 0 }}
+        className="absolute inset-y-0 right-0 flex items-center justify-center rounded-[6px] bg-surface-2 text-beige transition-opacity"
         aria-label="Verwijderen"
+        tabIndex={dragX < 0 ? 0 : -1}
       >
-        Verwijderen
+        <Trash2 size={21} strokeWidth={1.5} />
       </button>
       <div
         onPointerDown={onPointerDown}
@@ -85,7 +87,7 @@ export function SwipeToDelete({
           transform: `translateX(${dragX}px)`,
           transition: dragging ? "none" : "transform 200ms ease",
         }}
-        className="relative bg-surface"
+        className="relative"
       >
         {children}
       </div>

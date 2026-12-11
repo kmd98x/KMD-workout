@@ -52,7 +52,7 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
       <button
         type="button"
         onClick={() => (onBack ? onBack() : router.back())}
-        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-lg px-1.5 py-2 text-[15px] font-medium text-muted"
+        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-[6px] px-1.5 py-2 text-[13px] font-medium text-muted"
       >
         <BackIcon />
         Terug
@@ -60,7 +60,7 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
 
       <div className="mb-7 flex items-center gap-3.5">
         <ExerciseThumb name={name} />
-        <h1 className="text-[26px] leading-tight font-medium tracking-[-0.03em]">{name}</h1>
+        <h1 className="title text-[32px] leading-tight">{name}</h1>
       </div>
 
       <div className="mb-9">
@@ -92,11 +92,11 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
 
 function Row({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-t border-line/70 px-6 py-4 text-[14.5px]">
+    <div className="flex items-baseline justify-between gap-3 border-t border-line/70 px-6 py-4 text-[12.5px]">
       <span>{label}</span>
       <span className="text-right">
         <span className="tabular-nums">{value}</span>
-        {note && <span className="text-[12.5px] text-muted tabular-nums"> · {note}</span>}
+        {note && <span className="text-[11px] text-muted tabular-nums"> · {note}</span>}
       </span>
     </div>
   );
@@ -106,7 +106,7 @@ function MuscleCard({ name, customByName }: { name: string; customByName: Record
   const info = exInfo(name, customByName);
   if (!info) {
     return (
-      <Card className="px-6 py-5 text-[13.5px] text-muted">
+      <Card className="px-6 py-5 text-[11.5px] text-muted">
         Voor deze oefening zijn nog geen spiergegevens bekend.
       </Card>
     );
@@ -115,16 +115,16 @@ function MuscleCard({ name, customByName }: { name: string; customByName: Record
     <Card className="px-6 py-6">
       <div className="flex items-center gap-3.5">
         <BodyMap mode="roles" primary={info.p} secondary={info.s} size="sm" />
-        <div className="min-w-0 flex-1 text-[13.5px] leading-normal">
-          <div className="text-[13px] font-medium text-muted">Hoofdspier</div>
+        <div className="min-w-0 flex-1 text-[11.5px] leading-normal">
+          <div className="text-[11px] font-medium text-muted">Hoofdspier</div>
           {info.p.map((id) => (
-            <Legend key={id} color="#2f80ff" label={muscleLabel(id)} />
+            <Legend key={id} color="#d9c5b2" label={muscleLabel(id)} />
           ))}
           {info.s.length > 0 && (
             <>
-              <div className="mt-2.5 text-[13px] font-medium text-muted">Hulpspieren</div>
+              <div className="mt-2.5 text-[11px] font-medium text-muted">Hulpspieren</div>
               {info.s.map((id) => (
-                <Legend key={id} color="#2a5ca8" label={muscleLabel(id)} />
+                <Legend key={id} color="rgba(217, 197, 178, 0.45)" label={muscleLabel(id)} />
               ))}
             </>
           )}
@@ -221,6 +221,11 @@ function computeStats(matchesDesc: ExerciseHistoryMatch[], assisted: boolean): S
   return s;
 }
 
+/** Exercises where a machine or band can take part of your weight off. */
+function canBeAssisted(name: string): boolean {
+  return /chin|pull[\s-]?up|dip|optrek|assist/i.test(name);
+}
+
 function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHistoryMatch[] | undefined }) {
   const pref = useQuery(api.exercises.getExercisePref, { name });
   const setAssisted = useMutation(api.exercises.setExerciseAssisted);
@@ -231,11 +236,13 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
   const s = computeStats(matches, assisted);
   const bodyWeight = measurements?.find((m) => m.weight !== undefined)?.weight ?? null;
 
-  const toggle = (
+  // "Met hulpgewicht" only makes sense for exercises done with help, like
+  // chin-ups, pull-ups and dips. A setting that is already on stays visible.
+  const toggle = !(assisted || canBeAssisted(name)) ? null : (
     <Card className="flex items-center gap-3 px-6 py-5">
       <div className="min-w-0 flex-1">
-        <div className="text-[14.5px] font-medium">Met hulpgewicht</div>
-        <div className="text-[12.5px] text-muted">Zoals een chin-up met hulp: minder kg is sterker</div>
+        <div className="text-[12.5px] font-medium">Met hulpgewicht</div>
+        <div className="text-[11px] text-muted">Zoals een chin-up met hulp: minder kg is sterker</div>
       </div>
       <button
         type="button"
@@ -255,8 +262,8 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
   if (s.times === 0 || !s.heaviest) {
     return (
       <>
-        <Card className="px-6 py-10 text-center text-[14px] text-muted">
-          <span className="mb-1 block text-[16px] font-semibold text-ink">Nog geen records</span>
+        <Card className="px-6 py-10 text-center text-[12px] text-muted">
+          <span className="mb-1 block text-[14px] font-semibold text-ink">Nog geen records</span>
           Doe deze oefening een paar keer, dan verschijnen je persoonlijke records hier.
         </Card>
         {toggle}
@@ -271,8 +278,8 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
       {!assisted && recent.length >= 2 && (
         <Card className="px-6 pt-6 pb-5">
           <div className="mb-3 flex items-baseline justify-between">
-            <span className="text-[17px] font-medium tracking-tight">Sessievolume</span>
-            <span className="text-[12.5px] text-muted">gewicht × herhalingen</span>
+            <span className="text-[20px]">Sessievolume</span>
+            <span className="text-[11px] text-muted">gewicht × herhalingen</span>
           </div>
           <BarChart
             points={recent.map((v, i) => ({
@@ -286,7 +293,7 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
       )}
 
       <Card className="overflow-hidden">
-        <div className="px-6 pt-6 pb-4 text-[17px] font-medium tracking-tight">Persoonlijke records</div>
+        <div className="px-6 pt-6 pb-4 text-[14.5px] font-medium tracking-tight">Persoonlijke records</div>
         {assisted ? (
           <>
             <Row
@@ -322,7 +329,7 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
             {s.bestSession && <Row label="Beste sessievolume" value={`${formatKg(s.bestSession.volume)} kg`} />}
           </>
         )}
-        <div className="flex items-baseline justify-between border-t border-line/70 px-6 py-4 text-[14.5px]">
+        <div className="flex items-baseline justify-between border-t border-line/70 px-6 py-4 text-[12.5px]">
           <span>Keer gedaan</span>
           <span className="tabular-nums">{s.times}</span>
         </div>
@@ -330,13 +337,13 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
 
       {s.repRecords.length > 0 && (
         <Card className="overflow-hidden">
-          <div className="px-6 pt-6 pb-4 text-[17px] font-medium tracking-tight">Records per aantal herhalingen</div>
-          <div className="flex justify-between border-t border-line/70 px-6 py-3 text-[12.5px] text-muted">
+          <div className="px-6 pt-6 pb-4 text-[14.5px] font-medium tracking-tight">Records per aantal herhalingen</div>
+          <div className="flex justify-between border-t border-line/70 px-6 py-3 text-[11px] text-muted">
             <span>Herhalingen</span>
             <span>{assisted ? "Minste hulpgewicht" : "Zwaarste gewicht"}</span>
           </div>
           {s.repRecords.map((r) => (
-            <div key={r.reps} className="flex items-baseline justify-between border-t border-line/70 px-6 py-4 text-[14.5px]">
+            <div key={r.reps} className="flex items-baseline justify-between border-t border-line/70 px-6 py-4 text-[12.5px]">
               <span className="tabular-nums">{r.reps}</span>
               <span className="tabular-nums">
                 <span>{formatKg(r.weight)} kg</span>
@@ -372,14 +379,14 @@ function SelfComparison({ s, bodyWeight }: { s: Stats; bodyWeight: number | null
   const line = (label: string, e: { value: number; set: TopSet; ts: number }) => (
     <div className="border-t border-line/70 py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[14.5px]">
+        <span className="text-[12.5px]">
           {label} <span className="text-muted">· {formatShortDate(e.ts)}</span>
         </span>
-        <span className="text-[14.5px] tabular-nums">
+        <span className="text-[12.5px] tabular-nums">
           {formatKg(e.set.weight)} kg × {e.set.reps}
         </span>
       </div>
-      <div className="mt-1 text-right text-[13px] text-muted tabular-nums">
+      <div className="mt-1 text-right text-[11px] text-muted tabular-nums">
         komt neer op ± {kgMax(e.value)} voor 1 herhaling
       </div>
     </div>
@@ -387,8 +394,8 @@ function SelfComparison({ s, bodyWeight }: { s: Stats; bodyWeight: number | null
 
   return (
     <Card className="px-6 pt-6 pb-2">
-      <h3 className="text-[17px] font-medium tracking-tight">Vergeleken met jezelf</h3>
-      <p className="mt-1.5 mb-4 text-[13.5px] leading-snug text-muted">
+      <h3 className="text-[20px]">Vergeleken met jezelf</h3>
+      <p className="mt-1.5 mb-4 text-[11.5px] leading-snug text-muted">
         Je sterkste set van de laatste keer{compare ? ", naast die van je eerste keer" : ""}.
       </p>
 
@@ -396,7 +403,7 @@ function SelfComparison({ s, bodyWeight }: { s: Stats; bodyWeight: number | null
       {compare && line("Eerste keer", compare)}
 
       {pct !== null && (
-        <div className="border-t border-line/70 py-4 text-[14.5px]">
+        <div className="border-t border-line/70 py-4 text-[12.5px]">
           {pct > 0 ? (
             <>
               Je bent <span className="font-medium text-green tabular-nums">{pct}% sterker</span> dan je eerste keer.
@@ -412,7 +419,7 @@ function SelfComparison({ s, bodyWeight }: { s: Stats; bodyWeight: number | null
       )}
 
       <div className="border-t border-line/70 py-4">
-        <div className="flex items-baseline justify-between gap-3 text-[14.5px]">
+        <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
           <span>Ten opzichte van je lichaamsgewicht</span>
           {bodyWeight ? (
             <span className="tabular-nums">
@@ -420,7 +427,7 @@ function SelfComparison({ s, bodyWeight }: { s: Stats; bodyWeight: number | null
             </span>
           ) : null}
         </div>
-        <div className="mt-1 text-[13px] text-muted tabular-nums">
+        <div className="mt-1 text-[11px] text-muted tabular-nums">
           {bodyWeight
             ? `Je beste schatting (${kgMax(best.value)}) gedeeld door je gewicht (${formatKg(bodyWeight)} kg).`
             : "Vul je gewicht in bij Lichaam, dan reken ik dit voor je uit."}
@@ -432,13 +439,13 @@ function SelfComparison({ s, bodyWeight }: { s: Stats; bodyWeight: number | null
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex w-full items-center justify-between py-4 text-left text-[14px] text-muted hover:text-ink"
+          className="flex w-full items-center justify-between py-4 text-left text-[12px] text-muted hover:text-ink"
         >
           Hoe is dit berekend?
-          <span className="text-[18px] leading-none">{open ? "–" : "+"}</span>
+          <span className="text-[15.5px] leading-none">{open ? "–" : "+"}</span>
         </button>
         {open && (
-          <div className="pb-4 text-[13.5px] leading-relaxed text-muted">
+          <div className="pb-4 text-[11.5px] leading-relaxed text-muted">
             <p>
               Sets met een ander aantal herhalingen kun je niet zomaar naast elkaar leggen: {formatKg(latest.set.weight)} kg
               voor 8 herhalingen is zwaarder dan {formatKg(latest.set.weight)} kg voor 5. Daarom reken ik elke set om
@@ -474,7 +481,7 @@ function CardioSummary({ matches }: { matches: ExerciseHistoryMatch[] | undefine
   }
   return (
     <Card className="overflow-hidden">
-      <div className="px-6 pt-6 pb-4 text-[17px] font-medium tracking-tight">Totaal</div>
+      <div className="px-6 pt-6 pb-4 text-[14.5px] font-medium tracking-tight">Totaal</div>
       <Row label="Keer gedaan" value={`${matches.length}`} />
       <Row label="Langste sessie" value={longest ? `${longest} min` : "–"} />
       <Row label="Totale tijd" value={totalMin ? `${totalMin} min` : "–"} />
@@ -486,7 +493,7 @@ function HistoryTab({ matches }: { matches: ExerciseHistoryMatch[] | undefined }
   if (matches === undefined) return <div className="h-32 animate-pulse rounded-card bg-surface" />;
   if (matches.length === 0) {
     return (
-      <div className="py-8 text-center text-[14px] text-muted-2">
+      <div className="py-8 text-center text-[12px] text-muted-2">
         <span className="mb-1.5 block text-lg font-semibold text-muted">Nog geen geschiedenis.</span>
         Zodra je deze oefening doet, zie je hier elke training terug.
       </div>
@@ -497,7 +504,7 @@ function HistoryTab({ matches }: { matches: ExerciseHistoryMatch[] | undefined }
       {matches.map((m) => (
         <Link key={`${m.sessionId}-${m.ts}`} href={`/sessions/${m.sessionId}`} className="mb-4 block">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[14.5px] font-semibold text-ink">{m.routineName ?? "Training"}</span>
+            <span className="text-[12.5px] font-semibold text-ink">{m.routineName ?? "Training"}</span>
             <span className="text-[12px] text-muted-2">{formatFullDate(m.ts)}</span>
           </div>
           <SetTable sets={m.sets} cardio={m.cardio} />

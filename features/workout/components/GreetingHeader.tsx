@@ -17,12 +17,12 @@ export function GreetingHeader({
           : `${sessionsThisWeek} trainingen deze week. Goed bezig.`;
 
   return (
-    <div className="rounded-card bg-surface p-6">
-      <h2 className="text-[20px] font-medium tracking-tight">{greeting()}.</h2>
+    <div className="rounded-card bg-surface px-5 pt-6.5 pb-5">
+      <h2 className="text-[27px] leading-tight">{greeting()}.</h2>
       {sub === undefined ? (
         <Skeleton className="mt-1.5 h-4 w-40" />
       ) : (
-        <p className="mt-1.5 text-[14px] text-muted">{sub}</p>
+        <p className="mt-1.5 text-[12px] text-muted">{sub}</p>
       )}
       <MonthOverview />
     </div>

@@ -23,14 +23,14 @@ export function DayTotals({ totals, limits, missing }: { totals: Nutrients; limi
   const kcalPct = limits.kcal > 0 ? (totals.kcal / limits.kcal) * 100 : 0;
   return (
     <section className="rounded-card bg-surface px-6 pt-7 pb-3" aria-label="Dagtotaal">
-      <div className="text-[13px] text-muted">Calorieën</div>
+      <div className="text-[11px] text-muted">Calorieën</div>
       <div className="mt-1.5 flex items-baseline gap-2">
-        <span className={`text-[38px] leading-none font-light tracking-[-0.03em] tabular-nums ${kcalOver ? "text-danger" : ""}`}>
+        <span className={`title text-[38px] leading-none font-light tracking-[-0.03em] tabular-nums ${kcalOver ? "text-danger" : ""}`}>
           {formatNutrient(totals.kcal)}
         </span>
-        <span className="text-[14px] text-muted">kcal</span>
+        <span className="text-[12px] text-muted">kcal</span>
       </div>
-      <div className="mt-2.5 mb-4 text-[13.5px] text-muted tabular-nums">
+      <div className="mt-2.5 mb-4 text-[11.5px] text-muted tabular-nums">
         van {formatAmount(limits.kcal)} kcal
         <span className="mx-2 text-muted-2">/</span>
         <span className={kcalOver ? "text-danger" : ""}>
@@ -49,7 +49,7 @@ export function DayTotals({ totals, limits, missing }: { totals: Nutrients; limi
           const color = over ? "bg-danger" : WATCH.includes(k) && pct >= 80 ? "bg-orange" : "bg-blue";
           return (
             <li key={k} className="border-t border-line/70 py-4">
-              <div className="mb-2.5 flex items-baseline justify-between gap-3 text-[14.5px]">
+              <div className="mb-2.5 flex items-baseline justify-between gap-3 text-[12.5px]">
                 <span>{NUTRIENT_LABEL[k]}</span>
                 <span className="tabular-nums">
                   <span className={over ? "text-danger" : ""}>{formatNutrient(totals[k])}</span>
@@ -62,7 +62,7 @@ export function DayTotals({ totals, limits, missing }: { totals: Nutrients; limi
         })}
       </ul>
       {missing > 0 && (
-        <p className="mb-3 border-t border-line/70 pt-4 text-[13px] leading-snug text-orange">
+        <p className="mb-3 border-t border-line/70 pt-4 text-[11px] leading-snug text-orange">
           {missing === 1 ? "1 regel heeft" : `${missing} regels hebben`} nog geen voedingswaarden en{" "}
           {missing === 1 ? "telt" : "tellen"} nog niet mee. Tik erop in je dagboek om ze in te vullen.
         </p>

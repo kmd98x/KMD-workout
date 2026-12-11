@@ -6,10 +6,10 @@ import { addDays, formatDay, formatLongDay, todayDayKey } from "../lib/days";
 /** Day switcher: the day in the middle, a quiet arrow on each side. */
 export function DayNav({ day, onChange }: { day: string; onChange: (day: string) => void }) {
   const isToday = day === todayDayKey();
-  const arrow = "flex h-10 w-10 items-center justify-center rounded-full text-muted hover:text-ink active:bg-surface";
+  const arrow = "flex h-11 w-11 items-center justify-center rounded-[4px] text-ink hover:bg-surface";
   return (
-    <div className="mb-8 flex items-center justify-between">
-      <button type="button" aria-label="Vorige dag" onClick={() => onChange(addDays(day, -1))} className={`${arrow} -ml-2.5`}>
+    <div className="mb-6 flex h-19.5 items-center justify-between rounded-card bg-surface px-2">
+      <button type="button" aria-label="Vorige dag" onClick={() => onChange(addDays(day, -1))} className={arrow}>
         <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
       </button>
       <button
@@ -19,10 +19,10 @@ export function DayNav({ day, onChange }: { day: string; onChange: (day: string)
         className="text-center"
         aria-label={isToday ? undefined : "Terug naar vandaag"}
       >
-        <div className="text-[16px] font-medium tracking-tight text-ink">{formatDay(day)}</div>
-        <div className="mt-0.5 text-[12.5px] text-muted-2">{isToday ? formatLongDay(day) : "Tik voor vandaag"}</div>
+        <div className="title text-[25px] leading-tight text-ink">{formatDay(day)}</div>
+        <div className="mt-2 text-[11px] text-muted">{isToday ? formatLongDay(day) : "Tik voor vandaag"}</div>
       </button>
-      <button type="button" aria-label="Volgende dag" onClick={() => onChange(addDays(day, 1))} className={`${arrow} -mr-2.5`}>
+      <button type="button" aria-label="Volgende dag" onClick={() => onChange(addDays(day, 1))} className={arrow}>
         <ChevronRight className="h-5 w-5" strokeWidth={1.6} />
       </button>
     </div>

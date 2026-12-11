@@ -48,35 +48,35 @@ export function ConnectApproval() {
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-dim text-blue">
           <Sparkles className="h-6 w-6" strokeWidth={2} />
         </div>
-        <div className="text-[22px] font-medium tracking-tight">Koppelen met Claude</div>
-        <p className="mt-1 text-[13px] text-muted">KMD&apos;s Workout · voedingsdagboek</p>
+        <div className="title text-[22px] font-medium tracking-tight">Koppelen met Claude</div>
+        <p className="mt-1 text-[11px] text-muted">KMD&apos;s Workout · voedingsdagboek</p>
       </div>
       <div className="mx-auto w-full max-w-85 rounded-card bg-surface p-6">
         {!requestId || expired ? (
-          <p className="text-[14px] leading-snug text-muted">
+          <p className="text-[12px] leading-snug text-muted">
             Deze aanvraag is niet (meer) geldig. Ga terug naar Claude en klik opnieuw op <b className="text-ink">Connect</b>.
           </p>
         ) : isLoading || request === undefined ? (
-          <div className="h-40 animate-pulse rounded-xl bg-surface-2" />
+          <div className="h-40 animate-pulse rounded-[6px] bg-surface-2" />
         ) : !isAuthenticated ? (
           <>
-            <p className="mb-4 text-[14px] leading-snug text-muted">Log in met je account van de app om verder te gaan.</p>
+            <p className="mb-4 text-[12px] leading-snug text-muted">Log in met je account van de app om verder te gaan.</p>
             <LoginForm onSignedIn={() => {}} />
           </>
         ) : (
           <>
-            <p className="mb-4 text-[15px] leading-snug">
+            <p className="mb-4 text-[13px] leading-snug">
               <b>{request.clientName}</b> wil toegang tot je voedingsdagboek. Claude mag dan:
             </p>
             <ul className="mb-5 space-y-2">
               {CAN.map((c) => (
-                <li key={c} className="flex items-start gap-2.5 text-[14px]">
+                <li key={c} className="flex items-start gap-2.5 text-[12px]">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" strokeWidth={2.6} />
                   {c}
                 </li>
               ))}
             </ul>
-            <p className="mb-5 text-[12.5px] leading-snug text-muted">
+            <p className="mb-5 text-[11px] leading-snug text-muted">
               Claude ziet je trainingen en metingen niet. Je kunt de koppeling altijd stoppen in de app: Voeding → sterretje.
               {request.redirectHost && (
                 <>
@@ -88,7 +88,7 @@ export function ConnectApproval() {
               type="button"
               onClick={() => go("approve")}
               disabled={busy}
-              className="mb-2 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
+              className="mb-2 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
             >
               {busy ? "Bezig…" : "Toestaan"}
             </button>
@@ -96,7 +96,7 @@ export function ConnectApproval() {
               type="button"
               onClick={() => go("deny")}
               disabled={busy}
-              className="w-full rounded-2xl bg-surface-2 py-3.5 text-[15px] font-medium text-muted disabled:opacity-50"
+              className="w-full rounded-[6px] bg-surface-2 py-3.5 text-[13px] font-medium text-muted disabled:opacity-50"
             >
               Weigeren
             </button>

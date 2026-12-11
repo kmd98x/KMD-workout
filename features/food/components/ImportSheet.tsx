@@ -91,13 +91,13 @@ export function ImportSheet() {
 
       {phase.kind === "pick" && (
         <>
-          <p className="mb-4 text-[14px] leading-relaxed text-muted">
+          <p className="mb-4 text-[12px] leading-relaxed text-muted">
             Kies de database-export van de oude Food Tracker (het <code>.sql</code>- of{" "}
             <code>.sql.gz</code>-bestand uit phpMyAdmin). Het bestand wordt op dit apparaat gelezen;
             alleen je voedingsgegevens komen in je account. Niets wat je al hebt wordt overschreven, en
             twee keer importeren geeft geen dubbele regels.
           </p>
-          <label className="block w-full cursor-pointer rounded-full bg-ink py-4 text-center text-[15px] font-medium text-bg">
+          <label className="block w-full cursor-pointer rounded-[6px] bg-beige py-4 text-center text-[13px] font-bold tracking-[0.1em] text-bg">
             Bestand kiezen
             <input
               type="file"
@@ -113,12 +113,12 @@ export function ImportSheet() {
       )}
 
       {phase.kind === "reading" && (
-        <p className="py-8 text-center text-[14px] text-muted">Bestand lezen…</p>
+        <p className="py-8 text-center text-[12px] text-muted">Bestand lezen…</p>
       )}
 
       {phase.kind === "choose" && (
         <>
-          <p className="mb-3 text-[14px] leading-relaxed text-muted">
+          <p className="mb-3 text-[12px] leading-relaxed text-muted">
             {phase.accounts.length > 1
               ? "In deze export staat meer dan één account. Welke is van jou?"
               : "Dit account staat in de export:"}
@@ -128,16 +128,16 @@ export function ImportSheet() {
               key={a.legacyUserId}
               type="button"
               onClick={() => void run(a)}
-              className="mb-2.5 w-full rounded-card border border-line bg-surface p-4 text-left"
+              className="mb-2.5 w-full rounded-card border border-transparent bg-surface p-4 text-left"
             >
-              <div className="truncate text-[15px] font-semibold">{a.label}</div>
-              <div className="mt-0.5 text-[12.5px] text-muted-2">
+              <div className="truncate text-[13px] font-semibold">{a.label}</div>
+              <div className="mt-0.5 text-[11px] text-muted-2">
                 {a.products.length} producten · {a.entries.length} dagboekregels
                 {a.limits ? " · daglimieten" : ""}
                 {a.entries.length > 0 &&
                   ` · ${a.entries.reduce((m, e) => (e.date < m ? e.date : m), a.entries[0].date)} t/m ${a.entries.reduce((m, e) => (e.date > m ? e.date : m), a.entries[0].date)}`}
               </div>
-              <div className="mt-2 text-[13.5px] font-semibold text-blue">Dit account importeren</div>
+              <div className="mt-2 text-[11.5px] font-semibold text-blue">Dit account importeren</div>
             </button>
           ))}
         </>
@@ -145,7 +145,7 @@ export function ImportSheet() {
 
       {phase.kind === "importing" && (
         <div className="py-6">
-          <p className="mb-3 text-center text-[14px] text-muted">
+          <p className="mb-3 text-center text-[12px] text-muted">
             Importeren… {phase.done} van {phase.total}
           </p>
           <div className="h-2 overflow-hidden rounded-full bg-surface-2">
@@ -154,21 +154,21 @@ export function ImportSheet() {
               style={{ width: `${phase.total ? (phase.done / phase.total) * 100 : 100}%` }}
             />
           </div>
-          <p className="mt-3 text-center text-[12.5px] text-muted-2">Houd dit scherm open.</p>
+          <p className="mt-3 text-center text-[11px] text-muted-2">Houd dit scherm open.</p>
         </div>
       )}
 
       {phase.kind === "done" && (
         <>
-          <p className="mb-1 text-[18px] font-semibold">Import klaar</p>
-          <p className="mb-5 text-[14px] leading-relaxed text-muted">
+          <p className="mb-1 text-[15.5px] font-semibold">Import klaar</p>
+          <p className="mb-5 text-[12px] leading-relaxed text-muted">
             {phase.added} regels toegevoegd
             {phase.skipped > 0 ? `, ${phase.skipped} overgeslagen (stond er al, of product met dezelfde naam)` : ""}.
           </p>
           <button
             type="button"
             onClick={pop}
-            className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg"
+            className="w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg"
           >
             Klaar
           </button>
@@ -177,11 +177,11 @@ export function ImportSheet() {
 
       {phase.kind === "error" && (
         <>
-          <p className="mb-5 text-[14px] leading-relaxed text-danger">{phase.message}</p>
+          <p className="mb-5 text-[12px] leading-relaxed text-danger">{phase.message}</p>
           <button
             type="button"
             onClick={() => setPhase({ kind: "pick" })}
-            className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-semibold text-blue"
+            className="w-full rounded-[6px] bg-surface py-4 text-[13.5px] font-semibold text-blue"
           >
             Opnieuw proberen
           </button>

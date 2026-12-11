@@ -177,34 +177,30 @@ export function ActiveStrengthScreen({
 
   return (
     <div className="p-4">
-      <SheetHeader
-        title={routineName ?? "Training"}
-        onClose={end}
-        right={
-          <>
-            <button
-              type="button"
-              onClick={minimize}
-              aria-label="Training minimaliseren"
-              className="flex items-center justify-center p-1.5 text-ink"
-            >
-              <ChevronDownIcon />
-            </button>
-            <button
-              type="button"
-              onClick={handleFinish}
-              disabled={finishing}
-              className="text-[15px] font-semibold text-blue disabled:opacity-50"
-            >
-              Afronden
-            </button>
-          </>
-        }
-      />
+      <SheetHeader title={routineName ?? "Training"} onClose={end} />
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={minimize}
+          aria-label="Training minimaliseren"
+          className="flex h-10 items-center gap-1.5 rounded-[6px] bg-surface-2 pr-3.5 pl-2.5 text-[11.5px] font-bold tracking-[0.1em] text-ink"
+        >
+          <ChevronDownIcon />
+          Minimaliseren
+        </button>
+        <button
+          type="button"
+          onClick={handleFinish}
+          disabled={finishing}
+          className="h-10 rounded-[6px] bg-surface-2 px-4.5 text-[11.5px] font-bold tracking-[0.1em] text-ink disabled:opacity-50"
+        >
+          Afronden
+        </button>
+      </div>
       <ElapsedTimer startTs={startTs} />
 
       {exercises.length === 0 && (
-        <div className="py-8 text-center text-[14px] text-muted-2">
+        <div className="py-8 text-center text-[12px] text-muted-2">
           <span className="mb-1.5 block text-lg font-semibold text-muted">
             Nog geen oefeningen.
           </span>
@@ -227,7 +223,7 @@ export function ActiveStrengthScreen({
       <button
         type="button"
         onClick={openPicker}
-        className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-semibold text-blue"
+        className="w-full rounded-[6px] bg-surface py-4 text-[13.5px] font-semibold text-blue"
       >
         + Oefening toevoegen
       </button>

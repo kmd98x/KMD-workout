@@ -16,7 +16,7 @@ import {
 } from "../lib/food";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
+  "w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
 
 export function LimitsSheet({ initial }: { initial: Nutrients }) {
   const { pop } = useSheet();
@@ -53,7 +53,7 @@ export function LimitsSheet({ initial }: { initial: Nutrients }) {
       <div className="mb-2 grid grid-cols-2 gap-2.5">
         {NUTRIENT_KEYS.map((k) => (
           <label key={k} className="block">
-            <span className="mb-1 block text-[12.5px] font-medium text-muted">
+            <span className="mb-1 block text-[11px] font-medium text-muted">
               {NUTRIENT_LABEL[k]} ({NUTRIENT_UNIT[k]})
             </span>
             <input
@@ -73,7 +73,7 @@ export function LimitsSheet({ initial }: { initial: Nutrients }) {
           for (const k of NUTRIENT_KEYS) f[k] = String(DEFAULT_LIMITS[k]);
           setFields(f);
         }}
-        className="mt-1 text-[13px] font-medium text-muted"
+        className="mt-1 text-[11px] font-medium text-muted"
       >
         Terug naar standaard
       </button>
@@ -82,7 +82,7 @@ export function LimitsSheet({ initial }: { initial: Nutrients }) {
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-5 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
+        className="mt-5 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
       >
         {saving ? "Opslaan…" : "Limieten opslaan"}
       </button>

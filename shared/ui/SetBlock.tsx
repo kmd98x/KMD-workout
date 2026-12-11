@@ -152,8 +152,8 @@ export const SetBlock = forwardRef<
     bestRecord === null ? -1 : exercise.sets.findIndex((st) => isRecordSet(st) && num(st.weight) === bestRecord);
 
   const checkButtonClass = (done?: boolean) =>
-    `flex h-8 w-8 items-center justify-center rounded-[9px] border-[1.6px] ${
-      done ? "border-green bg-green text-bg" : "border-line text-muted-2"
+    `flex h-8 w-8 items-center justify-center rounded-full ${
+      done ? "bg-beige text-wine" : "bg-surface-2 text-transparent"
     }`;
 
   // Working sets are numbered on their own — warm-ups don't take a number,
@@ -201,14 +201,14 @@ export const SetBlock = forwardRef<
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           <ExerciseThumb name={exercise.name} />
-          <span className="truncate text-[15.5px] font-semibold tracking-tight">
+          <span className="title truncate text-[24px] leading-tight">
             {exercise.name}
           </span>
         </button>
         <button
           type="button"
           onClick={onRemove}
-          className="px-1.5 text-[19px] leading-none text-muted-2"
+          className="title px-1.5 text-[19px] leading-none text-muted-2"
           aria-label={`${exercise.name} verwijderen`}
         >
           &times;
@@ -222,10 +222,10 @@ export const SetBlock = forwardRef<
             role="status"
             className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+14px)] z-[200] flex justify-center px-6"
           >
-            <div className="record-notice flex max-w-full items-center gap-2 rounded-full border border-line bg-surface-2/95 py-2.5 pr-4.5 pl-3.5 text-[13.5px] text-ink shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur">
-              <Trophy className="h-4 w-4 shrink-0 text-gold" strokeWidth={1.8} />
+            <div className="record-notice flex max-w-full items-center gap-2.5 rounded-[6px] bg-[rgba(56,24,40,0.92)] py-3 pr-5 pl-4 text-[11.5px] text-ink shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur">
+              <Trophy className="h-4 w-4 shrink-0 text-beige" strokeWidth={1.6} />
               <span className="truncate">
-                Nieuw record <span className="text-muted">· {exercise.name} ·</span>{" "}
+                Nieuw record bij {exercise.name}:{" "}
                 <span className="tabular-nums">{formatKg(recordNotice.kg)} kg</span>
               </span>
             </div>
@@ -234,7 +234,7 @@ export const SetBlock = forwardRef<
         )}
 
       {!collapsed && assisted && mode === "log" && (
-        <div className="mb-2 text-[12.5px] text-muted">Met hulpgewicht: minder kg is sterker</div>
+        <div className="mb-2 text-[11px] text-muted">Met hulpgewicht: minder kg is sterker</div>
       )}
 
       {!collapsed && mode === "log" && (
@@ -255,11 +255,9 @@ export const SetBlock = forwardRef<
             <span />
           </div>
           {exercise.sets.map((s, i) => (
-            <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-lg">
+            <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-[6px]">
               <div
-                className={`grid grid-cols-[24px_1fr_32px] items-center gap-2 rounded-lg px-1 py-1 ${
-                  s.done ? "bg-green/20" : ""
-                }`}
+                className="grid grid-cols-[24px_1fr_32px] items-center gap-2 rounded-[6px] bg-surface px-1.5 py-1.5"
               >
                 <div className="text-center text-xs font-semibold text-muted-2">
                   {i + 1}
@@ -271,8 +269,8 @@ export const SetBlock = forwardRef<
                   placeholder="min"
                   value={s.min ?? ""}
                   onChange={(e) => updateSet(i, { min: e.target.value })}
-                  className={`w-full min-w-0 rounded-xl border px-2 py-2.5 text-center text-base outline-none focus:border-blue ${
-                    s.done ? "border-transparent bg-transparent text-ink" : "border-surface-2 bg-surface-2 text-ink"
+                  className={`w-full min-w-0 rounded-[6px] border border-transparent bg-surface-2 px-2 py-2.5 text-center text-base text-ink outline-none focus:border-beige/60 ${
+                    s.done ? "font-bold" : ""
                   }`}
                 />
                 {mode === "log" ? (
@@ -292,7 +290,7 @@ export const SetBlock = forwardRef<
             </SwipeToDelete>
           ))}
           {exercise.name === "StairMaster" && (
-            <div className="mt-3 flex gap-3 rounded-card border border-line bg-surface p-4 text-[13.5px] leading-snug text-muted">
+            <div className="mt-3 flex gap-3 rounded-card border border-transparent bg-surface p-4 text-[11.5px] leading-snug text-muted">
               <ClockIcon />
               <span>
                 Zo&rsquo;n 20–30 minuten in een tempo waarin je nog kunt praten
@@ -310,18 +308,18 @@ export const SetBlock = forwardRef<
             <span className="text-center">Set</span>
             {showPrevious && <span className="text-center">Vorige</span>}
             <span className="text-center">{assisted ? "−kg" : "kg"}</span>
-            <span className="text-center">Reps</span>
+            <span className="text-center">Herh.</span>
             <span />
           </div>
           {exercise.sets.map((s, i) => {
             const prevS = previousSets?.[i];
             const isRecord = i === trophyIndex;
             return (
-              <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-lg">
+              <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-[6px]">
                 <div
-                  className={`grid ${setCols} items-center gap-2 rounded-lg px-1 py-1 ${
+                  className={`grid ${setCols} items-center gap-2 rounded-[6px] bg-surface px-1.5 py-1.5 ${
                     s.warmup ? "opacity-60" : ""
-                  } ${s.done ? "bg-green/10" : ""}`}
+                  }`}
                 >
                   <button
                     type="button"
@@ -344,7 +342,7 @@ export const SetBlock = forwardRef<
                     )}
                   </button>
                   {showPrevious && (
-                    <span className="truncate text-center text-[13px] text-muted-2">
+                    <span className="truncate text-center text-[11px] text-muted-2">
                       {prevS ? `${prevS.weight || 0}kg × ${prevS.reps || 0}` : "–"}
                     </span>
                   )}
@@ -355,8 +353,8 @@ export const SetBlock = forwardRef<
                     placeholder={prevS?.weight ?? "–"}
                     value={s.weight ?? ""}
                     onChange={(e) => updateSet(i, { weight: e.target.value })}
-                    className={`w-full min-w-0 rounded-xl border px-2 py-2.5 text-center text-base outline-none focus:border-blue ${
-                      s.done ? "border-transparent bg-transparent text-ink" : "border-surface-2 bg-surface-2 text-ink"
+                    className={`w-full min-w-0 rounded-[6px] border border-transparent bg-surface-2 px-2 py-2.5 text-center text-base text-ink outline-none focus:border-beige/60 ${
+                      s.done ? "font-bold" : ""
                     }`}
                   />
                   <input
@@ -366,8 +364,8 @@ export const SetBlock = forwardRef<
                     placeholder={prevS?.reps ?? (mode === "routine" ? "10" : "–")}
                     value={s.reps ?? ""}
                     onChange={(e) => updateSet(i, { reps: e.target.value })}
-                    className={`w-full min-w-0 rounded-xl border px-2 py-2.5 text-center text-base outline-none focus:border-blue ${
-                      s.done ? "border-transparent bg-transparent text-ink" : "border-surface-2 bg-surface-2 text-ink"
+                    className={`w-full min-w-0 rounded-[6px] border border-transparent bg-surface-2 px-2 py-2.5 text-center text-base text-ink outline-none focus:border-beige/60 ${
+                      s.done ? "font-bold" : ""
                     }`}
                   />
                   {mode === "log" ? (
@@ -394,9 +392,9 @@ export const SetBlock = forwardRef<
         <button
           type="button"
           onClick={addSet}
-          className="mt-1 w-full rounded-[10px] bg-surface-2 py-2.5 text-[13px] font-semibold text-blue"
+          className="mt-1 w-full rounded-[6px] py-3 text-left text-[11.5px] font-bold tracking-[0.1em] text-ink"
         >
-          + Set
+          + Set toevoegen
         </button>
       )}
     </div>

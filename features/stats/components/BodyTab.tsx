@@ -30,12 +30,12 @@ export function BodyTab({
         <>
           <BodyMap mode="load" load={normalize(data.fine)} />
 
-          <div className="mt-4 flex items-center justify-between text-[12.5px] font-medium text-muted">
+          <div className="mt-4 flex items-center justify-between text-[11px] font-medium text-muted">
             <span>Spier</span>
             <span>Sets</span>
           </div>
           <div className="mt-1 flex flex-col divide-y divide-line">
-            <div className="flex items-center justify-between py-2.5 text-[14px] font-semibold text-ink">
+            <div className="flex items-center justify-between py-2.5 text-[12px] font-semibold text-ink">
               <span>Totaal</span>
               <span>{data.totalSets}</span>
             </div>
@@ -47,7 +47,7 @@ export function BodyTab({
               }))
               .sort((a, b) => a.label.localeCompare(b.label))
               .map((m) => (
-                <div key={m.id} className="flex items-center justify-between py-2.5 text-[14px] text-ink">
+                <div key={m.id} className="flex items-center justify-between py-2.5 text-[12px] text-ink">
                   <span>{m.label}</span>
                   <span className="text-muted-2">{m.value}</span>
                 </div>

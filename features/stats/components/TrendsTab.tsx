@@ -45,11 +45,11 @@ export function TrendsTab() {
       </div>
 
       <div className="mt-4 rounded-card bg-surface p-6">
-        <h3 className="text-[15.5px] font-medium">Sets per spiergroep</h3>
-        <p className="mt-1 text-[13px] leading-snug text-muted">
+        <h3 className="text-[19px]">Sets per spiergroep</h3>
+        <p className="mt-1 text-[11px] leading-snug text-muted">
           Hoeveel sets je per spiergroep deed. Een hulpspier telt als een halve set.
         </p>
-        <div className="mt-3.5 flex gap-4 text-[12.5px] text-muted">
+        <div className="mt-3.5 flex gap-4 text-[11px] text-muted">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-blue" />
             Deze week
@@ -62,8 +62,8 @@ export function TrendsTab() {
         <ul className="mt-2">
           {groups.map((g) => (
             <li key={g.label} className="border-t border-line/70 py-3 first:border-t-0">
-              <div className="mb-2 text-[14px] font-medium">{g.label}</div>
-              <div className="grid grid-cols-[1fr_32px] items-center gap-x-3 gap-y-1.5 text-right text-[13px] tabular-nums">
+              <div className="mb-2 text-[12px] font-medium">{g.label}</div>
+              <div className="grid grid-cols-[1fr_32px] items-center gap-x-3 gap-y-1.5 text-right text-[11px] tabular-nums">
                 <span className="h-[3px] overflow-hidden rounded-full bg-surface-2">
                   <span className="block h-full rounded-full bg-blue" style={{ width: width(g.current) }} />
                 </span>
@@ -98,12 +98,12 @@ function TrendCard({
 
   return (
     <div className="rounded-card bg-surface p-6">
-      <div className="text-[13px] text-muted">{label}</div>
-      <div className="mt-1.5 text-[24px] font-light tracking-[-0.03em] text-ink tabular-nums">
+      <div className="text-[11px] text-muted">{label}</div>
+      <div className="title mt-1.5 text-[24px] font-light tracking-[-0.03em] text-ink tabular-nums">
         {current}
         {unit}
       </div>
-      <div className="mt-1 text-[12.5px] text-muted-2 tabular-nums">
+      <div className="mt-1 text-[11px] text-muted-2 tabular-nums">
         {arrow && <span className={`mr-1 font-medium ${color}`}>{arrow}</span>}
         vorige week {previous}
         {unit}

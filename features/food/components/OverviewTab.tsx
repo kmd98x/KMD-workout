@@ -31,13 +31,13 @@ export function OverviewTab({ day, onDayChange }: { day: string; onDayChange: (d
       )}
 
       <div className="mt-8 flex items-center justify-between px-1">
-        <span className="text-[13.5px] text-muted">
+        <span className="text-[11.5px] text-muted">
           {limits?.isDefault ? "Je gebruikt de standaardlimieten." : "Je gebruikt je eigen limieten."}
         </span>
         <button
           type="button"
           onClick={() => limits && push("food-limits", <LimitsSheet initial={limits} />)}
-          className="py-1 text-[14px] text-blue"
+          className="py-1 text-[12px] text-blue"
         >
           Limieten aanpassen
         </button>

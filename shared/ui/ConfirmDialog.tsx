@@ -34,8 +34,8 @@ export function ConfirmDialog({
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="w-full max-w-85 rounded-2xl border border-line bg-surface p-5.5">
-        <p className="mb-5 text-[15px] leading-snug text-ink">{message}</p>
+      <div className="w-full max-w-85 rounded-[6px] border border-transparent bg-surface p-5.5">
+        <p className="mb-5 text-[13px] leading-snug text-ink">{message}</p>
         <div className="flex justify-end gap-2.5">
           <button
             type="button"
@@ -47,8 +47,8 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`cursor-pointer rounded-[10px] px-4.5 py-2.75 text-sm font-medium text-bg ${
-              danger ? "bg-danger" : "bg-ink"
+            className={`cursor-pointer rounded-[6px] px-4.5 py-2.75 text-sm font-bold tracking-[0.1em] text-bg ${
+              danger ? "bg-danger" : "bg-beige"
             }`}
           >
             {confirmLabel ?? (danger ? "Verwijderen" : "OK")}

@@ -26,14 +26,14 @@ export function StrengthPerExerciseChart() {
 
   return (
     <div>
-      <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
+      <div className="title mb-4 text-[28px] leading-tight text-ink">
         Kracht per oefening
       </div>
       <div className="rounded-card bg-surface p-6">
         <select
           value={current}
           onChange={(e) => setSelected(e.target.value)}
-          className="mb-3.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-base text-ink outline-none focus:border-blue"
+          className="mb-3.5 w-full rounded-[6px] border border-transparent bg-surface-2 px-3.5 py-2.5 text-base text-ink outline-none focus:border-blue"
         >
           {strengthNames.map((n) => (
             <option key={n} value={n}>
@@ -55,7 +55,7 @@ function ExerciseWeightChart({ name }: { name: string }) {
   }
   if (points.length < 2) {
     return (
-      <div className="py-3 text-[13px] text-muted-2">
+      <div className="py-3 text-[11px] text-muted-2">
         Nog te weinig gegevens. Doe deze oefening een paar keer om je lijn te zien.
       </div>
     );

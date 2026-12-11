@@ -149,6 +149,29 @@ export const getWeekMuscleLoad = query({
   },
 });
 
+/** Spierkaart: fine-grained muscle load for any period (week, month or all
+ * time). Each working set counts 1 for the main muscles and 0.5 for the
+ * helping ones (the "fractional" set count). Bounded to the latest 2000
+ * sessions, far more than a personal log holds. */
+export const getMuscleLoadRange = query({
+  args: { fromTs: v.number(), toTs: v.number() },
+  returns: v.object({
+    fine: v.record(v.string(), v.number()),
+    totalSets: v.number(),
+  }),
+  handler: async (ctx, { fromTs, toTs }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return { fine: {}, totalSets: 0 };
+    const sessions = await ctx.db
+      .query("sessions")
+      .withIndex("by_user_ts", (q) => q.eq("userId", userId).gte("ts", fromTs).lt("ts", toTs))
+      .order("desc")
+      .take(2000);
+    const load = computeWeekLoad(sessions, await customExercisesByName(ctx, userId));
+    return { fine: load.fine, totalSets: load.totalSets };
+  },
+});
+
 const weekTotals = v.object({
   workouts: v.number(),
   durationSec: v.number(),

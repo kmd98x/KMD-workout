@@ -69,7 +69,7 @@ export function ExerciseDemo({ name }: { name: string }) {
       </button>
 
       {showCredit && (
-        <p className="absolute inset-x-3 bottom-13 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
+        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-surface-2 px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
           {DEMO_CREDIT.text}.{" "}
           <a href={DEMO_CREDIT.licenseUrl} target="_blank" rel="noreferrer" className="underline">
             {DEMO_CREDIT.license}

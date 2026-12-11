@@ -32,8 +32,8 @@ const addLink = (url: string) =>
 function CopyField({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 py-1.5 pr-1.5 pl-3">
-      <code className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink">{value}</code>
+    <div className="flex items-center gap-2 rounded-[6px] border border-transparent bg-surface-2 py-1.5 pr-1.5 pl-3">
+      <code className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink">{value}</code>
       <button
         type="button"
         aria-label={`${label} kopiëren`}
@@ -46,7 +46,7 @@ function CopyField({ value, label }: { value: string; label: string }) {
             /* clipboard not allowed: the text can still be selected */
           }
         }}
-        className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-surface px-3 text-[13px] font-semibold text-blue"
+        className="flex h-9 shrink-0 items-center gap-1.5 rounded-[6px] bg-surface px-3 text-[11px] font-semibold text-blue"
       >
         {copied ? <Check className="h-4 w-4" strokeWidth={2.4} /> : <Copy className="h-4 w-4" strokeWidth={2.2} />}
         {copied ? "Gekopieerd" : "Kopieer"}
@@ -58,10 +58,10 @@ function CopyField({ value, label }: { value: string; label: string }) {
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <div className="flex gap-3 border-t border-line px-4 py-3.5">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-dim text-[12.5px] font-semibold text-blue">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-dim text-[11px] font-semibold text-blue">
         {n}
       </span>
-      <div className="min-w-0 flex-1 text-[13.5px] leading-snug">
+      <div className="min-w-0 flex-1 text-[11.5px] leading-snug">
         <div className="mb-1 font-medium">{title}</div>
         <div className="text-muted">{children}</div>
       </div>
@@ -83,7 +83,7 @@ export function ClaudeConnectSheet() {
   return (
     <div className="p-4">
       <SheetHeader title="Koppelen met Claude" onClose={pop} />
-      <p className="mb-4 text-[13.5px] leading-snug text-muted">
+      <p className="mb-4 text-[11.5px] leading-snug text-muted">
         Stuur in Claude je foto&apos;s en wat je weet (grammen, etiketten) en zeg &ldquo;zet dit in mijn dagboek&rdquo;.
         Claude zet het dan zelf hier neer. Is het gewicht geschat, dan staat er <b className="text-ink">ca.</b> voor.
       </p>
@@ -92,7 +92,7 @@ export function ClaudeConnectSheet() {
         <div className="mb-4 overflow-hidden rounded-card bg-surface">
           {connections.map((c) => (
             <div key={c.id} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-b-0">
-              <div className="min-w-0 flex-1 text-[13.5px]">
+              <div className="min-w-0 flex-1 text-[11.5px]">
                 <div className="font-medium text-green">Gekoppeld met {c.clientName}</div>
                 <div className="text-muted">
                   Sinds {formatFullDate(c.createdAt)}
@@ -102,7 +102,7 @@ export function ClaudeConnectSheet() {
               <button
                 type="button"
                 onClick={() => setStopId(c.id)}
-                className="shrink-0 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13.5px] font-semibold text-danger"
+                className="shrink-0 rounded-[6px] bg-surface-2 px-3.5 py-2.5 text-[11.5px] font-semibold text-danger"
               >
                 Stoppen
               </button>
@@ -112,7 +112,7 @@ export function ClaudeConnectSheet() {
       )}
 
       <div className="mb-4 overflow-hidden rounded-card bg-surface">
-        <div className="px-4 pt-3.5 pb-3 text-[15px] font-semibold">Zo koppel je het (één keer)</div>
+        <div className="px-4 pt-3.5 pb-3 text-[13px] font-semibold">Zo koppel je het (één keer)</div>
         <Step n={1} title="Voeg de connector toe in Claude">
           Tik op de knop: Claude opent met de naam en het adres al ingevuld. Vul verder niets in (geen sleutel of
           &ldquo;request headers&rdquo;). Vraagt Claude hoe je inlogt, kies dan inloggen (&ldquo;Sign in&rdquo;). Klik
@@ -121,12 +121,12 @@ export function ClaudeConnectSheet() {
             href={addLink(url)}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 flex w-fit items-center gap-2 rounded-xl bg-ink px-4 py-2.75 text-[14px] font-medium text-bg"
+            className="mt-2 flex w-fit items-center gap-2 rounded-[6px] bg-beige px-4 py-2.75 text-[12px] font-bold tracking-[0.1em] text-bg"
           >
             Open Claude
             <ExternalLink className="h-4 w-4" strokeWidth={2.2} />
           </a>
-          <div className="mt-2.5 text-[12.5px]">Of voeg hem zelf toe (Customize → Connectors → + → Add custom connector) met dit adres:</div>
+          <div className="mt-2.5 text-[11px]">Of voeg hem zelf toe (Customize → Connectors → + → Add custom connector) met dit adres:</div>
           <div className="mt-1.5">
             <CopyField value={url} label="Adres" />
           </div>
@@ -141,19 +141,19 @@ export function ClaudeConnectSheet() {
       </div>
 
       {oldKey && (
-        <div className="mb-4 flex items-center gap-3 rounded-card bg-surface px-4 py-3 text-[13px] leading-snug text-muted">
+        <div className="mb-4 flex items-center gap-3 rounded-card bg-surface px-4 py-3 text-[11px] leading-snug text-muted">
           <span className="min-w-0 flex-1">Je hebt nog een oude sleutel van de eerste manier van koppelen. Die is niet meer nodig.</span>
           <button
             type="button"
             onClick={() => revokeOldKey()}
-            className="shrink-0 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13.5px] font-semibold text-danger"
+            className="shrink-0 rounded-[6px] bg-surface-2 px-3.5 py-2.5 text-[11.5px] font-semibold text-danger"
           >
             Verwijderen
           </button>
         </div>
       )}
 
-      <div className="rounded-card border border-dashed border-line p-4 text-[13px] leading-snug text-muted">
+      <div className="rounded-card bg-surface p-4 text-[11px] leading-snug text-muted">
         <b className="text-ink">Voorbeeld:</b> &ldquo;Zet dit in mijn dagboek bij diner van zondag 6 december. De kaas was
         voor 2 personen, dus deel door 2.&rdquo; Of: &ldquo;Vul mijn ontbrekende voedingswaarden aan.&rdquo; Claude laat
         eerst de lijst zien. Daarna kun je alles hier nog aanpassen of verwijderen.

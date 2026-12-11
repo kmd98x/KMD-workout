@@ -51,7 +51,7 @@ export function NutritionTable({
   total?: { label: string; values: Nutrients };
 }) {
   const hasTrailing = rows.some((r) => r.trailing);
-  const stickyCell = "sticky left-0 z-10 bg-surface shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)] md:shadow-none";
+  const stickyCell = "sticky left-0 z-10 bg-[#25111b] shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)] md:bg-transparent md:shadow-none";
   const num = "px-1.5 text-right whitespace-nowrap md:px-2";
 
   const keyOpen = (r: NutritionTableRow) => (e: KeyboardEvent) => {
@@ -63,9 +63,9 @@ export function NutritionTable({
 
   return (
     <div className="overflow-x-auto [scrollbar-width:none]">
-      <table className="w-full min-w-[520px] border-collapse text-[13.5px] tabular-nums md:min-w-0 md:text-[14px]">
+      <table className="w-full min-w-[520px] border-collapse text-[11.5px] tabular-nums md:min-w-0 md:text-[12px]">
         <thead>
-          <tr className="align-bottom text-[12.5px] leading-tight font-medium text-muted">
+          <tr className="align-bottom text-[11px] leading-tight font-medium text-muted">
             <th
               scope="col"
               className={`${stickyCell} w-[7rem] min-w-[7rem] pr-2 pb-3 text-left font-medium md:w-auto`}
@@ -97,7 +97,7 @@ export function NutritionTable({
               }`}
             >
               <th scope="row" className={`${stickyCell} py-4 pr-3 text-left font-normal`}>
-                <span className={`line-clamp-2 text-[14px] leading-snug ${r.quiet ? "text-muted" : "text-ink"}`}>
+                <span className={`line-clamp-2 text-[12px] leading-snug ${r.quiet ? "text-muted" : "text-ink"}`}>
                   {r.title}
                 </span>
               </th>
@@ -148,11 +148,11 @@ export function NutritionTable({
  * a sheet. */
 export function NutrientStrip({ values, className = "" }: { values: Nutrients; className?: string }) {
   return (
-    <div className={`grid grid-cols-3 gap-x-2 gap-y-3 rounded-xl bg-surface-2 px-4 py-4 ${className}`}>
+    <div className={`grid grid-cols-3 gap-x-2 gap-y-3 rounded-[6px] bg-surface-2 px-4 py-4 ${className}`}>
       {NUTRITION_COLUMNS.map(([k, label]) => (
         <div key={k} className="min-w-0">
           <div className="truncate text-[11.5px] text-muted">{label}</div>
-          <div className="text-[14.5px] tabular-nums">{formatNutrient(values[k])}</div>
+          <div className="text-[12.5px] tabular-nums">{formatNutrient(values[k])}</div>
         </div>
       ))}
     </div>

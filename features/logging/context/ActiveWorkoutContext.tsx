@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import { Sheet } from "@/shared/ui/Sheet";
-import { ChevronUpIcon, StrengthIcon } from "@/shared/ui/icons";
 import { ElapsedTimer } from "../components/ElapsedTimer";
 import { clearWorkoutDraft } from "../lib/workoutDraft";
 
@@ -110,21 +109,25 @@ function MiniWorkoutBar({
   onRestore: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onRestore}
-      aria-label={`${meta.title} hervatten`}
-      style={{ bottom: "calc(env(safe-area-inset-bottom) + 68px)" }}
-      className="fixed inset-x-0 z-31 mx-auto flex w-[calc(100%-2.25rem)] max-w-130 items-center gap-3 rounded-2xl border border-line bg-[rgba(24,24,26,0.96)] px-4 py-3 text-left shadow-[0_10px_34px_rgba(0,0,0,0.55)] backdrop-blur-md md:max-w-180 lg:max-w-250 xl:max-w-280"
+    <div
+      role="region"
+      aria-label="Training bezig"
+      style={{ bottom: "calc(env(safe-area-inset-bottom) + 116px)" }}
+      className="fixed inset-x-0 z-31 mx-auto flex w-[calc(100%-1.75rem)] max-w-130 items-center gap-3 rounded-[6px] bg-[#2e1a23] py-2 pr-2 pl-4.5 shadow-[0_12px_30px_rgba(0,0,0,0.5)] md:bottom-24! md:max-w-180 lg:max-w-250 xl:max-w-280"
     >
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-dim text-blue">
-        <StrengthIcon />
+      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-beige" />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate text-[11.5px] font-bold tracking-[0.08em]">{meta.title}</span>
+        <ElapsedTimer startTs={meta.startTs} plain className="text-[11px] text-muted" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold tracking-tight">
-        {meta.title}
-      </span>
-      <ElapsedTimer startTs={meta.startTs} className="shrink-0" />
-      <ChevronUpIcon />
-    </button>
+      <button
+        type="button"
+        onClick={onRestore}
+        aria-label={`${meta.title} openen`}
+        className="h-10 shrink-0 rounded-[4px] bg-beige px-4 text-[11.5px] font-bold tracking-[0.1em] text-bg"
+      >
+        Openen
+      </button>
+    </div>
   );
 }

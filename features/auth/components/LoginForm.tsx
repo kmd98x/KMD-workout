@@ -7,7 +7,8 @@ import { useState } from "react";
 export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
   const { signIn } = useAuthActions();
   const router = useRouter();
-  const [flow, setFlow] = useState<"signIn" | "signUp">("signIn");
+  // Only signing in: new accounts are made by the owner, not from the app.
+  const flow = "signIn" as "signIn" | "signUp";
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,8 +43,8 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <label className="text-[12.5px] font-medium text-muted" htmlFor="email">
-          E-mail
+        <label className="text-[11px] font-medium text-muted" htmlFor="email">
+          E-mailadres
         </label>
         <input
           id="email"
@@ -51,11 +52,11 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
           type="email"
           required
           autoComplete="email"
-          className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="w-full rounded-[6px] border border-transparent bg-surface-2 px-3.5 py-3 text-base text-ink outline-none focus:border-beige/60"
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label className="text-[12.5px] font-medium text-muted" htmlFor="password">
+        <label className="text-[11px] font-medium text-muted" htmlFor="password">
           Wachtwoord
         </label>
         <input
@@ -64,12 +65,12 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
           type="password"
           required
           autoComplete={flow === "signIn" ? "current-password" : "new-password"}
-          className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+          className="w-full rounded-[6px] border border-transparent bg-surface-2 px-3.5 py-3 text-base text-ink outline-none focus:border-beige/60"
         />
       </div>
       {flow === "signUp" && (
         <div className="flex flex-col gap-1.5">
-          <label className="text-[12.5px] font-medium text-muted" htmlFor="signupCode">
+          <label className="text-[11px] font-medium text-muted" htmlFor="signupCode">
             Toegangscode
           </label>
           <input
@@ -78,7 +79,7 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
             type="password"
             required
             autoComplete="off"
-            className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+            className="w-full rounded-[6px] border border-transparent bg-surface-2 px-3.5 py-3 text-base text-ink outline-none focus:border-beige/60"
           />
           <p className="text-[12px] text-muted-2">Een nieuw account kan alleen met de code van de eigenaar.</p>
         </div>
@@ -87,18 +88,9 @@ export function LoginForm({ onSignedIn }: { onSignedIn?: () => void } = {}) {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-40"
+        className="mt-2 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.12em] text-bg disabled:opacity-40"
       >
         {flow === "signIn" ? "Inloggen" : "Account aanmaken"}
-      </button>
-      <button
-        type="button"
-        onClick={() => setFlow(flow === "signIn" ? "signUp" : "signIn")}
-        className="text-[13.5px] font-medium text-blue"
-      >
-        {flow === "signIn"
-          ? "Nieuw hier? Maak een account aan"
-          : "Heb je al een account? Log in"}
       </button>
     </form>
   );

@@ -27,7 +27,7 @@ import { ProductPickerSheet } from "./ProductPickerSheet";
 import { NutrientStrip, formatNutrient } from "./NutritionTable";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
+  "w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
 
 /** Create or edit a recipe: a name, how many servings it makes, and its
  * ingredients with grams. */
@@ -126,7 +126,7 @@ export function RecipeEditorSheet({
 
       <label
         htmlFor="recipe-name"
-        className="mb-1.5 block text-[12.5px] font-medium text-muted"
+        className="mb-1.5 block text-[11px] font-medium text-muted"
       >
         Naam van het recept
       </label>
@@ -141,8 +141,8 @@ export function RecipeEditorSheet({
 
       <div className="mb-5 flex items-center gap-3 rounded-card bg-surface px-4 py-3">
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-medium">Porties</div>
-          <div className="text-[12.5px] text-muted">
+          <div className="text-[13px] font-medium">Porties</div>
+          <div className="text-[11px] text-muted">
             Hoeveel keer eet je hiervan?
           </div>
         </div>
@@ -154,7 +154,7 @@ export function RecipeEditorSheet({
         >
           <Minus className="h-4.5 w-4.5" strokeWidth={2.4} />
         </button>
-        <span className="w-6 text-center text-[18px] font-semibold tabular-nums">
+        <span className="w-6 text-center text-[15.5px] font-semibold tabular-nums">
           {servings}
         </span>
         <button
@@ -167,7 +167,7 @@ export function RecipeEditorSheet({
         </button>
       </div>
 
-      <div className="mb-2 ml-1 text-[15px] font-medium text-ink">
+      <div className="mb-2 ml-1 text-[13px] font-medium text-ink">
         Ingrediënten ({items.length})
       </div>
       {items.length > 0 && (
@@ -180,7 +180,7 @@ export function RecipeEditorSheet({
                 className="flex items-center gap-2 border-b border-line py-2.5 pr-1.5 pl-4 last:border-b-0"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14.5px] font-medium">
+                  <div className="truncate text-[12.5px] font-medium">
                     {it.productName}
                   </div>
                   <div className="flex items-center gap-1 text-[12px] text-muted tabular-nums">
@@ -230,9 +230,9 @@ export function RecipeEditorSheet({
                   onChange={(e) => update(it.key, { grams: e.target.value })}
                   placeholder="0"
                   aria-label={`Gram ${it.productName}`}
-                  className="w-16 rounded-[10px] border border-line bg-surface-2 px-2 py-2 text-right text-base tabular-nums outline-none focus:border-blue"
+                  className="w-16 rounded-[10px] border border-transparent bg-surface-2 px-2 py-2 text-right text-base tabular-nums outline-none focus:border-blue"
                 />
-                <span className="text-[13px] text-muted">g</span>
+                <span className="text-[11px] text-muted">g</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -251,13 +251,13 @@ export function RecipeEditorSheet({
       <button
         type="button"
         onClick={addIngredient}
-        className="mb-5 w-full rounded-xl border-[1.6px] border-dashed border-line py-3 text-[14px] font-semibold text-blue"
+        className="mb-5 w-full rounded-[6px] bg-surface py-3 text-[12px] font-semibold text-blue"
       >
         + Ingrediënt toevoegen
       </button>
 
       <div className="mb-4 rounded-card bg-surface p-4">
-        <div className="mb-2.5 text-[14px] text-muted">
+        <div className="mb-2.5 text-[12px] text-muted">
           {servings > 1 ? "Per portie" : "Totaal"}
         </div>
         <NutrientStrip values={perServing} />
@@ -268,7 +268,7 @@ export function RecipeEditorSheet({
         type="button"
         onClick={save}
         disabled={saving}
-        className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
+        className="w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg disabled:opacity-50"
       >
         {saving ? "Opslaan…" : "Recept opslaan"}
       </button>
@@ -276,7 +276,7 @@ export function RecipeEditorSheet({
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-danger"
+          className="mx-auto mt-5 mb-1 block text-[13px] font-medium text-danger"
         >
           Recept verwijderen
         </button>

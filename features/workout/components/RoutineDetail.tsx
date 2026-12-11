@@ -46,13 +46,13 @@ export function RoutineDetail({
       <button
         type="button"
         onClick={() => router.push("/")}
-        className="fixed top-[calc(env(safe-area-inset-top)+10px)] left-3 z-20 flex items-center gap-1 rounded-full bg-surface/90 px-3 py-2 text-[14px] font-medium text-muted shadow-md backdrop-blur-md md:static md:top-auto md:left-auto md:z-auto md:mb-2 md:-ml-1.5 md:rounded-lg md:bg-transparent md:px-1.5 md:py-2 md:text-[15px] md:shadow-none md:backdrop-blur-none"
+        className="fixed top-[calc(env(safe-area-inset-top)+10px)] left-3 z-20 flex items-center gap-1 rounded-full bg-surface/90 px-3 py-2 text-[12px] font-medium text-muted shadow-md backdrop-blur-md md:static md:top-auto md:left-auto md:z-auto md:mb-2 md:-ml-1.5 md:rounded-[6px] md:bg-transparent md:px-1.5 md:py-2 md:text-[13px] md:shadow-none md:backdrop-blur-none"
       >
         <BackIcon />
         Training
       </button>
 
-      <h1 className="mb-4 text-[26px] leading-tight font-medium tracking-[-0.03em]">
+      <h1 className="title mb-4 text-[32px] leading-tight">
         {routine.name}
       </h1>
 
@@ -73,7 +73,7 @@ export function RoutineDetail({
             />
           );
         }}
-        className="mb-5 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg"
+        className="mb-5 w-full rounded-[6px] bg-beige py-4 text-[13px] font-bold tracking-[0.1em] text-bg"
       >
         Workout starten
       </button>
@@ -81,7 +81,7 @@ export function RoutineDetail({
       <RoutineTrendChart routine={routine} />
 
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-[15px] font-medium text-muted">Oefeningen</span>
+        <span className="text-[13px] font-medium text-muted">Oefeningen</span>
         <button
           type="button"
           onClick={() =>
@@ -104,7 +104,7 @@ export function RoutineDetail({
               {i + 1}
             </span>
             <ExerciseThumb name={ex.name} />
-            <span className="text-[16.5px] font-semibold tracking-tight text-blue">
+            <span className="text-[14px] font-semibold tracking-tight text-blue">
               {ex.name}
             </span>
           </button>
@@ -114,7 +114,7 @@ export function RoutineDetail({
 
       {routine.exercises.length > 0 && (
         <>
-          <div className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">
+          <div className="title mt-16 mb-4 text-[28px] leading-tight text-ink">
             Getrainde spieren
           </div>
           <MusclePanel
@@ -127,7 +127,7 @@ export function RoutineDetail({
       <button
         type="button"
         onClick={() => setConfirmingDelete(true)}
-        className="mx-auto mt-8 block text-[15px] font-medium text-danger"
+        className="mx-auto mt-8 block text-[13px] font-medium text-danger"
       >
         Schema verwijderen
       </button>
