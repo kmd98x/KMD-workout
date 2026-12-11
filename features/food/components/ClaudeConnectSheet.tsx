@@ -114,7 +114,9 @@ export function ClaudeConnectSheet() {
       <div className="mb-4 overflow-hidden rounded-card bg-surface">
         <div className="px-4 pt-3.5 pb-3 text-[15px] font-semibold">Zo koppel je het (één keer)</div>
         <Step n={1} title="Voeg de connector toe in Claude">
-          Tik op de knop: Claude opent met de naam en het adres al ingevuld. Klik daar op <b className="text-ink">Add</b>.
+          Tik op de knop: Claude opent met de naam en het adres al ingevuld. Vul verder niets in (geen sleutel of
+          &ldquo;request headers&rdquo;). Vraagt Claude hoe je inlogt, kies dan inloggen (&ldquo;Sign in&rdquo;). Klik
+          op <b className="text-ink">Add</b>.
           <a
             href={addLink(url)}
             target="_blank"

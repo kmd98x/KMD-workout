@@ -88,6 +88,29 @@ export const recentProducts = query({
   },
 });
 
+/** The category last used for each product, so the quick add form can fill
+ * it in by itself. Looks at the most recent diary entries only. */
+export const productDefaults = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+    const entries = await ctx.db
+      .query("foodEntries")
+      .withIndex("by_user_date", (q) => q.eq("userId", userId))
+      .order("desc")
+      .take(400);
+    const seen = new Set<string>();
+    const out: { productId: Id<"foodProducts">; group: Doc<"foodEntries">["group"]; isRedMeat: boolean }[] = [];
+    for (const e of entries) {
+      if (!e.productId || !e.group || seen.has(e.productId)) continue;
+      seen.add(e.productId);
+      out.push({ productId: e.productId, group: e.group, isRedMeat: !!e.isRedMeat });
+    }
+    return out;
+  },
+});
+
 const productArgs = {
   name: v.string(),
   ...nutrientFields,

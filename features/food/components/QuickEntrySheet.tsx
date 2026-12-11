@@ -47,18 +47,23 @@ const toInput = (n: number) =>
 export function QuickEntrySheet({
   day,
   initialMoment,
+  initialName,
+  initialGrams,
   entry,
 }: {
   day: string;
   initialMoment?: MomentKey;
+  /** Prefill from the quick add form ("oliebol", "80"). */
+  initialName?: string;
+  initialGrams?: string;
   /** Edit this typed-in diary entry instead of adding a new one. */
   entry?: Doc<"foodEntries">;
 }) {
   const { pop } = useSheet();
   const addCustomEntry = useMutation(api.food.addCustomEntry);
   const updateCustomEntry = useMutation(api.food.updateCustomEntry);
-  const [name, setName] = useState(entry?.productName ?? "");
-  const [grams, setGrams] = useState(entry ? toInput(entry.grams) : "");
+  const [name, setName] = useState(entry?.productName ?? initialName ?? "");
+  const [grams, setGrams] = useState(entry ? toInput(entry.grams) : (initialGrams ?? ""));
   const [values, setValues] = useState<Record<NutrientKey, string>>(
     () =>
       Object.fromEntries(

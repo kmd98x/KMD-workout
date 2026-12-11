@@ -7,21 +7,42 @@ import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { parseDateInputValue } from "@/shared/lib/date";
 import { Chip } from "@/shared/ui/Chip";
+import { FULL_HEIGHT_SHEET, STICKY_SEARCH } from "@/shared/ui/Sheet";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { MOMENT_LABEL, formatAmount, type MomentKey } from "../lib/food";
 import { formatLongDay } from "../lib/days";
 
-const FILTERS: (MomentKey | "all")[] = ["all", "breakfast", "lunch", "dinner", "snack"];
+const FILTERS: (MomentKey | "all")[] = [
+  "all",
+  "breakfast",
+  "lunch",
+  "dinner",
+  "snack",
+];
 const DAYS = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 const MONTHS = [
-  "Januari", "Februari", "Maart", "April", "Mei", "Juni",
-  "Juli", "Augustus", "September", "Oktober", "November", "December",
+  "Januari",
+  "Februari",
+  "Maart",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Augustus",
+  "September",
+  "Oktober",
+  "November",
+  "December",
 ];
 
 /** Search every past diary entry by product name (e.g. "bami") and jump to
  * the day it was eaten. */
-export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => void }) {
+export function DiarySearchSheet({
+  onOpenDay,
+}: {
+  onOpenDay: (day: string) => void;
+}) {
   const { pop } = useSheet();
   const [text, setText] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -34,11 +55,14 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
 
   const results = useQuery(
     api.food.searchEntries,
-    debounced.length >= 2 ? { text: debounced, moment: filter === "all" ? undefined : filter } : "skip"
+    debounced.length >= 2
+      ? { text: debounced, moment: filter === "all" ? undefined : filter }
+      : "skip",
   );
 
   const months = useMemo(() => {
-    const groups: { key: string; label: string; rows: Doc<"foodEntries">[] }[] = [];
+    const groups: { key: string; label: string; rows: Doc<"foodEntries">[] }[] =
+      [];
     for (const e of results ?? []) {
       const key = e.date.slice(0, 7);
       const last = groups[groups.length - 1];
@@ -55,7 +79,8 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
     if (!results || results.length === 0) return null;
     const days = new Set(results.map((e) => e.date));
     const counts = new Map<MomentKey, number>();
-    for (const e of results) counts.set(e.moment, (counts.get(e.moment) ?? 0) + 1);
+    for (const e of results)
+      counts.set(e.moment, (counts.get(e.moment) ?? 0) + 1);
     const usual = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
     return { times: days.size, last: results[0].date, usual };
   }, [results]);
@@ -66,41 +91,51 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
   }
 
   return (
-    <div className="p-4">
-      <SheetHeader title="Zoeken in je dagboek" onClose={pop} />
+    <div className={`px-4 pb-4 ${FULL_HEIGHT_SHEET}`}>
+      <div className={STICKY_SEARCH}>
+        <SheetHeader title="Zoeken in je dagboek" onClose={pop} />
 
-      <label htmlFor="food-search" className="sr-only">
-        Zoek een product in je dagboek
-      </label>
-      <div className="flex items-center gap-2.5 rounded-[14px] border border-line bg-surface pr-1.5 pl-3.5 focus-within:border-blue">
-        <Search className="h-4.5 w-4.5 shrink-0 text-muted" strokeWidth={2.2} />
-        <input
-          id="food-search"
-          autoFocus
-          type="text"
-          inputMode="search"
-          enterKeyHint="search"
-          autoComplete="off"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Bijv. bami, kwark, kip…"
-          className="min-w-0 flex-1 bg-transparent py-3.5 text-base text-ink outline-none"
-        />
-        {text && (
-          <button
-            type="button"
-            onClick={() => setText("")}
-            aria-label="Zoekterm wissen"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-muted"
-          >
-            <X className="h-4 w-4" strokeWidth={2.4} />
-          </button>
-        )}
+        <label htmlFor="food-search" className="sr-only">
+          Zoek een product in je dagboek
+        </label>
+        <div className="flex items-center gap-2.5 rounded-[14px] border border-line bg-surface pr-1.5 pl-3.5 focus-within:border-blue">
+          <Search
+            className="h-4.5 w-4.5 shrink-0 text-muted"
+            strokeWidth={2.2}
+          />
+          <input
+            id="food-search"
+            autoFocus
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Bijv. bami, kwark, kip…"
+            className="min-w-0 flex-1 bg-transparent py-3.5 text-base text-ink outline-none"
+          />
+          {text && (
+            <button
+              type="button"
+              onClick={() => setText("")}
+              aria-label="Zoekterm wissen"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-muted"
+            >
+              <X className="h-4 w-4" strokeWidth={2.4} />
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-1 flex flex-wrap gap-1.5">
         {FILTERS.map((f) => (
-          <Chip key={f} small active={filter === f} onClick={() => setFilter(f)}>
+          <Chip
+            key={f}
+            small
+            active={filter === f}
+            onClick={() => setFilter(f)}
+          >
             {f === "all" ? "Alles" : MOMENT_LABEL[f]}
           </Chip>
         ))}
@@ -125,10 +160,12 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
               </div>
               <div className="text-[14px] leading-snug">
                 <b>
-                  Op {summary.times} {summary.times === 1 ? "dag" : "dagen"} gegeten
+                  Op {summary.times} {summary.times === 1 ? "dag" : "dagen"}{" "}
+                  gegeten
                 </b>
                 <div className="text-[13px] text-muted tabular-nums">
-                  Laatst op {formatLongDay(summary.last)} · meestal bij {MOMENT_LABEL[summary.usual].toLowerCase()}
+                  Laatst op {formatLongDay(summary.last)} · meestal bij{" "}
+                  {MOMENT_LABEL[summary.usual].toLowerCase()}
                 </div>
               </div>
             </div>
@@ -150,15 +187,20 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
                       className="flex w-full items-center gap-3 border-b border-line px-3 py-2.75 text-left last:border-b-0"
                     >
                       <div className="w-12 shrink-0 text-center">
-                        <div className="text-[11.5px] font-medium text-muted">{DAYS[d.getDay()]}</div>
-                        <div className="text-[18px] font-semibold tabular-nums">{d.getDate()}</div>
+                        <div className="text-[11.5px] font-medium text-muted">
+                          {DAYS[d.getDay()]}
+                        </div>
+                        <div className="text-[18px] font-semibold tabular-nums">
+                          {d.getDate()}
+                        </div>
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[14.5px] font-medium">
                           <Highlight text={e.productName} query={debounced} />
                         </div>
                         <div className="truncate text-[12.5px] text-muted tabular-nums">
-                          {MOMENT_LABEL[e.moment]} · {formatAmount(e.grams, 1)} g · {formatAmount(e.kcal)} kcal
+                          {MOMENT_LABEL[e.moment]} · {formatAmount(e.grams, 1)}{" "}
+                          g · {formatAmount(e.kcal)} kcal
                         </div>
                       </div>
                       <ChevronRight className="h-4.5 w-4.5 shrink-0 text-muted-2" />
@@ -170,7 +212,8 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
           ))}
           {results.length >= 200 && (
             <p className="mt-3 px-1 text-[12.5px] text-muted-2">
-              Alleen de eerste 200 treffers. Maak je zoekwoord specifieker om meer te vinden.
+              Alleen de eerste 200 treffers. Maak je zoekwoord specifieker om
+              meer te vinden.
             </p>
           )}
           <p className="mt-4 mb-2 px-1 text-[12.5px] leading-snug text-muted-2">
@@ -205,7 +248,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
     parts.push(
       <mark key={idx} className="rounded-[3px] bg-blue-dim px-0.5 text-blue">
         {text.slice(s, e)}
-      </mark>
+      </mark>,
     );
     pos = e;
   });

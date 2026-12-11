@@ -2,6 +2,14 @@
 
 import type { ReactNode } from "react";
 
+/** For sheets whose content changes height while you type (search lists):
+ * keeps the sheet at full height, so the search field stays put instead of
+ * dropping down as the results get shorter. */
+export const FULL_HEIGHT_SHEET = "min-h-[92dvh] md:min-h-[88dvh]";
+
+/** Search field area that stays at the top while the results scroll. */
+export const STICKY_SEARCH = "sticky top-0 z-10 -mx-4 bg-bg px-4 pb-3";
+
 export function Sheet({
   open,
   onClose,
