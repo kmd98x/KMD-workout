@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { BookmarkPlus, Plus, Trash2 } from "lucide-react";
+import { BookmarkPlus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
@@ -16,12 +16,13 @@ import {
   sumNutrients,
   type MomentKey,
 } from "../lib/food";
-import { formatDay, momentForNow } from "../lib/days";
+import { formatDay } from "../lib/days";
 import { entryToItem } from "../lib/recipes";
 import { DayNav } from "./DayNav";
 import { EntrySheet } from "./EntrySheet";
 import { QuickEntrySheet } from "./QuickEntrySheet";
 import { NutritionTable } from "./NutritionTable";
+import { QuickAddForm } from "./QuickAddForm";
 import { RecipeEditorSheet } from "./RecipeEditorSheet";
 
 export function DiaryTab({
@@ -39,9 +40,6 @@ export function DiaryTab({
   );
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const openAdd = (moment: MomentKey) =>
-    push("food-entry", <EntrySheet day={day} initialMoment={moment} />);
-
   const saveAsRecipe = (moment: MomentKey, rows: Doc<"foodEntries">[]) =>
     push(
       "food-recipe-edit",
@@ -57,15 +55,10 @@ export function DiaryTab({
   return (
     <div>
       <DayNav day={day} onChange={onDayChange} />
-      <button
-        type="button"
-        onClick={() => openAdd(momentForNow())}
-        className="mb-12 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-4 text-[15px] font-medium text-bg md:w-auto md:px-10"
-      >
-        <Plus className="h-4.5 w-4.5" strokeWidth={2} />
-        Toevoegen
-      </button>
-      {deleteError && <p className="-mt-7 mb-8 text-sm text-danger">{deleteError}</p>}
+      <div className="mb-14 md:max-w-140">
+        <QuickAddForm day={day} />
+      </div>
+      {deleteError && <p className="-mt-9 mb-8 text-sm text-danger">{deleteError}</p>}
 
       {entries === undefined ? (
         MOMENT_KEYS.slice(0, 2).map((m) => <Skeleton key={m} className="mb-10 h-48 w-full rounded-card" />)
@@ -78,7 +71,6 @@ export function DiaryTab({
               key={m}
               moment={m}
               entries={entries.filter((e) => e.moment === m)}
-              onAdd={() => openAdd(m)}
               onOpen={(entry) =>
                 entry.productId
                   ? push("food-entry", <EntrySheet day={day} entry={entry} />)
@@ -138,42 +130,23 @@ export function DiaryTab({
   );
 }
 
-function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Toevoegen aan ${label}`}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-ink hover:border-muted-2"
-    >
-      <Plus className="h-4 w-4" strokeWidth={1.8} />
-    </button>
-  );
-}
 
 function MomentSection({
   moment,
   entries,
-  onAdd,
   onOpen,
   onDelete,
   onSaveAsRecipe,
 }: {
   moment: MomentKey;
   entries: Doc<"foodEntries">[];
-  onAdd: () => void;
   onOpen: (entry: Doc<"foodEntries">) => void;
   onDelete: (entry: Doc<"foodEntries">) => void;
   onSaveAsRecipe: (rows: Doc<"foodEntries">[]) => void;
 }) {
-  const totals = sumNutrients(entries);
-
   return (
     <section className="mb-12" aria-label={MOMENT_LABEL[moment]}>
-      <div className="mb-4 flex items-center justify-between px-1">
-        <h2 className="text-[19px] font-medium tracking-tight">{MOMENT_LABEL[moment]}</h2>
-        <AddButton label={MOMENT_LABEL[moment]} onClick={onAdd} />
-      </div>
+      <h2 className="mb-4 px-1 text-[19px] font-medium tracking-tight">{MOMENT_LABEL[moment]}</h2>
 
       <div className="rounded-card bg-surface px-4.5 pt-5 pb-1.5 md:px-6">
         <NutritionTable
@@ -197,7 +170,6 @@ function MomentSection({
               </button>
             ),
           }))}
-          total={{ label: "Totaal", values: totals }}
         />
       </div>
 

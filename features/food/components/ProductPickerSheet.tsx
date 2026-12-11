@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { useMemo, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { FULL_HEIGHT_SHEET, STICKY_SEARCH } from "@/shared/ui/Sheet";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import type { Nutrients } from "../lib/food";
@@ -53,21 +54,24 @@ export function ProductPickerSheet({ onPick }: { onPick: (p: PickedProduct) => v
   }
 
   return (
-    <div className="p-4">
-      <SheetHeader title="Kies een product" onClose={pop} closeIcon="back" />
-      <input
-        autoFocus
-        type="search"
-        placeholder="Zoek een product…"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        className="mb-3 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
-      />
+    <div className={`px-4 pb-4 ${FULL_HEIGHT_SHEET}`}>
+      <div className={STICKY_SEARCH}>
+        <SheetHeader title="Kies een product" onClose={pop} closeIcon="back" />
+        <input
+          autoFocus
+          type="search"
+          enterKeyHint="search"
+          placeholder="Zoek een product…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+        />
+      </div>
 
       <button
         type="button"
         onClick={() => setCreating(true)}
-        className="mb-6 w-full rounded-xl border-[1.6px] border-dashed border-line py-3 text-[14px] font-semibold text-blue"
+        className="mt-1 mb-6 w-full rounded-xl border border-dashed border-line py-3 text-[14px] text-muted hover:text-ink"
       >
         + Nieuw product{query.trim() ? ` "${query.trim()}"` : ""}
       </button>

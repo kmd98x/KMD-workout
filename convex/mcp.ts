@@ -334,8 +334,20 @@ export const mcpPost = httpAction(async (ctx, request) => {
   }
   if (!userId) {
     const metadata = `${(process.env.CONVEX_SITE_URL ?? "").replace(/\/$/, "")}${RESOURCE_METADATA_PATH}`;
+    // What arrived, without the secret itself, so a failing Connect can be
+    // traced in the logs. A token we don't know gets error="invalid_token",
+    // which tells an OAuth client to sign in again (RFC 6750).
+    console.log("mcp 401", {
+      authHeader: auth ? (key ? "bearer" : "other") : "none",
+      tokenKind: key ? (key.startsWith("kmda_") ? "oauth" : key.startsWith("kmd_") ? "app-key" : "unknown") : "-",
+      tokenLength: key?.length ?? 0,
+      userAgent: (request.headers.get("User-Agent") ?? "").slice(0, 60),
+    });
+    const challenge = key
+      ? `Bearer error="invalid_token", error_description="Sign in again", resource_metadata="${metadata}", scope="food"`
+      : `Bearer resource_metadata="${metadata}", scope="food"`;
     return json(rpcError(null, -32001, "Niet ingelogd. Koppel de connector opnieuw in Claude."), 401, {
-      "WWW-Authenticate": `Bearer resource_metadata="${metadata}"`,
+      "WWW-Authenticate": challenge,
     });
   }
 

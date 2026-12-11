@@ -24,8 +24,14 @@ const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =
     },
   });
 
-const oauthError = (error: string, description: string, status = 400) =>
-  json({ error, error_description: description }, status);
+/** Sign-in steps in the logs (never codes, tokens or secrets), so a failing
+ * Connect in Claude can be traced. */
+const trace = (step: string, details: Record<string, unknown>) => console.log(`oauth ${step}`, details);
+
+const oauthError = (error: string, description: string, status = 400) => {
+  trace("error", { error, description });
+  return json({ error, error_description: description }, status);
+};
 
 function page(title: string, text: string, status = 400) {
   const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body style="margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px"><div style="max-width:420px;background:#1c1c1e;border-radius:16px;padding:24px"><h1 style="font-size:20px;margin:0 0 8px">${title}</h1><p style="color:#98989f;line-height:1.5;margin:0">${text}</p></div></body></html>`;
@@ -87,12 +93,21 @@ export const register = httpAction(async (ctx, request) => {
     return oauthError("invalid_client_metadata", "Body must be JSON.");
   }
   const uris = Array.isArray(body.redirect_uris) ? body.redirect_uris.filter((u): u is string => typeof u === "string") : [];
+  const hosts = uris.map((u) => {
+    try {
+      return new URL(u).host;
+    } catch {
+      return "?";
+    }
+  });
   if (uris.length === 0 || uris.length > 5 || !uris.every(allowedRedirect)) {
+    trace("register refused", { redirectHosts: hosts });
     return oauthError("invalid_redirect_uri", "Only Claude's sign-in callback is allowed.");
   }
   const clientName = typeof body.client_name === "string" ? body.client_name.slice(0, 80) : "Claude";
   const clientId = randomToken("kmdclient_");
   await ctx.runMutation(internal.oauth.registerClient, { clientId, clientName, redirectUris: uris });
+  trace("register ok", { clientName, redirectHosts: hosts, authMethod: body.token_endpoint_auth_method ?? "-" });
   return json(
     {
       client_id: clientId,
@@ -145,6 +160,17 @@ export const authorize = httpAction(async (ctx, request) => {
   const clientId = p.get("client_id") ?? "";
   const redirectUri = p.get("redirect_uri") ?? "";
   const client = clientId ? await resolveClient(ctx, clientId) : null;
+  trace("authorize", {
+    clientKind: clientId.startsWith("https://") ? "metadata-url" : clientId ? "registered" : "none",
+    clientFound: !!client,
+    redirectHost: (() => {
+      try {
+        return new URL(redirectUri).host;
+      } catch {
+        return "-";
+      }
+    })(),
+  });
   if (!client) return page("Onbekende app", "Deze koppeling is niet geldig. Voeg de connector opnieuw toe in Claude.");
   const redirect = redirectUri || (client.redirectUris.length === 1 ? client.redirectUris[0] : "");
   if (!redirect || !client.redirectUris.includes(redirect) || !allowedRedirect(redirect)) {
@@ -216,6 +242,7 @@ export const token = httpAction(async (ctx, request) => {
       refreshHash: await sha256Hex(refresh),
       scope: row.scope,
     });
+    trace("token issued", { grant: "authorization_code", client: row.clientName });
     return json({ access_token: access, token_type: "Bearer", expires_in: 24 * 60 * 60, refresh_token: refresh, scope: row.scope ?? "food" });
   }
 
@@ -241,5 +268,5 @@ export const token = httpAction(async (ctx, request) => {
     return json({ access_token: access, token_type: "Bearer", expires_in: 24 * 60 * 60, refresh_token: nextRefresh, scope: row.scope ?? "food" });
   }
 
-  return oauthError("unsupported_grant_type", "Use authorization_code or refresh_token.");
+  return oauthError("unsupported_grant_type", `Use authorization_code or refresh_token (got ${String(grant).slice(0, 40)}).`);
 });

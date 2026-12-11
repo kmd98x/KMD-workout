@@ -11,6 +11,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useMemo, useState } from "react";
 import { api } from "@/convex/_generated/api";
+import { FULL_HEIGHT_SHEET, STICKY_SEARCH } from "@/shared/ui/Sheet";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { CARDIO, LIBRARY, MUSCLE_GROUPS, nl } from "../library/library";
@@ -92,15 +93,19 @@ export function ExercisePickerSheet({
   const exactMatch = q ? allNames.some((n) => n.toLowerCase() === q) : true;
 
   return (
-    <div className="p-4">
-      <SheetHeader title="Oefening toevoegen" onClose={pop} />
-      <input
-        autoFocus
-        placeholder="Zoek een oefening…"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        className="mb-3.5 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
-      />
+    <div className={`px-4 pb-4 ${FULL_HEIGHT_SHEET}`}>
+      <div className={STICKY_SEARCH}>
+        <SheetHeader title="Oefening toevoegen" onClose={pop} />
+        <input
+          autoFocus
+          type="search"
+          enterKeyHint="search"
+          placeholder="Zoek een oefening…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
+        />
+      </div>
 
       {q === "" ? (
         <div>
