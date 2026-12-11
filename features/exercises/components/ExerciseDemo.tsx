@@ -1,7 +1,8 @@
 "use client";
 
 import { Info, Pause, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { animationFor } from "../library/animations";
 import { DEMO_CREDIT, demoFor } from "../library/demoArt";
 
 /** Order the frames play in: start → middle → end → middle → start … */
@@ -11,11 +12,81 @@ function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * How the exercise is done: a looping 3D animation when there is one
+ * (public/exercise-anim), otherwise the older line drawings. Renders nothing
+ * if neither exists for this exercise.
+ */
+export function ExerciseDemo({ name }: { name: string }) {
+  const anim = animationFor(name);
+  if (anim) return <ExerciseAnimation id={anim} name={name} />;
+  return <DrawingDemo name={name} />;
+}
+
+/** Looping video of the exercise. Blue = muscles doing the most work. */
+function ExerciseAnimation({ id, name }: { id: string; name: string }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
+  const [showInfo, setShowInfo] = useState(false);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    if (playing) v.play().catch(() => setPlaying(false));
+    else v.pause();
+  }, [playing, id]);
+
+  return (
+    <div className="relative mb-4 overflow-hidden rounded-card bg-surface">
+      <button
+        type="button"
+        onClick={() => setPlaying((p) => !p)}
+        aria-label={playing ? "Animatie pauzeren" : "Animatie afspelen"}
+        className="relative block w-full"
+      >
+        <video
+          key={id}
+          ref={video}
+          src={`/exercise-anim/${id}.mp4`}
+          poster={`/exercise-anim/${id}.jpg`}
+          aria-label={`Animatie van ${name}`}
+          muted
+          loop
+          playsInline
+          autoPlay={playing}
+          preload="auto"
+          className="mx-auto block aspect-square w-full max-w-96"
+        />
+        <span className="absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-muted">
+          {playing ? <Pause className="h-4 w-4" strokeWidth={2.2} /> : <Play className="h-4 w-4" strokeWidth={2.2} />}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setShowInfo((v) => !v)}
+        aria-label="Over deze animatie"
+        aria-expanded={showInfo}
+        className="absolute bottom-3 left-3 flex h-8 w-8 items-center justify-center rounded-full text-muted-2 hover:text-muted"
+      >
+        <Info className="h-4 w-4" strokeWidth={2} />
+      </button>
+
+      {showInfo && (
+        <p className="absolute inset-x-3 bottom-13 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
+          <span className="font-medium text-[#6b9cf2]">Blauw</span>: deze spieren doen het meeste werk.{" "}
+          <span className="font-medium text-[#b3c9ef]">Lichtblauw</span>: deze helpen mee. Tik op de animatie om te pauzeren.
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** A short line-drawing animation of how the exercise is done. The credit
  * the drawings' license asks for sits behind the small (i) button, so the
  * picture stays clean. Renders nothing if there is no drawing for this
  * exercise. */
-export function ExerciseDemo({ name }: { name: string }) {
+function DrawingDemo({ name }: { name: string }) {
   const demo = demoFor(name);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
