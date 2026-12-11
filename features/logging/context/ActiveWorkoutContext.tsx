@@ -113,7 +113,7 @@ function MiniWorkoutBar({
       role="region"
       aria-label="Training bezig"
       style={{ bottom: "calc(env(safe-area-inset-bottom) + 116px)" }}
-      className="fixed inset-x-0 z-31 mx-auto flex w-[calc(100%-1.75rem)] max-w-130 items-center gap-3 rounded-[6px] bg-[#47202f] py-2 pr-2 pl-4.5 shadow-[0_12px_30px_rgba(0,0,0,0.5)] md:bottom-24! md:max-w-180 lg:max-w-250 xl:max-w-280"
+      className="fixed inset-x-0 z-31 mx-auto flex w-[calc(100%-1.75rem)] max-w-130 items-center gap-3 rounded-[6px] bg-[#3c1d2a] py-2 pr-2 pl-4.5 shadow-[0_12px_30px_rgba(0,0,0,0.5)] md:bottom-24! md:max-w-180 lg:max-w-250 xl:max-w-280"
     >
       <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-beige" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

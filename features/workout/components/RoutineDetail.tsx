@@ -14,6 +14,7 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import { SetTable } from "@/shared/ui/SetTable";
 import { RoutineEditorSheet } from "../editors/RoutineEditorSheet";
 import { RoutineTrendChart } from "./RoutineTrendChart";
+import { AppHeader } from "@/shared/ui/AppHeader";
 
 export function RoutineDetail({
   preloaded,
@@ -42,11 +43,12 @@ export function RoutineDetail({
   );
 
   return (
-    <div className="pt-14 md:pt-2">
+    <div className="pt-2">
+      <AppHeader />
       <button
         type="button"
         onClick={() => router.push("/")}
-        className="fixed top-[calc(env(safe-area-inset-top)+10px)] left-3 z-20 flex items-center gap-1 rounded-full bg-surface/90 px-3 py-2 text-[14px] font-medium text-muted shadow-md backdrop-blur-md md:static md:top-auto md:left-auto md:z-auto md:mb-2 md:-ml-1.5 md:rounded-[6px] md:bg-transparent md:px-1.5 md:py-2 md:text-[15px] md:shadow-none md:backdrop-blur-none"
+        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-[6px] px-1.5 py-2 text-[15px] font-medium text-muted"
       >
         <BackIcon />
         Training

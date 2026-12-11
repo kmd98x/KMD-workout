@@ -1,7 +1,5 @@
 "use client";
 
-import { LogOut } from "lucide-react";
-import { useAuthActions } from "@convex-dev/auth/react";
 import { usePreloadedQuery, useQuery, type Preloaded } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { ActiveStrengthScreen } from "@/features/logging/components/ActiveStrengthScreen";
@@ -14,6 +12,7 @@ import { FolderRow } from "./FolderRow";
 import { GreetingHeader } from "./GreetingHeader";
 import { QuickStartButton } from "./QuickStartButton";
 import { RoutineCard } from "./RoutineCard";
+import { AppHeader } from "@/shared/ui/AppHeader";
 
 export function WorkoutHome({
   preloaded,
@@ -26,7 +25,6 @@ export function WorkoutHome({
   });
   const { push } = useSheet();
   const { start } = useActiveWorkout();
-  const { signOut } = useAuthActions();
 
   const folderIds = new Set(data.folders.map((f) => f._id));
   const ungrouped = data.routines.filter(
@@ -35,20 +33,7 @@ export function WorkoutHome({
 
   return (
     <div className="pt-2">
-      <div className="flex items-center justify-between pt-5">
-        {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-        <img src="/kmd-logo.png" alt="KMD" width={46} height={40} className="h-auto w-11.5" />
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          aria-label="Uitloggen"
-          title="Uitloggen"
-          className="-mr-2 flex h-10 w-10 items-center justify-center text-muted hover:text-ink"
-        >
-          <LogOut className="h-5 w-5" strokeWidth={1.8} />
-        </button>
-      </div>
-      <h1 className="pt-5 pb-7 text-[30px] leading-tight font-medium tracking-[-0.03em]">Training</h1>
+      <AppHeader title="Training" />
 
       <div className="lg:grid lg:grid-cols-[360px_1fr] lg:items-start lg:gap-6 xl:grid-cols-[380px_1fr]">
         <div>

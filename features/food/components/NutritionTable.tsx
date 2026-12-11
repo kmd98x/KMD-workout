@@ -51,7 +51,7 @@ export function NutritionTable({
   total?: { label: string; values: Nutrients };
 }) {
   const hasTrailing = rows.some((r) => r.trailing);
-  const stickyCell = "sticky left-0 z-10 bg-[#3b1727] shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)] md:bg-transparent md:shadow-none";
+  const stickyCell = "sticky left-0 z-10 bg-[#301420] shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)] md:bg-transparent md:shadow-none";
   const num = "px-1.5 text-right whitespace-nowrap md:px-2";
 
   const keyOpen = (r: NutritionTableRow) => (e: KeyboardEvent) => {

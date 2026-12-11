@@ -39,7 +39,7 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
   }, [playing, id]);
 
   return (
-    <div className="relative mb-4 overflow-hidden rounded-card bg-[#3b1727]">
+    <div className="relative mb-4 overflow-hidden rounded-card bg-[#301420]">
       <button
         type="button"
         onClick={() => setPlaying((p) => !p)}
@@ -75,7 +75,7 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
       </button>
 
       {showInfo && (
-        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-[#4a2333] px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
+        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-[#40202d] px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
           <span className="font-medium text-[#d9798f]">Donkerroze</span>: deze spieren doen het meeste werk.{" "}
           <span className="font-medium text-[#ecc3c9]">Lichtroze</span>: deze helpen mee. Tik op de animatie om te pauzeren.
         </p>
