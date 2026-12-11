@@ -51,7 +51,7 @@ export function WorkoutSummaryScreen({
   return (
     <div className="p-4">
       <SheetHeader title="Training opgeslagen" onClose={onDone} />
-      <h2 className="text-[26px] font-extrabold tracking-tight">{title}</h2>
+      <h2 className="text-[26px] leading-tight font-medium tracking-[-0.03em]">{title}</h2>
       <p className="mb-4 text-[13.5px] text-muted">{longDate(startTs)}</p>
 
       <div className="mb-4 grid grid-cols-3 gap-2.5">
@@ -67,24 +67,24 @@ export function WorkoutSummaryScreen({
           {records.length > 0 && (
             <div className="mb-4 overflow-hidden rounded-card border border-[#ffd60a]/35 bg-surface">
               <div className="flex items-baseline justify-between px-4 pt-3.5 pb-2.5">
-                <span className="text-[15.5px] font-bold">Records</span>
-                <span className="text-[12.5px] font-semibold text-[#ffd60a]">
+                <span className="text-[15.5px] font-semibold">Records</span>
+                <span className="text-[12.5px] font-medium text-gold">
                   {records.length} nieuw
                 </span>
               </div>
               {records.map((r) => (
                 <div key={r.name} className="flex items-center gap-3 border-t border-line px-4 py-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ffd60a]/15 text-[#ffd60a]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
                     <Trophy className="h-4.5 w-4.5" strokeWidth={2.2} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14.5px] font-semibold">{r.name}</div>
+                    <div className="truncate text-[14.5px] font-medium">{r.name}</div>
                     <div className="text-[12.5px] text-muted">
                       {r.assisted ? "Minste hulpgewicht ooit" : "Zwaarste gewicht ooit"}
                       {r.bestBefore ? ` · was ${formatKg(r.bestBefore.weight)} kg` : ""}
                     </div>
                   </div>
-                  <span className="shrink-0 text-[17px] font-extrabold tabular-nums">{formatKg(r.top.weight)} kg</span>
+                  <span className="shrink-0 text-[17px] font-semibold tabular-nums">{formatKg(r.top.weight)} kg</span>
                 </div>
               ))}
             </div>
@@ -93,7 +93,7 @@ export function WorkoutSummaryScreen({
           {report.exercises.length > 0 && (
             <div className="mb-4 overflow-hidden rounded-card bg-surface">
               <div className="px-4 pt-3.5 pb-2.5">
-                <div className="text-[15.5px] font-bold">Vergeleken met de vorige keer</div>
+                <div className="text-[15.5px] font-semibold">Vergeleken met de vorige keer</div>
                 <div className="text-[12.5px] text-muted">
                   Zwaarste werkset
                   {report.previousSessionTs ? ` · vorige ${title}: ${longDate(report.previousSessionTs)}` : ""}
@@ -127,9 +127,9 @@ export function WorkoutSummaryScreen({
                   >
                     <span className="truncate">{e.name}</span>
                     <span className="text-right text-muted tabular-nums">{p ? setText(p) : "–"}</span>
-                    <span className="text-right font-bold tabular-nums">{setText(e.top)}</span>
+                    <span className="text-right font-semibold tabular-nums">{setText(e.top)}</span>
                     <span
-                      className={`text-right text-[12px] font-semibold tabular-nums ${good ? "text-[#7fb1ff]" : "text-muted"}`}
+                      className={`text-right text-[12px] font-medium tabular-nums ${good ? "text-blue" : "text-muted"}`}
                     >
                       {diff}
                     </span>
@@ -141,7 +141,7 @@ export function WorkoutSummaryScreen({
         </>
       ) : null}
 
-      <label htmlFor="workout-note" className="mb-1.5 block text-[12.5px] font-semibold text-muted">
+      <label htmlFor="workout-note" className="mb-1.5 block text-[12.5px] font-medium text-muted">
         Notitie (optioneel)
       </label>
       <textarea
@@ -153,7 +153,7 @@ export function WorkoutSummaryScreen({
         className="mb-4 min-h-18.5 w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
       />
 
-      <button type="button" onClick={onDone} className="w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white">
+      <button type="button" onClick={onDone} className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg">
         Klaar
       </button>
       {sessionId && (
@@ -163,7 +163,7 @@ export function WorkoutSummaryScreen({
             onDone();
             router.push(`/sessions/${sessionId}`);
           }}
-          className="mx-auto mt-2 block px-3 py-2.5 text-[14.5px] font-semibold text-blue"
+          className="mx-auto mt-2 block px-3 py-2.5 text-[14.5px] font-medium text-blue"
         >
           Bekijk de hele training
         </button>
@@ -175,7 +175,7 @@ export function WorkoutSummaryScreen({
 function Tile({ value, label }: { value: string; label: string }) {
   return (
     <div className="rounded-card bg-surface px-3 py-3">
-      <div className="text-[19px] font-extrabold tracking-tight tabular-nums">{value}</div>
+      <div className="text-[19px] font-semibold tracking-tight tabular-nums">{value}</div>
       <div className="text-[12px] text-muted">{label}</div>
     </div>
   );

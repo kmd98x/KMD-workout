@@ -26,7 +26,7 @@ import { QuickEntrySheet } from "./QuickEntrySheet";
 
 const inputClass =
   "w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
-const labelClass = "mb-1.5 block text-[12.5px] font-semibold text-muted";
+const labelClass = "mb-1.5 block text-[12.5px] font-medium text-muted";
 
 /** Add a diary entry, or edit/delete an existing one. */
 export function EntrySheet({
@@ -142,13 +142,13 @@ export function EntrySheet({
         <span className={`truncate ${productName ? "" : "text-muted-2"}`}>
           {productName ?? "Zoek in je producten…"}
         </span>
-        <span className="pl-2 text-[13px] font-bold text-blue">{productName ? "Wijzig" : "Kies"}</span>
+        <span className="pl-2 text-[13px] font-semibold text-blue">{productName ? "Wijzig" : "Kies"}</span>
       </button>
       {!entry && !picked && (
         <button
           type="button"
           onClick={() => replace("food-quick", <QuickEntrySheet day={day} initialMoment={moment} />)}
-          className="-mt-2.5 mb-4 px-0.5 text-[13px] font-semibold text-blue"
+          className="-mt-2.5 mb-4 px-0.5 text-[13px] font-medium text-blue"
         >
           Staat het niet in je lijst? Vul het zelf in
         </button>
@@ -208,7 +208,7 @@ export function EntrySheet({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-4 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-50"
+        className="mt-4 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
         {saving ? "Opslaan…" : entry ? "Wijzigingen opslaan" : "Toevoegen aan dagboek"}
       </button>
@@ -217,7 +217,7 @@ export function EntrySheet({
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="mx-auto mt-5 mb-1 block text-[15px] font-semibold text-danger"
+          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-danger"
         >
           Verwijderen uit dagboek
         </button>

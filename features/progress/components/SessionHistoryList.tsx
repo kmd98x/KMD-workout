@@ -36,7 +36,7 @@ export function SessionHistoryList() {
         <button
           type="button"
           onClick={() => loadMore(20)}
-          className="w-full py-3.5 text-[14px] font-semibold text-blue"
+          className="w-full py-3.5 text-[14px] font-medium text-blue"
         >
           Meer laden
         </button>
@@ -87,7 +87,7 @@ function SessionRow({ session }: { session: Doc<"sessions"> }) {
         </span>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[14.5px] font-bold text-ink">{title}</div>
+        <div className="truncate text-[14.5px] font-semibold text-ink">{title}</div>
         <div className="truncate text-[12px] text-muted-2">
           {formatDate(session.ts)} &middot; {desc}
         </div>

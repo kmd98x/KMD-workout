@@ -136,7 +136,7 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
 
           {months.map((m) => (
             <Fragment key={m.key}>
-              <div className="mt-5 mb-2 ml-1 text-[15px] font-semibold text-ink">
+              <div className="mt-5 mb-2 ml-1 text-[15px] font-medium text-ink">
                 {m.label}
               </div>
               <div className="overflow-hidden rounded-card bg-surface">
@@ -150,11 +150,11 @@ export function DiarySearchSheet({ onOpenDay }: { onOpenDay: (day: string) => vo
                       className="flex w-full items-center gap-3 border-b border-line px-3 py-2.75 text-left last:border-b-0"
                     >
                       <div className="w-12 shrink-0 text-center">
-                        <div className="text-[11.5px] font-semibold text-muted">{DAYS[d.getDay()]}</div>
-                        <div className="text-[18px] font-extrabold tabular-nums">{d.getDate()}</div>
+                        <div className="text-[11.5px] font-medium text-muted">{DAYS[d.getDay()]}</div>
+                        <div className="text-[18px] font-semibold tabular-nums">{d.getDate()}</div>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[14.5px] font-semibold">
+                        <div className="truncate text-[14.5px] font-medium">
                           <Highlight text={e.productName} query={debounced} />
                         </div>
                         <div className="truncate text-[12.5px] text-muted tabular-nums">
@@ -203,7 +203,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
     if (s < pos) return;
     if (s > pos) parts.push(text.slice(pos, s));
     parts.push(
-      <mark key={idx} className="rounded-[3px] bg-blue-dim px-0.5 text-[#7fb1ff]">
+      <mark key={idx} className="rounded-[3px] bg-blue-dim px-0.5 text-blue">
         {text.slice(s, e)}
       </mark>
     );

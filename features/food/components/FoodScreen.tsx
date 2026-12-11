@@ -43,8 +43,8 @@ export function FoodScreen() {
 
   return (
     <div className="pt-2">
-      <div className="flex items-center justify-between pt-6.5 pb-4">
-        <h1 className="text-[26px] font-extrabold tracking-tight">Voeding</h1>
+      <div className="flex items-center justify-between pt-8 pb-7">
+        <h1 className="text-[30px] leading-tight font-medium tracking-[-0.03em]">Voeding</h1>
         <div className="flex gap-2">
         <button
           type="button"
@@ -65,7 +65,7 @@ export function FoodScreen() {
         </div>
       </div>
 
-      <div className="mb-7">
+      <div className="mb-9">
         <Segmented label="Voeding" options={TABS} value={tab} onChange={setTab} />
       </div>
 

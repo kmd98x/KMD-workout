@@ -35,7 +35,7 @@ export function BodyTab({
             <span>Sets</span>
           </div>
           <div className="mt-1 flex flex-col divide-y divide-line">
-            <div className="flex items-center justify-between py-2.5 text-[14px] font-bold text-ink">
+            <div className="flex items-center justify-between py-2.5 text-[14px] font-semibold text-ink">
               <span>Totaal</span>
               <span>{data.totalSets}</span>
             </div>

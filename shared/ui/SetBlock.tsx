@@ -2,10 +2,14 @@
 
 import { GripVertical, Trophy } from "lucide-react";
 import { beatsWeight, formatKg, num } from "@/shared/lib/records";
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
 import { CheckIcon, ClockIcon } from "./icons";
 import { SwipeToDelete } from "./SwipeToDelete";
+
+/** How long the "Nieuw record" notice stays (matches the CSS animation). */
+const RECORD_NOTICE_MS = 3400;
 
 export type DraftSet = {
   weight?: string;
@@ -84,10 +88,28 @@ export const SetBlock = forwardRef<
   },
   ref
 ) {
+  // A new record shows as a short, quiet notice that goes away by itself.
+  const [recordNotice, setRecordNotice] = useState<{ kg: number; n: number } | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+    },
+    []
+  );
+
   function updateSet(i: number, patch: Partial<DraftSet>) {
     const sets = exercise.sets.map((s, idx) =>
       idx === i ? { ...s, ...patch } : s
     );
+    // Only announce when this change makes the record better than it was a
+    // moment ago, so the notice appears once per improvement.
+    const next = bestRecordOf(sets);
+    if (next !== null && (bestRecord === null || (assisted ? next < bestRecord : next > bestRecord))) {
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+      setRecordNotice((prev) => ({ kg: next, n: (prev?.n ?? 0) + 1 }));
+      noticeTimer.current = setTimeout(() => setRecordNotice(null), RECORD_NOTICE_MS);
+    }
     onChange({ ...exercise, sets });
   }
   function removeSet(i: number) {
@@ -117,17 +139,21 @@ export const SetBlock = forwardRef<
         (st.weight ?? "").trim() !== "" &&
         beatsWeight(num(st.weight), record.best, record.assisted)
     );
-  const recordSets = exercise.sets.filter(isRecordSet);
-  const bestRecord = recordSets.reduce<number | null>((best, st) => {
-    const w = num(st.weight);
-    if (best === null) return w;
-    return record?.assisted ? Math.min(best, w) : Math.max(best, w);
-  }, null);
   const assisted = record?.assisted ?? false;
+  const bestRecordOf = (sets: DraftSet[]) =>
+    sets.filter(isRecordSet).reduce<number | null>((best, st) => {
+      const w = num(st.weight);
+      if (best === null) return w;
+      return assisted ? Math.min(best, w) : Math.max(best, w);
+    }, null);
+  const bestRecord = bestRecordOf(exercise.sets);
+  // The trophy stays on one set: the first one with the record weight.
+  const trophyIndex =
+    bestRecord === null ? -1 : exercise.sets.findIndex((st) => isRecordSet(st) && num(st.weight) === bestRecord);
 
   const checkButtonClass = (done?: boolean) =>
     `flex h-8 w-8 items-center justify-center rounded-[9px] border-[1.6px] ${
-      done ? "border-green bg-green text-[#04310F]" : "border-line text-muted-2"
+      done ? "border-green bg-green text-bg" : "border-line text-muted-2"
     }`;
 
   // Working sets are numbered on their own — warm-ups don't take a number,
@@ -164,7 +190,7 @@ export const SetBlock = forwardRef<
           </button>
         )}
         {position && (
-          <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-bold text-muted-2">
+          <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-semibold text-muted-2">
             {position.index + 1}
           </span>
         )}
@@ -175,7 +201,7 @@ export const SetBlock = forwardRef<
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           <ExerciseThumb name={exercise.name} />
-          <span className="truncate text-[15.5px] font-bold tracking-tight">
+          <span className="truncate text-[15.5px] font-semibold tracking-tight">
             {exercise.name}
           </span>
         </button>
@@ -189,23 +215,23 @@ export const SetBlock = forwardRef<
         </button>
       </div>
 
-      {!collapsed && bestRecord !== null && (
-        <div
-          role="status"
-          className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-[#ffd60a]/40 bg-[#ffd60a]/12 px-3 py-2.5"
-        >
-          <Trophy className="h-5 w-5 shrink-0 text-[#ffd60a]" strokeWidth={2.2} />
-          <div className="min-w-0 text-[13px] leading-tight">
-            <div className="font-bold text-[#ffd60a]">Nieuw record</div>
-            <div className="text-ink tabular-nums">
-              {assisted ? "Minste hulpgewicht ooit" : "Zwaarste gewicht ooit"} · {formatKg(bestRecord)} kg
-              {record?.best !== null && record?.best !== undefined && (
-                <span className="text-muted"> (was {formatKg(record.best)} kg)</span>
-              )}
+      {recordNotice &&
+        createPortal(
+          <div
+            key={recordNotice.n}
+            role="status"
+            className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+14px)] z-[200] flex justify-center px-6"
+          >
+            <div className="record-notice flex max-w-full items-center gap-2 rounded-full border border-line bg-surface-2/95 py-2.5 pr-4.5 pl-3.5 text-[13.5px] text-ink shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur">
+              <Trophy className="h-4 w-4 shrink-0 text-gold" strokeWidth={1.8} />
+              <span className="truncate">
+                Nieuw record <span className="text-muted">· {exercise.name} ·</span>{" "}
+                <span className="tabular-nums">{formatKg(recordNotice.kg)} kg</span>
+              </span>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {!collapsed && assisted && mode === "log" && (
         <div className="mb-2 text-[12.5px] text-muted">Met hulpgewicht: minder kg is sterker</div>
@@ -235,7 +261,7 @@ export const SetBlock = forwardRef<
                   s.done ? "bg-green/20" : ""
                 }`}
               >
-                <div className="text-center text-xs font-bold text-muted-2">
+                <div className="text-center text-xs font-semibold text-muted-2">
                   {i + 1}
                 </div>
                 <input
@@ -246,13 +272,15 @@ export const SetBlock = forwardRef<
                   value={s.min ?? ""}
                   onChange={(e) => updateSet(i, { min: e.target.value })}
                   className={`w-full min-w-0 rounded-xl border px-2 py-2.5 text-center text-base outline-none focus:border-blue ${
-                    s.done ? "border-green bg-green text-[#04310F]" : "border-surface-2 bg-surface-2 text-ink"
+                    s.done ? "border-transparent bg-transparent text-ink" : "border-surface-2 bg-surface-2 text-ink"
                   }`}
                 />
                 {mode === "log" ? (
                   <button
                     type="button"
                     onClick={() => toggleDone(i)}
+                    aria-label={s.done ? "Set weer openzetten" : "Set afvinken"}
+                    aria-pressed={!!s.done}
                     className={checkButtonClass(s.done)}
                   >
                     <CheckIcon />
@@ -287,30 +315,30 @@ export const SetBlock = forwardRef<
           </div>
           {exercise.sets.map((s, i) => {
             const prevS = previousSets?.[i];
-            const isRecord = isRecordSet(s);
+            const isRecord = i === trophyIndex;
             return (
               <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-lg">
                 <div
                   className={`grid ${setCols} items-center gap-2 rounded-lg px-1 py-1 ${
                     s.warmup ? "opacity-60" : ""
-                  } ${isRecord ? "bg-[#ffd60a]/15" : s.done ? "bg-green/20" : ""}`}
+                  } ${s.done ? "bg-green/10" : ""}`}
                 >
                   <button
                     type="button"
                     onClick={() => toggleWarmup(i)}
-                    className={`text-center text-xs font-bold ${
+                    className={`text-center text-xs font-semibold ${
                       s.warmup ? "text-orange" : "text-muted-2"
                     }`}
                     aria-label={
                       s.warmup
                         ? "Warming-upset — tik om er een gewone set van te maken"
-                        : `Set ${workingSetNumber[i]}${isRecord ? ", nieuw record" : ""} — tik om als warming-up te markeren`
+                        : `Set ${workingSetNumber[i]}${isRecord ? ", je nieuwe record" : ""} — tik om als warming-up te markeren`
                     }
                   >
                     {s.warmup ? (
                       "W"
                     ) : isRecord ? (
-                      <Trophy className="mx-auto h-4 w-4 text-[#ffd60a]" strokeWidth={2.4} />
+                      <Trophy className="mx-auto h-4 w-4 text-gold" strokeWidth={1.8} />
                     ) : (
                       workingSetNumber[i]
                     )}
@@ -328,7 +356,7 @@ export const SetBlock = forwardRef<
                     value={s.weight ?? ""}
                     onChange={(e) => updateSet(i, { weight: e.target.value })}
                     className={`w-full min-w-0 rounded-xl border px-2 py-2.5 text-center text-base outline-none focus:border-blue ${
-                      s.done ? "border-green bg-green text-[#04310F]" : "border-surface-2 bg-surface-2 text-ink"
+                      s.done ? "border-transparent bg-transparent text-ink" : "border-surface-2 bg-surface-2 text-ink"
                     }`}
                   />
                   <input
@@ -339,13 +367,15 @@ export const SetBlock = forwardRef<
                     value={s.reps ?? ""}
                     onChange={(e) => updateSet(i, { reps: e.target.value })}
                     className={`w-full min-w-0 rounded-xl border px-2 py-2.5 text-center text-base outline-none focus:border-blue ${
-                      s.done ? "border-green bg-green text-[#04310F]" : "border-surface-2 bg-surface-2 text-ink"
+                      s.done ? "border-transparent bg-transparent text-ink" : "border-surface-2 bg-surface-2 text-ink"
                     }`}
                   />
                   {mode === "log" ? (
                     <button
                       type="button"
                       onClick={() => toggleDone(i)}
+                      aria-label={s.done ? "Set weer openzetten" : "Set afvinken"}
+                      aria-pressed={!!s.done}
                       className={checkButtonClass(s.done)}
                     >
                       <CheckIcon />
@@ -364,7 +394,7 @@ export const SetBlock = forwardRef<
         <button
           type="button"
           onClick={addSet}
-          className="mt-1 w-full rounded-[10px] bg-surface-2 py-2.5 text-[13px] font-bold text-blue"
+          className="mt-1 w-full rounded-[10px] bg-surface-2 py-2.5 text-[13px] font-semibold text-blue"
         >
           + Set
         </button>

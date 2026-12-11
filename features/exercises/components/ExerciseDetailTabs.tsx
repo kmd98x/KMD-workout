@@ -52,18 +52,18 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
       <button
         type="button"
         onClick={() => (onBack ? onBack() : router.back())}
-        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-lg px-1.5 py-2 text-[15px] font-semibold text-muted"
+        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-lg px-1.5 py-2 text-[15px] font-medium text-muted"
       >
         <BackIcon />
         Terug
       </button>
 
-      <div className="mb-6 flex items-center gap-3">
+      <div className="mb-7 flex items-center gap-3.5">
         <ExerciseThumb name={name} />
-        <h1 className="text-[22px] font-extrabold tracking-tight">{name}</h1>
+        <h1 className="text-[26px] leading-tight font-medium tracking-[-0.03em]">{name}</h1>
       </div>
 
-      <div className="mb-6">
+      <div className="mb-9">
         <Segmented label="Oefening" options={TABS} value={tab} onChange={setTab} />
       </div>
 
@@ -71,7 +71,7 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
         (isCardio ? (
           <CardioSummary matches={history?.matches} />
         ) : (
-          <div className="md:grid md:grid-cols-2 md:items-start md:gap-4">
+          <div className="md:grid md:grid-cols-2 md:items-start md:gap-6">
             <div>
               <ExerciseDemo name={name} />
               <MuscleCard name={name} customByName={customByName} />
@@ -87,16 +87,16 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
 }
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`mb-3 rounded-card bg-surface ${className}`}>{children}</div>;
+  return <div className={`mb-5 rounded-card bg-surface ${className}`}>{children}</div>;
 }
 
 function Row({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-t border-line px-4 py-3 text-[14px]">
+    <div className="flex items-baseline justify-between gap-3 border-t border-line/70 px-6 py-4 text-[14.5px]">
       <span>{label}</span>
       <span className="text-right">
-        <b className="text-[#7fb1ff] tabular-nums">{value}</b>
-        {note && <span className="text-[12px] text-muted tabular-nums"> · {note}</span>}
+        <span className="tabular-nums">{value}</span>
+        {note && <span className="text-[12.5px] text-muted tabular-nums"> · {note}</span>}
       </span>
     </div>
   );
@@ -106,13 +106,13 @@ function MuscleCard({ name, customByName }: { name: string; customByName: Record
   const info = exInfo(name, customByName);
   if (!info) {
     return (
-      <Card className="px-4 py-3.5 text-[13.5px] text-muted">
+      <Card className="px-6 py-5 text-[13.5px] text-muted">
         Voor deze oefening zijn nog geen spiergegevens bekend.
       </Card>
     );
   }
   return (
-    <Card className="px-4 py-3.5">
+    <Card className="px-6 py-6">
       <div className="flex items-center gap-3.5">
         <BodyMap mode="roles" primary={info.p} secondary={info.s} size="sm" />
         <div className="min-w-0 flex-1 text-[13.5px] leading-normal">
@@ -157,8 +157,9 @@ type Stats = {
   mostReps: { set: TopSet; ts: number } | null;
   repRecords: { reps: number; weight: number; ts: number }[];
   volumes: { ts: number; volume: number }[];
-  first1rm: { value: number; ts: number } | null;
-  latest1rm: { value: number; ts: number } | null;
+  /** Best estimate of the first and of the latest session, with its set. */
+  first1rm: { value: number; set: TopSet; ts: number } | null;
+  latest1rm: { value: number; set: TopSet; ts: number } | null;
 };
 
 function computeStats(matchesDesc: ExerciseHistoryMatch[], assisted: boolean): Stats {
@@ -179,7 +180,7 @@ function computeStats(matchesDesc: ExerciseHistoryMatch[], assisted: boolean): S
   for (const m of asc) {
     const sets = workingSets(m.sets, assisted);
     let volume = 0;
-    let session1rm: number | null = null;
+    let session1rm: { value: number; set: TopSet } | null = null;
     for (const set of sets) {
       if (!s.heaviest || isBetter(set, s.heaviest.set, assisted)) s.heaviest = { set, ts: m.ts };
       if (!s.mostReps || set.reps > s.mostReps.set.reps) s.mostReps = { set, ts: m.ts };
@@ -189,7 +190,7 @@ function computeStats(matchesDesc: ExerciseHistoryMatch[], assisted: boolean): S
         const orm = estimated1RM(set.weight, set.reps);
         if (orm !== null) {
           if (!s.best1rm || orm > s.best1rm.value) s.best1rm = { value: orm, set, ts: m.ts };
-          if (session1rm === null || orm > session1rm) session1rm = orm;
+          if (session1rm === null || orm > session1rm.value) session1rm = { value: orm, set };
         }
       }
       const prev = byReps.get(set.reps);
@@ -202,8 +203,8 @@ function computeStats(matchesDesc: ExerciseHistoryMatch[], assisted: boolean): S
       if (!s.bestSession || volume > s.bestSession.volume) s.bestSession = { volume, ts: m.ts };
     }
     if (session1rm !== null) {
-      if (!s.first1rm) s.first1rm = { value: session1rm, ts: m.ts };
-      s.latest1rm = { value: session1rm, ts: m.ts };
+      if (!s.first1rm) s.first1rm = { ...session1rm, ts: m.ts };
+      s.latest1rm = { ...session1rm, ts: m.ts };
     }
   }
   // Only rep counts that are a real record: no set with MORE reps used the
@@ -231,9 +232,9 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
   const bodyWeight = measurements?.find((m) => m.weight !== undefined)?.weight ?? null;
 
   const toggle = (
-    <Card className="flex items-center gap-3 px-4 py-3">
+    <Card className="flex items-center gap-3 px-6 py-5">
       <div className="min-w-0 flex-1">
-        <div className="text-[14.5px] font-semibold">Met hulpgewicht</div>
+        <div className="text-[14.5px] font-medium">Met hulpgewicht</div>
         <div className="text-[12.5px] text-muted">Zoals een chin-up met hulp: minder kg is sterker</div>
       </div>
       <button
@@ -254,8 +255,8 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
   if (s.times === 0 || !s.heaviest) {
     return (
       <>
-        <Card className="px-4 py-6 text-center text-[14px] text-muted">
-          <span className="mb-1 block text-[16px] font-bold text-ink">Nog geen records</span>
+        <Card className="px-6 py-10 text-center text-[14px] text-muted">
+          <span className="mb-1 block text-[16px] font-semibold text-ink">Nog geen records</span>
           Doe deze oefening een paar keer, dan verschijnen je persoonlijke records hier.
         </Card>
         {toggle}
@@ -268,9 +269,9 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
   return (
     <>
       {!assisted && recent.length >= 2 && (
-        <Card className="px-4 pt-3.5 pb-3">
+        <Card className="px-6 pt-6 pb-5">
           <div className="mb-3 flex items-baseline justify-between">
-            <span className="text-[15.5px] font-bold">Sessievolume</span>
+            <span className="text-[17px] font-medium tracking-tight">Sessievolume</span>
             <span className="text-[12.5px] text-muted">gewicht × herhalingen</span>
           </div>
           <BarChart
@@ -285,7 +286,7 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
       )}
 
       <Card className="overflow-hidden">
-        <div className="px-4 pt-3.5 pb-2.5 text-[15.5px] font-bold">Persoonlijke records</div>
+        <div className="px-6 pt-6 pb-4 text-[17px] font-medium tracking-tight">Persoonlijke records</div>
         {assisted ? (
           <>
             <Row
@@ -306,7 +307,7 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
             <Row label="Zwaarste gewicht" value={`${formatKg(s.heaviest.set.weight)} kg`} note={formatShortDate(s.heaviest.ts)} />
             {s.best1rm && (
               <Row
-                label="Geschatte 1RM"
+                label="Geschat maximum"
                 value={`${formatKg(s.best1rm.value)} kg`}
                 note={`${formatKg(s.best1rm.set.weight)} × ${s.best1rm.set.reps}`}
               />
@@ -321,24 +322,24 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
             {s.bestSession && <Row label="Beste sessievolume" value={`${formatKg(s.bestSession.volume)} kg`} />}
           </>
         )}
-        <div className="flex items-baseline justify-between border-t border-line px-4 py-3 text-[14px]">
+        <div className="flex items-baseline justify-between border-t border-line/70 px-6 py-4 text-[14.5px]">
           <span>Keer gedaan</span>
-          <b className="tabular-nums">{s.times}</b>
+          <span className="tabular-nums">{s.times}</span>
         </div>
       </Card>
 
       {s.repRecords.length > 0 && (
         <Card className="overflow-hidden">
-          <div className="px-4 pt-3.5 pb-2.5 text-[15.5px] font-bold">Records per aantal herhalingen</div>
-          <div className="flex justify-between border-t border-line px-4 py-2 text-[11.5px] font-medium text-muted-2">
+          <div className="px-6 pt-6 pb-4 text-[17px] font-medium tracking-tight">Records per aantal herhalingen</div>
+          <div className="flex justify-between border-t border-line/70 px-6 py-3 text-[12.5px] text-muted">
             <span>Herhalingen</span>
             <span>{assisted ? "Minste hulpgewicht" : "Zwaarste gewicht"}</span>
           </div>
           {s.repRecords.map((r) => (
-            <div key={r.reps} className="flex items-baseline justify-between border-t border-line px-4 py-2.75 text-[14px]">
+            <div key={r.reps} className="flex items-baseline justify-between border-t border-line/70 px-6 py-4 text-[14.5px]">
               <span className="tabular-nums">{r.reps}</span>
               <span className="tabular-nums">
-                <b>{formatKg(r.weight)} kg</b>
+                <span>{formatKg(r.weight)} kg</span>
                 <span className="text-[12px] text-muted"> · {formatShortDate(r.ts)}</span>
               </span>
             </div>
@@ -346,61 +347,117 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
         </Card>
       )}
 
-      {!assisted && s.best1rm && (
-        <Card className="px-4 pt-3.5 pb-4">
-          <div className="text-[15.5px] font-bold">Vergeleken met jezelf</div>
-          <div className="mt-3 grid grid-cols-2">
-            <div>
-              <div className="text-[12.5px] text-muted">Geschatte 1RM nu</div>
-              <div className="text-[22px] font-extrabold tabular-nums">{formatKg(s.latest1rm?.value ?? s.best1rm.value)} kg</div>
-              {s.first1rm && s.latest1rm && s.latest1rm.ts !== s.first1rm.ts && (
-                <div className="text-[12px] text-muted tabular-nums">
-                  eerste keer {formatKg(s.first1rm.value)} kg ({formatShortDate(s.first1rm.ts)})
-                </div>
-              )}
-            </div>
-            <div className="border-l border-line pl-3.5">
-              <div className="text-[12.5px] text-muted">Relatieve kracht</div>
-              {bodyWeight ? (
-                <>
-                  <div className="text-[22px] font-extrabold tabular-nums">
-                    {(s.best1rm.value / bodyWeight).toLocaleString("nl-NL", { maximumFractionDigits: 2, minimumFractionDigits: 2 })} ×
-                  </div>
-                  <div className="text-[12px] text-muted">je lichaamsgewicht ({formatKg(bodyWeight)} kg)</div>
-                </>
-              ) : (
-                <div className="mt-1 text-[12.5px] text-muted">Vul je gewicht in bij Lichaam</div>
-              )}
-            </div>
-          </div>
-          {s.first1rm && s.latest1rm && s.latest1rm.ts !== s.first1rm.ts && (
-            <ProgressLine first={s.first1rm.value} latest={s.latest1rm.value} />
-          )}
-          <p className="mt-3 text-[11.5px] leading-snug text-muted-2">
-            1RM = geschat maximum voor 1 herhaling, met de Epley-formule: gewicht × (1 + herhalingen ÷ 30). Alleen sets
-            tot {EPLEY_MAX_REPS} herhalingen tellen mee, omdat de schatting daarboven onbetrouwbaar wordt. Je wordt alleen
-            met jezelf vergeleken.
-          </p>
-        </Card>
-      )}
+      {!assisted && s.best1rm && <SelfComparison s={s} bodyWeight={bodyWeight} />}
 
       {toggle}
     </>
   );
 }
 
-function ProgressLine({ first, latest }: { first: number; latest: number }) {
-  const pct = Math.round(((latest - first) / first) * 100);
-  const text =
-    pct > 0 ? `${pct}% sterker dan je eerste keer` : pct < 0 ? `${Math.abs(pct)}% minder dan je eerste keer` : "Even sterk als je eerste keer";
-  return (
-    <div
-      className={`mt-3 rounded-xl px-3 py-2.5 text-[13.5px] font-semibold ${
-        pct > 0 ? "bg-blue-dim text-[#7fb1ff]" : "bg-surface-2 text-muted"
-      }`}
-    >
-      {text}
+const kgMax = (n: number) => `${formatKg(Math.round(n * 10) / 10)} kg`;
+
+/** "Vergeleken met jezelf": the strongest set of the latest session next to
+ * that of the first session, each converted to an estimated maximum for one
+ * repetition so sets with different rep counts can be compared. Every number
+ * shows the set it came from. */
+function SelfComparison({ s, bodyWeight }: { s: Stats; bodyWeight: number | null }) {
+  const [open, setOpen] = useState(false);
+  const latest = s.latest1rm;
+  const first = s.first1rm;
+  const best = s.best1rm;
+  if (!latest || !best) return null;
+  const compare = first && first.ts !== latest.ts ? first : null;
+  const pct = compare ? Math.round(((latest.value - compare.value) / compare.value) * 100) : null;
+
+  const line = (label: string, e: { value: number; set: TopSet; ts: number }) => (
+    <div className="border-t border-line/70 py-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[14.5px]">
+          {label} <span className="text-muted">· {formatShortDate(e.ts)}</span>
+        </span>
+        <span className="text-[14.5px] tabular-nums">
+          {formatKg(e.set.weight)} kg × {e.set.reps}
+        </span>
+      </div>
+      <div className="mt-1 text-right text-[13px] text-muted tabular-nums">
+        komt neer op ± {kgMax(e.value)} voor 1 herhaling
+      </div>
     </div>
+  );
+
+  return (
+    <Card className="px-6 pt-6 pb-2">
+      <h3 className="text-[17px] font-medium tracking-tight">Vergeleken met jezelf</h3>
+      <p className="mt-1.5 mb-4 text-[13.5px] leading-snug text-muted">
+        Je sterkste set van de laatste keer{compare ? ", naast die van je eerste keer" : ""}.
+      </p>
+
+      {line("Laatste keer", latest)}
+      {compare && line("Eerste keer", compare)}
+
+      {pct !== null && (
+        <div className="border-t border-line/70 py-4 text-[14.5px]">
+          {pct > 0 ? (
+            <>
+              Je bent <span className="font-medium text-green tabular-nums">{pct}% sterker</span> dan je eerste keer.
+            </>
+          ) : pct < 0 ? (
+            <>
+              Je zit <span className="tabular-nums">{Math.abs(pct)}%</span> onder je eerste keer.
+            </>
+          ) : (
+            "Je bent even sterk als je eerste keer."
+          )}
+        </div>
+      )}
+
+      <div className="border-t border-line/70 py-4">
+        <div className="flex items-baseline justify-between gap-3 text-[14.5px]">
+          <span>Ten opzichte van je lichaamsgewicht</span>
+          {bodyWeight ? (
+            <span className="tabular-nums">
+              {(best.value / bodyWeight).toLocaleString("nl-NL", { maximumFractionDigits: 2, minimumFractionDigits: 2 })} ×
+            </span>
+          ) : null}
+        </div>
+        <div className="mt-1 text-[13px] text-muted tabular-nums">
+          {bodyWeight
+            ? `Je beste schatting (${kgMax(best.value)}) gedeeld door je gewicht (${formatKg(bodyWeight)} kg).`
+            : "Vul je gewicht in bij Lichaam, dan reken ik dit voor je uit."}
+        </div>
+      </div>
+
+      <div className="border-t border-line/70">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between py-4 text-left text-[14px] text-muted hover:text-ink"
+        >
+          Hoe is dit berekend?
+          <span className="text-[18px] leading-none">{open ? "–" : "+"}</span>
+        </button>
+        {open && (
+          <div className="pb-4 text-[13.5px] leading-relaxed text-muted">
+            <p>
+              Sets met een ander aantal herhalingen kun je niet zomaar naast elkaar leggen: {formatKg(latest.set.weight)} kg
+              voor 8 herhalingen is zwaarder dan {formatKg(latest.set.weight)} kg voor 5. Daarom reken ik elke set om
+              naar wat je ongeveer één keer zou kunnen tillen.
+            </p>
+            <p className="mt-2.5 text-ink tabular-nums">
+              gewicht × (1 + herhalingen ÷ 30)
+              <br />
+              {formatKg(latest.set.weight)} × (1 + {latest.set.reps} ÷ 30) = {kgMax(latest.value)}
+            </p>
+            <p className="mt-2.5">
+              Dit is een schatting (de formule van Epley), geen gemeten maximum. Ze klopt het best bij weinig
+              herhalingen, dus sets met meer dan {EPLEY_MAX_REPS} herhalingen tellen hier niet mee. Je wordt alleen met
+              jezelf vergeleken, niet met anderen.
+            </p>
+          </div>
+        )}
+      </div>
+    </Card>
   );
 }
 
@@ -417,7 +474,7 @@ function CardioSummary({ matches }: { matches: ExerciseHistoryMatch[] | undefine
   }
   return (
     <Card className="overflow-hidden">
-      <div className="px-4 pt-3.5 pb-2.5 text-[15.5px] font-bold">Totaal</div>
+      <div className="px-6 pt-6 pb-4 text-[17px] font-medium tracking-tight">Totaal</div>
       <Row label="Keer gedaan" value={`${matches.length}`} />
       <Row label="Langste sessie" value={longest ? `${longest} min` : "–"} />
       <Row label="Totale tijd" value={totalMin ? `${totalMin} min` : "–"} />
@@ -430,7 +487,7 @@ function HistoryTab({ matches }: { matches: ExerciseHistoryMatch[] | undefined }
   if (matches.length === 0) {
     return (
       <div className="py-8 text-center text-[14px] text-muted-2">
-        <span className="mb-1.5 block text-lg font-bold text-muted">Nog geen geschiedenis.</span>
+        <span className="mb-1.5 block text-lg font-semibold text-muted">Nog geen geschiedenis.</span>
         Zodra je deze oefening doet, zie je hier elke training terug.
       </div>
     );
@@ -440,7 +497,7 @@ function HistoryTab({ matches }: { matches: ExerciseHistoryMatch[] | undefined }
       {matches.map((m) => (
         <Link key={`${m.sessionId}-${m.ts}`} href={`/sessions/${m.sessionId}`} className="mb-4 block">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[14.5px] font-bold text-ink">{m.routineName ?? "Training"}</span>
+            <span className="text-[14.5px] font-semibold text-ink">{m.routineName ?? "Training"}</span>
             <span className="text-[12px] text-muted-2">{formatFullDate(m.ts)}</span>
           </div>
           <SetTable sets={m.sets} cardio={m.cardio} />

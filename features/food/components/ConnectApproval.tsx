@@ -48,7 +48,7 @@ export function ConnectApproval() {
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-dim text-blue">
           <Sparkles className="h-6 w-6" strokeWidth={2} />
         </div>
-        <div className="text-[22px] font-extrabold tracking-tight">Koppelen met Claude</div>
+        <div className="text-[22px] font-medium tracking-tight">Koppelen met Claude</div>
         <p className="mt-1 text-[13px] text-muted">KMD&apos;s Workout · voedingsdagboek</p>
       </div>
       <div className="mx-auto w-full max-w-85 rounded-card bg-surface p-6">
@@ -88,7 +88,7 @@ export function ConnectApproval() {
               type="button"
               onClick={() => go("approve")}
               disabled={busy}
-              className="mb-2 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-50"
+              className="mb-2 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
             >
               {busy ? "Bezig…" : "Toestaan"}
             </button>
@@ -96,7 +96,7 @@ export function ConnectApproval() {
               type="button"
               onClick={() => go("deny")}
               disabled={busy}
-              className="w-full rounded-2xl bg-surface-2 py-3.5 text-[15px] font-semibold text-muted disabled:opacity-50"
+              className="w-full rounded-2xl bg-surface-2 py-3.5 text-[15px] font-medium text-muted disabled:opacity-50"
             >
               Weigeren
             </button>

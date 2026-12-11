@@ -35,8 +35,8 @@ export function ProgressScreen() {
 
   return (
     <div className="pt-2">
-      <h1 className="pt-6.5 pb-4.5 text-[26px] font-extrabold tracking-tight">Prestaties</h1>
-      <div className="mb-7">
+      <h1 className="pt-8 pb-7 text-[30px] leading-tight font-medium tracking-[-0.03em]">Prestaties</h1>
+      <div className="mb-9">
         <Segmented label="Prestaties" options={TABS} value={tab} onChange={setTab} />
       </div>
 
@@ -44,7 +44,7 @@ export function ProgressScreen() {
       {tab === "strength" && (
         <>
           <StrengthPerExerciseChart />
-          <h2 className="mt-10 mb-3.5 text-[17px] font-semibold tracking-tight text-ink">Deze week en vorige week</h2>
+          <h2 className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">Deze week en vorige week</h2>
           <TrendsTab />
           <div className="mt-10">
             <RhythmChart />
@@ -54,7 +54,7 @@ export function ProgressScreen() {
       {tab === "muscles" && (
         <>
           <SetsTab weekStartTs={weekStartTs} offset={weekOffset} onOffsetChange={setWeekOffset} />
-          <h2 className="mt-10 mb-1 text-[17px] font-semibold tracking-tight text-ink">Spierkaart van deze week</h2>
+          <h2 className="mt-16 mb-1.5 text-[19px] font-medium tracking-tight text-ink">Spierkaart van deze week</h2>
           <BodyTab weekStartTs={weekStartTs} offset={weekOffset} onOffsetChange={setWeekOffset} hideNav />
         </>
       )}
@@ -72,7 +72,7 @@ function Overview() {
   if (!loading && totalSessions === 0) {
     return (
       <div className="py-10 text-center text-[14px] text-muted-2">
-        <span className="mb-1.5 block text-lg font-bold text-muted">Nog geen gegevens.</span>
+        <span className="mb-1.5 block text-lg font-semibold text-muted">Nog geen gegevens.</span>
         Als je een paar trainingen hebt gedaan, zie je hier je voortgang.
       </div>
     );
@@ -81,21 +81,21 @@ function Overview() {
   return (
     <div className="md:grid md:grid-cols-2 md:items-start md:gap-6">
       <div>
-        <div className="mb-4 grid grid-cols-3 gap-3">
+        <div className="mb-5 grid grid-cols-3 divide-x divide-line/70 rounded-card bg-surface py-6">
           <StatTile value={weekSummary?.count} label="trainingen deze week" />
           <StatTile value={totalSessions} label="trainingen in totaal" />
           <StatTile value={highlights?.records} label="nieuwe records deze week" accent />
         </div>
 
-        <div className="mb-10 overflow-hidden rounded-card bg-surface">
-          <div className="px-5 pt-5 pb-4">
-            <div className="text-[16px] font-bold">Sterker dan de vorige keer</div>
-            <div className="mt-0.5 text-[13px] text-muted">Deze week, vergeleken met dezelfde training daarvoor</div>
+        <div className="mb-4 overflow-hidden rounded-card bg-surface">
+          <div className="px-6 pt-6 pb-5">
+            <div className="text-[17px] font-medium tracking-tight">Sterker dan de vorige keer</div>
+            <div className="mt-1 text-[13.5px] text-muted">Deze week, vergeleken met dezelfde training daarvoor</div>
           </div>
           {highlights === undefined ? (
             <div className="mx-4 mb-4 h-20 animate-pulse rounded-xl bg-surface-2" />
           ) : highlights.items.length === 0 ? (
-            <p className="border-t border-line/70 px-5 py-4 text-[13.5px] text-muted">
+            <p className="border-t border-line/70 px-6 py-5 text-[13.5px] text-muted">
               Nog geen vooruitgang deze week. Zwaarder tillen of meer herhalingen dan de vorige keer komt hier te
               staan.
             </p>
@@ -110,24 +110,24 @@ function Overview() {
                 <Link
                   key={`${h.sessionId}-${h.name}`}
                   href={`/exercises/${encodeURIComponent(h.name)}`}
-                  className="flex items-center gap-3 border-t border-line/70 px-5 py-3.5"
+                  className="flex items-center gap-3.5 border-t border-line/70 px-6 py-4"
                 >
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                      h.record ? "bg-[#ffd60a]/15 text-[#ffd60a]" : "bg-blue-dim text-blue"
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center ${
+                      h.record ? "text-gold" : "text-blue"
                     }`}
                   >
-                    {h.record ? <Trophy className="h-4.5 w-4.5" strokeWidth={2.2} /> : <ArrowUp className="h-4.5 w-4.5" strokeWidth={2.4} />}
+                    {h.record ? <Trophy className="h-4.5 w-4.5" strokeWidth={1.6} /> : <ArrowUp className="h-4.5 w-4.5" strokeWidth={1.6} />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14.5px] font-semibold">{h.name}</div>
+                    <div className="truncate text-[14.5px] font-medium">{h.name}</div>
                     <div className="text-[12.5px] text-muted tabular-nums">
                       {formatKg(h.top.weight)} kg × {h.top.reps} · {DAYS[d.getDay()]} {d.getDate()} {MONTHS[d.getMonth()]}
                     </div>
                   </div>
                   <span
-                    className={`shrink-0 rounded-md px-2 py-1 text-[12px] font-bold tabular-nums ${
-                      h.record ? "bg-[#ffd60a]/15 text-[#ffd60a]" : "bg-blue-dim text-[#7fb1ff]"
+                    className={`shrink-0 text-[13px] tabular-nums ${
+                      h.record ? "text-gold" : "text-blue"
                     }`}
                   >
                     {h.record ? `Record ${delta}` : delta}
@@ -140,7 +140,7 @@ function Overview() {
       </div>
 
       <div>
-        <h2 className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">Recente trainingen</h2>
+        <h2 className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink md:mt-0">Recente trainingen</h2>
         <SessionHistoryList />
       </div>
     </div>
@@ -149,11 +149,11 @@ function Overview() {
 
 function StatTile({ value, label, accent }: { value: number | undefined; label: string; accent?: boolean }) {
   return (
-    <div className="rounded-card bg-surface px-4 py-4.5">
-      <div className={`text-[26px] font-extrabold tracking-tight tabular-nums ${accent && value ? "text-[#ffd60a]" : ""}`}>
+    <div className="px-5">
+      <div className={`text-[30px] leading-none font-light tracking-[-0.03em] tabular-nums ${accent && value ? "text-gold" : ""}`}>
         {value ?? "–"}
       </div>
-      <div className="mt-1 text-[12px] leading-tight text-muted">{label}</div>
+      <div className="mt-2.5 text-[12.5px] leading-snug text-muted">{label}</div>
     </div>
   );
 }

@@ -32,7 +32,7 @@ export function SetTable({
             i % 2 === 1 ? "bg-surface" : ""
           } ${s.warmup ? "opacity-60" : ""}`}
         >
-          <span className={`font-bold ${s.warmup ? "text-orange" : "text-ink"}`}>
+          <span className={`font-semibold ${s.warmup ? "text-orange" : "text-ink"}`}>
             {s.warmup ? "W" : workingSetNumber[i]}
           </span>
           {cardio ? (

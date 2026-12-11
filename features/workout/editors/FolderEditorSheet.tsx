@@ -41,7 +41,7 @@ export function FolderEditorSheet({
       <SheetHeader title={existing ? "Map" : "Nieuwe map"} onClose={pop} />
 
       <div className="mb-4">
-        <label className="mb-1.5 block text-[12.5px] font-semibold text-muted">
+        <label className="mb-1.5 block text-[12.5px] font-medium text-muted">
           Naam van de map
         </label>
         <input
@@ -56,7 +56,7 @@ export function FolderEditorSheet({
       <button
         type="button"
         onClick={save}
-        className="w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white"
+        className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg"
       >
         Map opslaan
       </button>
@@ -65,7 +65,7 @@ export function FolderEditorSheet({
         <button
           type="button"
           onClick={() => setConfirmingDelete(true)}
-          className="mx-auto mt-4.5 block text-[15px] font-semibold text-danger"
+          className="mx-auto mt-4.5 block text-[15px] font-medium text-danger"
         >
           Map verwijderen
         </button>

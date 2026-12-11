@@ -46,13 +46,13 @@ export function RoutineDetail({
       <button
         type="button"
         onClick={() => router.push("/")}
-        className="fixed top-[calc(env(safe-area-inset-top)+10px)] left-3 z-20 flex items-center gap-1 rounded-full bg-surface/90 px-3 py-2 text-[14px] font-semibold text-muted shadow-md backdrop-blur-md md:static md:top-auto md:left-auto md:z-auto md:mb-2 md:-ml-1.5 md:rounded-lg md:bg-transparent md:px-1.5 md:py-2 md:text-[15px] md:shadow-none md:backdrop-blur-none"
+        className="fixed top-[calc(env(safe-area-inset-top)+10px)] left-3 z-20 flex items-center gap-1 rounded-full bg-surface/90 px-3 py-2 text-[14px] font-medium text-muted shadow-md backdrop-blur-md md:static md:top-auto md:left-auto md:z-auto md:mb-2 md:-ml-1.5 md:rounded-lg md:bg-transparent md:px-1.5 md:py-2 md:text-[15px] md:shadow-none md:backdrop-blur-none"
       >
         <BackIcon />
         Training
       </button>
 
-      <h1 className="mb-4 text-[24px] font-extrabold tracking-tight">
+      <h1 className="mb-4 text-[26px] leading-tight font-medium tracking-[-0.03em]">
         {routine.name}
       </h1>
 
@@ -73,7 +73,7 @@ export function RoutineDetail({
             />
           );
         }}
-        className="mb-5 w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white"
+        className="mb-5 w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg"
       >
         Workout starten
       </button>
@@ -81,13 +81,13 @@ export function RoutineDetail({
       <RoutineTrendChart routine={routine} />
 
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-[15px] font-semibold text-muted">Oefeningen</span>
+        <span className="text-[15px] font-medium text-muted">Oefeningen</span>
         <button
           type="button"
           onClick={() =>
             push("routine-editor", <RoutineEditorSheet existing={routine} />)
           }
-          className="text-sm font-bold text-blue"
+          className="text-sm font-semibold text-blue"
         >
           Schema bewerken
         </button>
@@ -100,11 +100,11 @@ export function RoutineDetail({
             onClick={() => router.push(`/exercises/${encodeURIComponent(ex.name)}`)}
             className="mb-2 flex items-center gap-3"
           >
-            <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-bold text-muted-2">
+            <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-semibold text-muted-2">
               {i + 1}
             </span>
             <ExerciseThumb name={ex.name} />
-            <span className="text-[16.5px] font-bold tracking-tight text-blue">
+            <span className="text-[16.5px] font-semibold tracking-tight text-blue">
               {ex.name}
             </span>
           </button>
@@ -114,7 +114,7 @@ export function RoutineDetail({
 
       {routine.exercises.length > 0 && (
         <>
-          <div className="mt-10 mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
+          <div className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">
             Getrainde spieren
           </div>
           <MusclePanel
@@ -127,7 +127,7 @@ export function RoutineDetail({
       <button
         type="button"
         onClick={() => setConfirmingDelete(true)}
-        className="mx-auto mt-8 block text-[15px] font-semibold text-danger"
+        className="mx-auto mt-8 block text-[15px] font-medium text-danger"
       >
         Schema verwijderen
       </button>

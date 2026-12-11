@@ -65,13 +65,13 @@ export function RecipeAddSheet({
       <div className="mb-6 rounded-card bg-surface p-4">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <div className="text-[16px] leading-snug font-bold">{recipe.name}</div>
+            <div className="text-[16px] leading-snug font-semibold">{recipe.name}</div>
             <div className="mt-0.5 text-[12.5px] text-muted">
               {recipe.items.length} ingrediënten · waarden per portie
             </div>
           </div>
           {onEdit && (
-            <button type="button" onClick={onEdit} className="shrink-0 py-0.5 text-[14px] font-semibold text-blue">
+            <button type="button" onClick={onEdit} className="shrink-0 py-0.5 text-[14px] font-medium text-blue">
               Bewerken
             </button>
           )}
@@ -79,7 +79,7 @@ export function RecipeAddSheet({
         <NutrientStrip values={perServing} className="mt-3.5" />
       </div>
 
-      <div className="mb-1.5 text-[12.5px] font-semibold text-muted">Moment</div>
+      <div className="mb-1.5 text-[12.5px] font-medium text-muted">Moment</div>
       <div className="mb-6 flex flex-wrap gap-2">
         {MOMENT_KEYS.map((m) => (
           <Chip key={m} small active={moment === m} onClick={() => setMoment(m)}>
@@ -88,7 +88,7 @@ export function RecipeAddSheet({
         ))}
       </div>
 
-      <div className="mb-1.5 text-[12.5px] font-semibold text-muted">Hoeveel heb je gegeten?</div>
+      <div className="mb-1.5 text-[12.5px] font-medium text-muted">Hoeveel heb je gegeten?</div>
       <div className="mb-3 flex flex-wrap gap-2">
         {PORTIONS.map((n) => (
           <Chip
@@ -125,7 +125,7 @@ export function RecipeAddSheet({
 
       <div className="mt-2 mb-4 overflow-hidden rounded-card bg-surface">
         <div className="flex justify-between px-4 pt-3.5 pb-2 text-[13px]">
-          <span className="font-semibold">Komt zo in je dagboek</span>
+          <span className="font-medium">Komt zo in je dagboek</span>
           <span className="text-muted">{recipe.items.length} regels</span>
         </div>
         {recipe.items.slice(0, PREVIEW_ROWS).map((it, i) => (
@@ -140,7 +140,7 @@ export function RecipeAddSheet({
           </div>
         )}
         <div className="border-t border-line px-3 pt-3 pb-3">
-          <div className="mb-2 px-1 text-[13px] font-semibold">Samen</div>
+          <div className="mb-2 px-1 text-[13px] font-medium">Samen</div>
           <NutrientStrip values={total} />
         </div>
       </div>
@@ -150,7 +150,7 @@ export function RecipeAddSheet({
         type="button"
         onClick={add}
         disabled={saving}
-        className="w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white disabled:opacity-50"
+        className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
         {saving ? "Toevoegen…" : `Toevoegen aan ${MOMENT_LABEL[moment]}`}
       </button>

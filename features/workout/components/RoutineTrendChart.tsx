@@ -93,7 +93,7 @@ export function RoutineTrendChart({ routine }: { routine: Doc<"routines"> }) {
           </Chip>
         ))}
       </div>
-      <div className="mb-1 text-[22px] font-extrabold tracking-tight">{headline}</div>
+      <div className="mb-1 text-[24px] font-light tracking-[-0.03em]">{headline}</div>
       {sessions.length >= 2 ? (
         <LineChart points={points} formatValue={(v) => formatValue(metric, v)} />
       ) : sessions.length === 1 ? (

@@ -23,7 +23,7 @@ export function AlertDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[10px] bg-blue px-4.5 py-2.75 text-sm font-bold text-white"
+            className="rounded-[10px] bg-ink px-4.5 py-2.75 text-sm font-medium text-bg"
           >
             OK
           </button>

@@ -128,7 +128,7 @@ export function BodyMap(props: BodyMapProps) {
           label={`Voorkant, gemarkeerd: ${lit(front)}`}
           className={cls}
         />
-        {showLabels && <div className="mt-1 text-[11px] font-semibold text-muted">voor</div>}
+        {showLabels && <div className="mt-1 text-[11px] font-medium text-muted">voor</div>}
       </div>
       <div className="text-center">
         <Figure
@@ -140,7 +140,7 @@ export function BodyMap(props: BodyMapProps) {
           className={cls}
           backHead
         />
-        {showLabels && <div className="mt-1 text-[11px] font-semibold text-muted">achter</div>}
+        {showLabels && <div className="mt-1 text-[11px] font-medium text-muted">achter</div>}
       </div>
     </div>
   );

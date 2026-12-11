@@ -23,7 +23,7 @@ export function BarChart({
         const barHeight = Math.round((p.value / max) * 84) + 4;
         return (
           <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-            <span className="text-[11px] font-bold text-ink">
+            <span className="text-[11px] font-semibold text-ink">
               {p.value > 0 ? (formatValue ? formatValue(p.value) : p.value) : ""}
             </span>
             <div

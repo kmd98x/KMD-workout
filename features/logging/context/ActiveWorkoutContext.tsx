@@ -120,7 +120,7 @@ function MiniWorkoutBar({
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-dim text-blue">
         <StrengthIcon />
       </span>
-      <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold tracking-tight">
+      <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold tracking-tight">
         {meta.title}
       </span>
       <ElapsedTimer startTs={meta.startTs} className="shrink-0" />

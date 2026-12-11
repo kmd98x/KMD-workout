@@ -35,12 +35,12 @@ export function BodyScreen() {
 
   return (
     <div className="pt-2">
-      <div className="flex items-center justify-between pt-6.5 pb-4.5">
-        <h1 className="text-[26px] font-extrabold tracking-tight">Lichaam</h1>
+      <div className="flex items-center justify-between pt-8 pb-7">
+        <h1 className="text-[30px] leading-tight font-medium tracking-[-0.03em]">Lichaam</h1>
         <button
           type="button"
           onClick={openNew}
-          className="rounded-full bg-blue px-4.5 py-2.75 text-[14.5px] font-bold text-white"
+          className="rounded-full bg-ink px-4.5 py-2.75 text-[14.5px] font-medium text-bg"
         >
           + Meting
         </button>
@@ -50,12 +50,12 @@ export function BodyScreen() {
         <div className="h-120 animate-pulse rounded-card bg-surface" />
       ) : entries.length === 0 ? (
         <div className="rounded-card bg-surface px-5 py-8 text-center">
-          <div className="mb-1.5 text-lg font-bold">Nog geen metingen</div>
+          <div className="mb-1.5 text-lg font-semibold">Nog geen metingen</div>
           <p className="mb-5 text-[14px] leading-snug text-muted">
             Voer je gewicht, je scan van de sportschool of je omtrekmaten in. Dan zie je hier hoe je lichaam
             verandert.
           </p>
-          <button type="button" onClick={openNew} className="rounded-xl bg-blue px-5 py-3 text-[14.5px] font-bold text-white">
+          <button type="button" onClick={openNew} className="rounded-xl bg-ink px-5 py-3 text-[14.5px] font-medium text-bg">
             Eerste meting invoeren
           </button>
         </div>
@@ -79,7 +79,7 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
         {latestScale && (
           <div className="mb-6 px-1">
             <div className="text-[13px] font-medium text-muted">Meetrapport</div>
-            <div className="mt-0.5 text-[20px] font-bold tracking-tight">{dateLong(latestScale.ts)}</div>
+            <div className="mt-0.5 text-[20px] font-semibold tracking-tight">{dateLong(latestScale.ts)}</div>
             <div className="text-[12.5px] text-muted">
               Meting {scaleEntries.length} · verschillen t.o.v. je vorige meting
             </div>
@@ -87,12 +87,12 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
         )}
 
         {weight && (
-          <div className="mb-4 rounded-card bg-surface p-5">
+          <div className="mb-4 rounded-card bg-surface p-6">
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <Cap>Gewicht</Cap>
                 <div className="mt-1">
-                  <span className="text-[40px] leading-none font-extrabold tracking-tight tabular-nums">
+                  <span className="text-[40px] leading-none font-light tracking-[-0.03em] tabular-nums">
                     {fmt(weight.latest.value)}
                   </span>
                   <span className="ml-1 text-[16px] text-muted">kg</span>
@@ -146,7 +146,7 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
                     className="grid grid-cols-[1fr_56px_72px] items-center border-t border-line/70 px-5 py-3.25 text-[14.5px]"
                   >
                     <span>{def.label}</span>
-                    <span className="text-right font-bold tabular-nums">{fmt(info.latest.value)}</span>
+                    <span className="text-right font-semibold tabular-nums">{fmt(info.latest.value)}</span>
                     <span className="text-right text-[13.5px] text-muted tabular-nums">
                       {info.previous ? signedPlain(info.latest.value - info.previous.value) : "eerste"}
                     </span>
@@ -162,7 +162,7 @@ function Report({ entries, onHistory }: { entries: Doc<"measurements">[]; onHist
           <button
             type="button"
             onClick={onHistory}
-            className="w-full border-t border-line/70 py-4 text-[14.5px] font-semibold text-blue"
+            className="w-full border-t border-line/70 py-4 text-[14.5px] font-medium text-blue"
           >
             Bekijk het verloop van alle metingen
           </button>
@@ -180,20 +180,20 @@ const signedKg = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmt(Math.a
 const signedPlain = (n: number) => (Math.round(n * 10) === 0 ? "gelijk" : `${n > 0 ? "+" : "−"}${fmt(Math.abs(n))}`);
 
 function FirstChip() {
-  return <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[12px] font-semibold text-muted">eerste meting</span>;
+  return <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-muted">eerste meting</span>;
 }
 
 /** A change since the previous measurement: blue when it's progress,
  * orange when it goes the wrong way, grey when neither (or no change). */
 function Change({ def, diff }: { def: MeasureDef; diff: number }) {
   const r = Math.round(diff * 10 ** def.decimals) / 10 ** def.decimals;
-  if (r === 0) return <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[12px] font-semibold text-muted">gelijk</span>;
+  if (r === 0) return <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-muted">gelijk</span>;
   const good = def.better === "none" ? null : def.better === "up" ? r > 0 : r < 0;
   const cls =
-    good === null ? "bg-surface-2 text-ink" : good ? "bg-blue-dim text-[#7fb1ff]" : "bg-orange/15 text-orange";
+    good === null ? "bg-surface-2 text-ink" : good ? "bg-blue-dim text-blue" : "bg-orange/15 text-orange";
   const Icon = r > 0 ? ArrowUp : ArrowDown;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-bold tabular-nums ${cls}`}>
+    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-semibold tabular-nums ${cls}`}>
       <Icon className="h-3 w-3" strokeWidth={2.6} aria-hidden />
       <span className="sr-only">{r > 0 ? "omhoog" : "omlaag"}</span>
       {fmt(Math.abs(r), def.decimals)} {def.unit === "jaar" ? "jaar" : def.unit}
@@ -203,12 +203,12 @@ function Change({ def, diff }: { def: MeasureDef; diff: number }) {
 
 function ScaleTile({ def, info }: { def: MeasureDef; info: ReturnType<typeof latestOf> }) {
   return (
-    <div className="rounded-card bg-surface p-5">
+    <div className="rounded-card bg-surface p-6">
       <Cap>{def.label}</Cap>
       {info ? (
         <>
           <div className="mt-1">
-            <span className="text-[28px] font-extrabold tracking-tight tabular-nums">{fmt(info.latest.value, def.decimals)}</span>
+            <span className="text-[28px] font-light tracking-[-0.03em] tabular-nums">{fmt(info.latest.value, def.decimals)}</span>
             <span className="ml-1 text-[14px] text-muted">{def.unit}</span>
           </div>
           <div className="mt-1.5">{info.previous ? <Change def={def} diff={info.latest.value - info.previous.value} /> : <FirstChip />}</div>
@@ -270,7 +270,7 @@ function BmiCard({ entries }: { entries: Doc<"measurements">[] }) {
   }
 
   return (
-    <div className="mb-4 rounded-card bg-surface p-5">
+    <div className="mb-4 rounded-card bg-surface p-6">
       <div className="flex items-baseline justify-between">
         <Cap>BMI</Cap>
         {!editing && (
@@ -302,7 +302,7 @@ function BmiCard({ entries }: { entries: Doc<"measurements">[] }) {
             className="min-w-0 flex-1 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-base outline-none focus:border-blue"
           />
           <span className="text-[14px] text-muted">cm</span>
-          <button type="button" onClick={saveHeight} className="rounded-xl bg-blue px-4 py-2.75 text-[14px] font-bold text-white">
+          <button type="button" onClick={saveHeight} className="rounded-xl bg-ink px-4 py-2.75 text-[14px] font-medium text-bg">
             Opslaan
           </button>
         </div>
@@ -311,11 +311,11 @@ function BmiCard({ entries }: { entries: Doc<"measurements">[] }) {
         category && (
           <>
             <div className="mt-1 flex items-center gap-2.5">
-              <span className="text-[34px] font-extrabold tracking-tight tabular-nums">{fmt(bmi)}</span>
+              <span className="text-[34px] font-light tracking-[-0.03em] tabular-nums">{fmt(bmi)}</span>
               {prevBmi !== null && (
                 <Change def={{ key: "weight", label: "BMI", unit: "", decimals: 1, better: "none" }} diff={bmi - prevBmi} />
               )}
-              <span className="ml-auto text-[14px] font-semibold text-[#7fb1ff]">{BMI_CATEGORY_LABEL[category]}</span>
+              <span className="ml-auto text-[14px] font-medium text-blue">{BMI_CATEGORY_LABEL[category]}</span>
             </div>
             <div className="relative mt-3 h-2 rounded-full bg-surface-2">
               <div

@@ -38,7 +38,7 @@ export function RecipesTab({ day }: { day: string }) {
         <button
           type="button"
           onClick={() => push("food-recipe-edit", <RecipeEditorSheet initialName={query.trim()} />)}
-          className="shrink-0 rounded-xl bg-blue px-4 text-[14px] font-bold text-white"
+          className="shrink-0 rounded-xl bg-ink px-4 text-[14px] font-medium text-bg"
         >
           + Nieuw
         </button>
@@ -49,7 +49,7 @@ export function RecipesTab({ day }: { day: string }) {
       ) : matches.length === 0 && recipes.length > 0 ? (
         <p className="py-10 text-center text-sm text-muted-2">Geen recepten gevonden.</p>
       ) : matches.length > 0 ? (
-        <div className="rounded-card bg-surface px-5 pt-4 pb-1.5">
+        <div className="rounded-card bg-surface px-4.5 md:px-6 pt-5 pb-1.5">
           <p className="mb-3 text-[13px] text-muted">Tik op een recept om het toe te voegen.</p>
           <NutritionTable
             firstLabel="Per portie"
@@ -75,7 +75,7 @@ export function RecipesTab({ day }: { day: string }) {
         <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-blue" strokeWidth={2} />
         <p className="text-[13px] leading-snug text-muted">
           <b className="text-ink">Sneller:</b> staat een maaltijd al in je dagboek? Tik daar op{" "}
-          <span className="font-semibold text-blue">Bewaar als recept</span>, geef hem een naam en klaar.
+          <span className="font-medium text-blue">Bewaar als recept</span>, geef hem een naam en klaar.
         </p>
       </div>
     </div>

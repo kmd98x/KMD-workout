@@ -56,19 +56,19 @@ export function SessionDetail({
       <button
         type="button"
         onClick={() => router.back()}
-        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-lg px-1.5 py-2 text-[15px] font-semibold text-muted"
+        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-lg px-1.5 py-2 text-[15px] font-medium text-muted"
       >
         <BackIcon />
         Terug
       </button>
 
       <div className="mb-1 flex items-center justify-between gap-3">
-        <h1 className="text-[24px] font-extrabold tracking-tight">{title}</h1>
+        <h1 className="text-[26px] leading-tight font-medium tracking-[-0.03em]">{title}</h1>
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => push("session-editor", <SessionEditorSheet session={session} />)}
-            className="rounded-lg px-2 py-2 text-sm font-bold text-blue cursor-pointer"
+            className="rounded-lg px-2 py-2 text-sm font-semibold text-blue cursor-pointer"
           >
             Bewerken
           </button>
@@ -97,7 +97,7 @@ export function SessionDetail({
               className="mb-2 flex items-center gap-3"
             >
               <ExerciseThumb name={ex.name} />
-              <span className="text-[15.5px] font-bold tracking-tight">
+              <span className="text-[15.5px] font-semibold tracking-tight">
                 {ex.name}
               </span>
             </button>
@@ -117,7 +117,7 @@ export function SessionDetail({
             className="mb-2 flex items-center gap-3"
           >
             <ExerciseThumb name={session.cardioType ?? ""} />
-            <span className="text-[15.5px] font-bold tracking-tight">
+            <span className="text-[15.5px] font-semibold tracking-tight">
               {session.cardioType}
             </span>
           </button>
@@ -130,7 +130,7 @@ export function SessionDetail({
 
       {session.notes && (
         <>
-          <div className="mb-3 text-[17px] font-semibold tracking-tight text-ink">
+          <div className="mb-3 text-[17px] font-medium tracking-tight text-ink">
             Notitie
           </div>
           <p className="mb-6 text-[14px] leading-snug text-muted">
@@ -141,7 +141,7 @@ export function SessionDetail({
 
       {hasMuscleData && (
         <>
-          <div className="mb-3.5 text-[17px] font-semibold tracking-tight text-ink">
+          <div className="mb-4 text-[19px] font-medium tracking-tight text-ink">
             Getrainde spieren
           </div>
           <MusclePanel

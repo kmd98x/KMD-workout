@@ -15,9 +15,9 @@ export function SheetHeader({
   right?: ReactNode;
 }) {
   return (
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-2.5 bg-bg py-4">
+    <div className="sticky top-0 z-10 flex items-center justify-between gap-2.5 bg-bg py-5">
       <div className="flex min-w-11 items-center justify-start gap-1">{right}</div>
-      <h2 className="flex-1 truncate text-center text-[19px] font-bold">{title}</h2>
+      <h2 className="flex-1 truncate text-center text-[17px] font-medium tracking-tight">{title}</h2>
       <button
         type="button"
         onClick={onClose}

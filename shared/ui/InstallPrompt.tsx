@@ -36,10 +36,10 @@ export function InstallPrompt() {
       <div className="flex w-full max-w-130 items-start gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[0_10px_34px_rgba(0,0,0,0.55)]">
         <p className="flex-1 text-[13.5px] leading-snug text-ink">
           Installeer deze app: tik op{" "}
-          <span aria-hidden className="font-semibold">
+          <span aria-hidden className="font-medium">
             ⎋
           </span>{" "}
-          en dan <span className="font-semibold">Zet op beginscherm</span>.
+          en dan <span className="font-medium">Zet op beginscherm</span>.
         </p>
         <button
           type="button"

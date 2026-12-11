@@ -1,22 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #000000;
-  --color-surface: #1c1c1e;
-  --color-surface-2: #2c2c2e;
-  --color-line: #38383a;
-  --color-blue: #2f80ff;
-  --color-blue-dim: rgba(47, 128, 255, 0.16);
-  --color-green: #30d158;
-  --color-danger: #ff453a;
-  --color-orange: #ff9f6b;
-  --color-ink: #ffffff;
-  --color-muted: #98989f;
-  --color-muted-2: #6b6b72;
+  /* Quiet, warm-dark palette: soft contrast between page and cards, ivory
+     text instead of pure white, and one restrained accent. */
+  --color-bg: #0b0b0c;
+  --color-surface: #151516;
+  --color-surface-2: #212123;
+  --color-line: #2a2a2c;
+  --color-blue: #6b9cf2;
+  --color-blue-dim: rgba(107, 156, 242, 0.14);
+  --color-green: #58c08f;
+  --color-danger: #e8695f;
+  --color-orange: #e2a77e;
+  --color-gold: #d8b76a;
+  --color-ink: #f3f1ec;
+  --color-muted: #a19f9a;
+  --color-muted-2: #6c6a66;
   --color-thumb: #c7c7cc;
-  --radius-card: 16px;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --radius-card: 20px;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 html,
@@ -31,4 +34,29 @@ body {
 body {
   background: var(--color-bg);
   color: var(--color-ink);
+}
+
+/* "Nieuw record": slides in, stays a moment, fades out by itself. */
+@keyframes record-notice {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  10%,
+  82% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+.record-notice {
+  animation: record-notice 3.4s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .record-notice {
+    animation-timing-function: step-end;
+  }
 }

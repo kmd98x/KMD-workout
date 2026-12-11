@@ -46,7 +46,7 @@ function CopyField({ value, label }: { value: string; label: string }) {
             /* clipboard not allowed: the text can still be selected */
           }
         }}
-        className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-surface px-3 text-[13px] font-bold text-blue"
+        className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-surface px-3 text-[13px] font-semibold text-blue"
       >
         {copied ? <Check className="h-4 w-4" strokeWidth={2.4} /> : <Copy className="h-4 w-4" strokeWidth={2.2} />}
         {copied ? "Gekopieerd" : "Kopieer"}
@@ -58,11 +58,11 @@ function CopyField({ value, label }: { value: string; label: string }) {
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <div className="flex gap-3 border-t border-line px-4 py-3.5">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-dim text-[12.5px] font-bold text-blue">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-dim text-[12.5px] font-semibold text-blue">
         {n}
       </span>
       <div className="min-w-0 flex-1 text-[13.5px] leading-snug">
-        <div className="mb-1 font-semibold">{title}</div>
+        <div className="mb-1 font-medium">{title}</div>
         <div className="text-muted">{children}</div>
       </div>
     </div>
@@ -93,7 +93,7 @@ export function ClaudeConnectSheet() {
           {connections.map((c) => (
             <div key={c.id} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-b-0">
               <div className="min-w-0 flex-1 text-[13.5px]">
-                <div className="font-semibold text-green">Gekoppeld met {c.clientName}</div>
+                <div className="font-medium text-green">Gekoppeld met {c.clientName}</div>
                 <div className="text-muted">
                   Sinds {formatFullDate(c.createdAt)}
                   {c.lastUsedAt ? ` · laatst gebruikt ${formatFullDate(c.lastUsedAt)}` : ""}
@@ -102,7 +102,7 @@ export function ClaudeConnectSheet() {
               <button
                 type="button"
                 onClick={() => setStopId(c.id)}
-                className="shrink-0 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13.5px] font-bold text-danger"
+                className="shrink-0 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13.5px] font-semibold text-danger"
               >
                 Stoppen
               </button>
@@ -112,14 +112,14 @@ export function ClaudeConnectSheet() {
       )}
 
       <div className="mb-4 overflow-hidden rounded-card bg-surface">
-        <div className="px-4 pt-3.5 pb-3 text-[15px] font-bold">Zo koppel je het (één keer)</div>
+        <div className="px-4 pt-3.5 pb-3 text-[15px] font-semibold">Zo koppel je het (één keer)</div>
         <Step n={1} title="Voeg de connector toe in Claude">
           Tik op de knop: Claude opent met de naam en het adres al ingevuld. Klik daar op <b className="text-ink">Add</b>.
           <a
             href={addLink(url)}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 flex w-fit items-center gap-2 rounded-xl bg-blue px-4 py-2.75 text-[14px] font-bold text-white"
+            className="mt-2 flex w-fit items-center gap-2 rounded-xl bg-ink px-4 py-2.75 text-[14px] font-medium text-bg"
           >
             Open Claude
             <ExternalLink className="h-4 w-4" strokeWidth={2.2} />
@@ -144,7 +144,7 @@ export function ClaudeConnectSheet() {
           <button
             type="button"
             onClick={() => revokeOldKey()}
-            className="shrink-0 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13.5px] font-bold text-danger"
+            className="shrink-0 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[13.5px] font-semibold text-danger"
           >
             Verwijderen
           </button>

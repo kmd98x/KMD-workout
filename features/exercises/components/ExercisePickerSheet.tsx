@@ -128,7 +128,7 @@ export function ExercisePickerSheet({
               onClick={() => setPendingName(query.trim())}
               className="mb-2 w-full rounded-xl border border-line bg-surface px-3.25 py-2.5 text-left"
             >
-              <span className="text-[13.5px] font-bold text-blue">
+              <span className="text-[13.5px] font-semibold text-blue">
                 + &ldquo;{query.trim()}&rdquo; toevoegen
               </span>
             </button>
@@ -152,7 +152,7 @@ function PickerGroup({
 }) {
   return (
     <div className="mb-4.5">
-      <div className="mb-2.5 text-[15px] font-semibold text-ink">
+      <div className="mb-2.5 text-[15px] font-medium text-ink">
         {label}
       </div>
       {names.map((n) => (
@@ -182,7 +182,7 @@ function PickerItem({
         {name}
       </span>
       {custom && (
-        <span className="rounded-md bg-surface-2 px-2.5 py-0.5 text-[11px] font-bold text-muted">
+        <span className="rounded-md bg-surface-2 px-2.5 py-0.5 text-[11px] font-semibold text-muted">
           Eigen
         </span>
       )}

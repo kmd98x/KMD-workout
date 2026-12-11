@@ -44,7 +44,7 @@ export function BottomNav() {
 					<Link
 						key={tab.href}
 						href={tab.href}
-						className={`flex min-w-0 max-w-28 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold md:max-w-none md:flex-none md:flex-row md:gap-2 md:rounded-full md:px-5 md:py-2 ${active ? "text-blue md:bg-surface-2" : "text-muted-2 hover:text-ink"
+						className={`flex min-w-0 max-w-28 flex-1 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium md:max-w-none md:flex-none md:flex-row md:gap-2 md:rounded-full md:px-5 md:py-2 ${active ? "text-blue md:bg-surface-2" : "text-muted-2 hover:text-ink"
 							}`}
 					>
 						<span className="h-5.5 w-5.5 md:h-4.75 md:w-4.75 [&>svg]:h-full [&>svg]:w-full">

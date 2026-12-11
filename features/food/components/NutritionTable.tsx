@@ -63,12 +63,12 @@ export function NutritionTable({
 
   return (
     <div className="overflow-x-auto [scrollbar-width:none]">
-      <table className="w-full min-w-[560px] border-collapse text-[13.5px] tabular-nums md:min-w-0 md:text-[14px]">
+      <table className="w-full min-w-[520px] border-collapse text-[13.5px] tabular-nums md:min-w-0 md:text-[14px]">
         <thead>
           <tr className="align-bottom text-[12.5px] leading-tight font-medium text-muted">
             <th
               scope="col"
-              className={`${stickyCell} w-[7.75rem] min-w-[7.75rem] pr-3 pb-3 text-left font-medium md:w-auto`}
+              className={`${stickyCell} w-[7rem] min-w-[7rem] pr-2 pb-3 text-left font-medium md:w-auto`}
             >
               {firstLabel}
             </th>
@@ -96,14 +96,14 @@ export function NutritionTable({
                 r.onOpen ? "cursor-pointer focus-visible:outline-2 focus-visible:outline-blue" : ""
               }`}
             >
-              <th scope="row" className={`${stickyCell} py-3.5 pr-3 text-left font-normal`}>
-                <span className={`line-clamp-2 text-[14.5px] leading-snug ${r.quiet ? "text-muted" : "text-ink"}`}>
+              <th scope="row" className={`${stickyCell} py-4 pr-3 text-left font-normal`}>
+                <span className={`line-clamp-2 text-[14px] leading-snug ${r.quiet ? "text-muted" : "text-ink"}`}>
                   {r.title}
                 </span>
               </th>
-              {amountLabel && <td className={`${num} py-3.5 text-muted`}>{r.amount ?? ""}</td>}
+              {amountLabel && <td className={`${num} py-4 text-muted`}>{r.amount ?? ""}</td>}
               {NUTRITION_COLUMNS.map(([k], i) => (
-                <td key={k} className={`${num} py-3.5 ${r.quiet ? "text-muted-2" : "text-ink"}`}>
+                <td key={k} className={`${num} py-4 ${r.quiet ? "text-muted-2" : "text-ink"}`}>
                   {r.missing ? (
                     i === 0 ? (
                       <span className="text-orange">?</span>
@@ -126,12 +126,12 @@ export function NutritionTable({
         {total && (
           <tfoot>
             <tr className="border-t border-line">
-              <th scope="row" className={`${stickyCell} py-3.5 pr-3 text-left font-semibold`}>
+              <th scope="row" className={`${stickyCell} py-4 pr-3 text-left font-medium`}>
                 {total.label}
               </th>
               {amountLabel && <td />}
               {NUTRITION_COLUMNS.map(([k]) => (
-                <td key={k} className={`${num} py-3.5 font-semibold`}>
+                <td key={k} className={`${num} py-4 font-medium`}>
                   {formatNutrient(total.values[k])}
                 </td>
               ))}
@@ -148,7 +148,7 @@ export function NutritionTable({
  * a sheet. */
 export function NutrientStrip({ values, className = "" }: { values: Nutrients; className?: string }) {
   return (
-    <div className={`grid grid-cols-3 gap-x-2 gap-y-3 rounded-xl bg-surface-2 px-4 py-3.5 ${className}`}>
+    <div className={`grid grid-cols-3 gap-x-2 gap-y-3 rounded-xl bg-surface-2 px-4 py-4 ${className}`}>
       {NUTRITION_COLUMNS.map(([k, label]) => (
         <div key={k} className="min-w-0">
           <div className="truncate text-[11.5px] text-muted">{label}</div>

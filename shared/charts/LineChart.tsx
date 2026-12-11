@@ -85,7 +85,7 @@ export function LineChart({
             x={padLeft - 6}
             y={yAt(v) + 3}
             textAnchor="end"
-            className="fill-muted-2 text-[9px] font-semibold"
+            className="fill-muted-2 text-[9px] font-medium"
           >
             {Math.round(v)}
           </text>
@@ -95,7 +95,7 @@ export function LineChart({
           x={xAt(0)}
           y={height - 6}
           textAnchor="start"
-          className="fill-muted-2 text-[9px] font-semibold"
+          className="fill-muted-2 text-[9px] font-medium"
         >
           {formatShortDate(first.ts)}
         </text>
@@ -104,7 +104,7 @@ export function LineChart({
             x={xAt(points.length - 1)}
             y={height - 6}
             textAnchor="end"
-            className="fill-muted-2 text-[9px] font-semibold"
+            className="fill-muted-2 text-[9px] font-medium"
           >
             {formatShortDate(last.ts)}
           </text>
@@ -135,7 +135,7 @@ export function LineChart({
           x={xAt(points.length - 1)}
           y={Math.max(10, yAt(last.value) - 10)}
           textAnchor="end"
-          className="fill-ink text-[10px] font-bold"
+          className="fill-ink text-[10px] font-semibold"
         >
           {formatValue(last.value)}
         </text>
@@ -170,7 +170,7 @@ export function LineChart({
           className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-[110%] whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] shadow-lg"
           style={{ left: `${(xAt(active) / width) * 100}%` }}
         >
-          <div className="font-bold text-ink">{formatValue(activePoint.value)}</div>
+          <div className="font-semibold text-ink">{formatValue(activePoint.value)}</div>
           <div className="text-muted-2">{formatDate(activePoint.ts)}</div>
         </div>
       )}

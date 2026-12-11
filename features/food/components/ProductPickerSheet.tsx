@@ -67,7 +67,7 @@ export function ProductPickerSheet({ onPick }: { onPick: (p: PickedProduct) => v
       <button
         type="button"
         onClick={() => setCreating(true)}
-        className="mb-6 w-full rounded-xl border-[1.6px] border-dashed border-line py-3 text-[14px] font-bold text-blue"
+        className="mb-6 w-full rounded-xl border-[1.6px] border-dashed border-line py-3 text-[14px] font-semibold text-blue"
       >
         + Nieuw product{query.trim() ? ` "${query.trim()}"` : ""}
       </button>
@@ -114,8 +114,8 @@ function ProductTable({
 }) {
   return (
     <section className="mb-6">
-      {title && <h3 className="mb-2.5 px-1 text-[15px] font-semibold">{title}</h3>}
-      <div className="rounded-card bg-surface px-5 pt-3.5 pb-1">
+      {title && <h3 className="mb-2.5 px-1 text-[15px] font-medium">{title}</h3>}
+      <div className="rounded-card bg-surface px-4.5 md:px-6 pt-5 pb-1">
         <NutritionTable
           firstLabel="Per 100 g"
           rows={products.map((p) => ({ key: `${keyPrefix}${p._id}`, title: p.name, values: p, onOpen: () => onPick(p) }))}

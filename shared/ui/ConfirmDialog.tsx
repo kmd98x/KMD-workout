@@ -40,15 +40,15 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded-[10px] bg-surface-2 px-4.5 py-2.75 text-sm font-bold text-ink"
+            className="cursor-pointer rounded-[10px] bg-surface-2 px-4.5 py-2.75 text-sm font-semibold text-ink"
           >
             Annuleren
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`cursor-pointer rounded-[10px] px-4.5 py-2.75 text-sm font-bold text-white ${
-              danger ? "bg-danger" : "bg-blue"
+            className={`cursor-pointer rounded-[10px] px-4.5 py-2.75 text-sm font-medium text-bg ${
+              danger ? "bg-danger" : "bg-ink"
             }`}
           >
             {confirmLabel ?? (danger ? "Verwijderen" : "OK")}

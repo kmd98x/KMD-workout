@@ -97,7 +97,7 @@ export function ImportSheet() {
             alleen je voedingsgegevens komen in je account. Niets wat je al hebt wordt overschreven, en
             twee keer importeren geeft geen dubbele regels.
           </p>
-          <label className="block w-full cursor-pointer rounded-2xl bg-blue py-4 text-center text-[15.5px] font-bold text-white">
+          <label className="block w-full cursor-pointer rounded-full bg-ink py-4 text-center text-[15px] font-medium text-bg">
             Bestand kiezen
             <input
               type="file"
@@ -130,14 +130,14 @@ export function ImportSheet() {
               onClick={() => void run(a)}
               className="mb-2.5 w-full rounded-card border border-line bg-surface p-4 text-left"
             >
-              <div className="truncate text-[15px] font-bold">{a.label}</div>
+              <div className="truncate text-[15px] font-semibold">{a.label}</div>
               <div className="mt-0.5 text-[12.5px] text-muted-2">
                 {a.products.length} producten · {a.entries.length} dagboekregels
                 {a.limits ? " · daglimieten" : ""}
                 {a.entries.length > 0 &&
                   ` · ${a.entries.reduce((m, e) => (e.date < m ? e.date : m), a.entries[0].date)} t/m ${a.entries.reduce((m, e) => (e.date > m ? e.date : m), a.entries[0].date)}`}
               </div>
-              <div className="mt-2 text-[13.5px] font-bold text-blue">Dit account importeren</div>
+              <div className="mt-2 text-[13.5px] font-semibold text-blue">Dit account importeren</div>
             </button>
           ))}
         </>
@@ -160,7 +160,7 @@ export function ImportSheet() {
 
       {phase.kind === "done" && (
         <>
-          <p className="mb-1 text-[18px] font-bold">Import klaar</p>
+          <p className="mb-1 text-[18px] font-semibold">Import klaar</p>
           <p className="mb-5 text-[14px] leading-relaxed text-muted">
             {phase.added} regels toegevoegd
             {phase.skipped > 0 ? `, ${phase.skipped} overgeslagen (stond er al, of product met dezelfde naam)` : ""}.
@@ -168,7 +168,7 @@ export function ImportSheet() {
           <button
             type="button"
             onClick={pop}
-            className="w-full rounded-2xl bg-blue py-4 text-[15.5px] font-bold text-white"
+            className="w-full rounded-full bg-ink py-4 text-[15px] font-medium text-bg"
           >
             Klaar
           </button>
@@ -181,7 +181,7 @@ export function ImportSheet() {
           <button
             type="button"
             onClick={() => setPhase({ kind: "pick" })}
-            className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-bold text-blue"
+            className="w-full rounded-2xl bg-surface py-4 text-[15.5px] font-semibold text-blue"
           >
             Opnieuw proberen
           </button>
