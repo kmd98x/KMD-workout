@@ -12,7 +12,20 @@ export type StrengthWorkoutDraft = {
   startTs: number;
   exercises: DraftExercise[];
   notes: string;
+  /** Last time something was typed, ticked or tapped in the workout. */
+  lastActiveTs?: number;
 };
+
+/** A workout with no activity for this long stops by itself (Martina:
+ * "als ik vergeet een workout te stoppen … na 15 min automatisch stopt"). */
+export const IDLE_LIMIT_MS = 15 * 60 * 1000;
+
+/** When the workout was last used. Drafts saved before this was tracked
+ * get at most an hour after the start, so a forgotten workout doesn't
+ * count as a day-long session. */
+export function lastActivityOf(draft: StrengthWorkoutDraft, now = Date.now()): number {
+  return draft.lastActiveTs ?? draft.startTs + Math.min(now - draft.startTs, 60 * 60 * 1000);
+}
 
 /**
  * Backs up the in-progress strength workout to localStorage so it survives

@@ -1,7 +1,7 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
-import { useEffect, useState } from "react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { ExerciseDetailTabs } from "@/features/exercises/components/ExerciseDetailTabs";
@@ -15,7 +15,7 @@ import { SetBlock, type DraftExercise, type DraftSet } from "@/shared/ui/SetBloc
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { useActiveWorkout } from "../context/ActiveWorkoutContext";
-import { clearWorkoutDraft, saveWorkoutDraft } from "../lib/workoutDraft";
+import { IDLE_LIMIT_MS, clearWorkoutDraft, saveWorkoutDraft } from "../lib/workoutDraft";
 import { ElapsedTimer } from "./ElapsedTimer";
 import { WorkoutSummaryScreen } from "./WorkoutSummaryScreen";
 
@@ -39,8 +39,11 @@ export function ActiveStrengthScreen({
   routineId,
   routineName,
   startTs,
+  initialLastActiveTs,
 }: {
   initialExercises: DraftExercise[];
+  /** Last activity of a restored draft; a fresh workout starts "active now". */
+  initialLastActiveTs?: number;
   /** Prefills the notes field when resuming a workout draft restored from
    * localStorage after a full reload; omitted on a fresh start. */
   initialNotes?: string;
@@ -52,7 +55,8 @@ export function ActiveStrengthScreen({
   startTs: number;
 }) {
   const { push, pop } = useSheet();
-  const { minimize, end } = useActiveWorkout();
+  const { minimize, end, notify } = useActiveWorkout();
+  const { isAuthenticated } = useConvexAuth();
   const finishStrengthSession = useMutation(api.logging.finishStrengthSession);
   const updateSessionNotes = useMutation(api.logging.updateSessionNotes);
   const customExercises = useQuery(api.exercises.listCustomExercises) ?? [];
@@ -70,10 +74,88 @@ export function ActiveStrengthScreen({
   // Back up the in-progress workout to localStorage as it changes, so a
   // full reload/relaunch (e.g. the PWA getting killed mid-workout) doesn't
   // silently wipe unsaved sets — only in-memory React state did before.
+  // Last time anything happened in this workout (typing, ticking a set,
+  // tapping). After IDLE_LIMIT_MS without activity the workout stops itself.
+  const lastActive = useRef(initialLastActiveTs ?? startTs);
+  const snapshot = useRef<string | null>(null);
   useEffect(() => {
     if (phase !== "log") return;
-    saveWorkoutDraft({ kind: "strength", routineId, routineName, startTs, exercises, notes });
+    // A real change to the sets or notes is activity; showing a restored
+    // draft again (or React running this twice) is not.
+    const snap = JSON.stringify([exercises, notes]);
+    if (snapshot.current !== null && snapshot.current !== snap) lastActive.current = Date.now();
+    snapshot.current = snap;
+    saveWorkoutDraft({
+      kind: "strength",
+      routineId,
+      routineName,
+      startTs,
+      exercises,
+      notes,
+      lastActiveTs: lastActive.current,
+    });
   }, [phase, routineId, routineName, startTs, exercises, notes]);
+
+  // Taps and scrolls in the workout count as activity too (stored at most
+  // every 30 s).
+  function markActive() {
+    const now = Date.now();
+    if (now - lastActive.current < 30_000) return;
+    lastActive.current = now;
+    if (phase === "log") {
+      saveWorkoutDraft({ kind: "strength", routineId, routineName, startTs, exercises, notes, lastActiveTs: now });
+    }
+  }
+
+  // Forgotten workout: stop it after 15 minutes without activity. Checked
+  // sets are saved with the time up to the last activity; nothing checked
+  // means nothing is saved.
+  const autoStopping = useRef(false);
+  const autoStop = useCallback(async () => {
+    if (autoStopping.current) return;
+    autoStopping.current = true;
+    const done = exercises
+      .map((ex) => ({ ...ex, sets: ex.sets.filter((s) => s.done && hasValue(s)) }))
+      .filter((ex) => ex.sets.length > 0);
+    try {
+      if (done.length > 0) {
+        const id = await finishStrengthSession({
+          routineId,
+          routineName,
+          exercises: done,
+          durationSec: Math.max(60, (lastActive.current - startTs) / 1000),
+          ts: startTs,
+        });
+        if (notes.trim()) await updateSessionNotes({ id, notes });
+        notify("Je training is vanzelf afgerond na 15 minuten zonder activiteit. Je afgevinkte sets zijn opgeslagen.");
+      } else {
+        notify("Je training is vanzelf gestopt na 15 minuten zonder activiteit. Er was niets afgevinkt, dus er is niets opgeslagen.");
+      }
+      clearWorkoutDraft();
+      end();
+    } catch {
+      // Not saved (offline?): keep the workout so nothing is lost; try
+      // again at the next check.
+      autoStopping.current = false;
+    }
+  }, [exercises, finishStrengthSession, routineId, routineName, startTs, notes, updateSessionNotes, notify, end]);
+
+  useEffect(() => {
+    if (phase !== "log" || finishing || !isAuthenticated) return;
+    const check = () => {
+      if (Date.now() - lastActive.current >= IDLE_LIMIT_MS) void autoStop();
+    };
+    check();
+    const t = setInterval(check, 30_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [phase, finishing, isAuthenticated, autoStop]);
 
   function updateExercise(i: number, next: DraftExercise) {
     setExercises((exs) => exs.map((ex, idx) => (idx === i ? next : ex)));
@@ -176,7 +258,7 @@ export function ActiveStrengthScreen({
   }
 
   return (
-    <div className="p-4">
+    <div className="p-4" onPointerDown={markActive} onKeyDown={markActive}>
       <SheetHeader
         title={routineName ?? "Training"}
         onClose={end}

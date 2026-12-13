@@ -23,8 +23,8 @@ export function ExerciseDemo({ name }: { name: string }) {
   return <DrawingDemo name={name} />;
 }
 
-/** Looping video of the exercise. Dark rose = muscles doing the most work,
- * light rose = muscles that help. The tile has the video's own background
+/** Looping video of the exercise. Beige = muscles doing the most work,
+ * light brown = muscles that help. The tile has the video's own background
  * colour, so the video runs seamlessly into it. */
 function ExerciseAnimation({ id, name }: { id: string; name: string }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -57,7 +57,7 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
           playsInline
           autoPlay={playing}
           preload="auto"
-          className="mx-auto block aspect-square w-full max-w-96 [mask-image:linear-gradient(to_bottom,#000_88%,transparent)]"
+          className="mx-auto block aspect-square w-full max-w-66 [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"
         />
         <span className="absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-muted">
           {playing ? <Pause className="h-4 w-4" strokeWidth={2.2} /> : <Play className="h-4 w-4" strokeWidth={2.2} />}
@@ -76,8 +76,8 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
 
       {showInfo && (
         <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-[#40202d] px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
-          <span className="font-medium text-[#d9798f]">Donkerroze</span>: deze spieren doen het meeste werk.{" "}
-          <span className="font-medium text-[#ecc3c9]">Lichtroze</span>: deze helpen mee. Tik op de animatie om te pauzeren.
+          <span className="font-medium text-[#ead5bf]">Licht beige</span>: deze spieren doen het meeste werk.{" "}
+          <span className="font-medium text-[#c4a496]">Lichtbruin</span>: deze helpen mee. Tik op de animatie om te pauzeren.
         </p>
       )}
     </div>
@@ -142,7 +142,7 @@ function DrawingDemo({ name }: { name: string }) {
       </button>
 
       {showCredit && (
-        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-surface-2 px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
+        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-[#40202d] px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
           {DEMO_CREDIT.text}.{" "}
           <a href={DEMO_CREDIT.licenseUrl} target="_blank" rel="noreferrer" className="underline">
             {DEMO_CREDIT.license}

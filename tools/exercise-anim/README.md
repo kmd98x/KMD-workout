@@ -5,11 +5,14 @@ Generator for the looping exercise videos in `public/exercise-anim/`
 of simple shapes, posed by inverse kinematics and rendered with three.js in
 headless Chrome. No third-party artwork or motion data is used.
 
-Dark rose on the figure = the muscles doing most of the work (`muscles.p`),
-light rose = muscles that help (`muscles.s`). Colours follow the app's
+Light beige on the mauve figure = the muscles doing most of the work
+(`muscles.p`), light brown = muscles that help (`muscles.s`), like the
+muscle map in the app (palette `PAL=c`; `a` = porcelain figure with rose
+muscles, rejected as too bright). Colours follow the app's
 bordeaux design: the background `#301420` is a card in the app (page
 `#260a17` + 5 % ivory), so the video runs seamlessly into it. Render at
-`--size 960` for phones (sharp on 3x screens).
+`--size 800`: the app shows the video at most 264 px wide, so this is
+sharp on 3x phone screens.
 `PAL=b` renders an alternative palette (dusky figure, beige muscles).
 
 ## Layout

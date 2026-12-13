@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useActiveWorkout } from "../context/ActiveWorkoutContext";
-import { loadWorkoutDraft } from "../lib/workoutDraft";
+import { IDLE_LIMIT_MS, lastActivityOf, loadWorkoutDraft } from "../lib/workoutDraft";
 import { ActiveStrengthScreen } from "./ActiveStrengthScreen";
 
 /**
@@ -20,6 +20,11 @@ export function WorkoutDraftRestorer() {
     restored.current = true;
     const draft = loadWorkoutDraft();
     if (!draft) return;
+    const lastActive = lastActivityOf(draft);
+    // A workout that was left alone for 15+ minutes stops itself right away
+    // (see ActiveStrengthScreen); keep it as the small bar meanwhile instead
+    // of opening the full screen.
+    const idle = Date.now() - lastActive >= IDLE_LIMIT_MS;
     start(
       { title: draft.routineName ?? "Training", startTs: draft.startTs },
       <ActiveStrengthScreen
@@ -28,7 +33,9 @@ export function WorkoutDraftRestorer() {
         startTs={draft.startTs}
         initialExercises={draft.exercises}
         initialNotes={draft.notes}
-      />
+        initialLastActiveTs={lastActive}
+      />,
+      { minimized: idle }
     );
     // Runs once on mount to check for a leftover draft; `start` is stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -8,7 +8,7 @@ const SIZE = +(q.get("size") || 512);
 const FPS = +(q.get("fps") || 24);
 // Colours of the app (bordeaux design): the background is the colour of a
 // card in the app, so the video runs seamlessly into it.
-const PAL = q.get("pal") || "a";
+const PAL = q.get("pal") || "c";
 const BG = q.get("bg") || "#301420";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -65,6 +65,10 @@ const MUSCLE = {
   a: { skin: "#e6ddd3", hair: "#a8968e", m1: ["#a83d58", "#4a0f22", 0.35], m2: "#dcaab2" },
   // b: dusky figure, beige muscles
   b: { skin: "#8c6c72", hair: "#5e444b", m1: ["#ead6bf", "#6a4a36", 0.3], m2: "#bf9c86" },
+  // c/d/e: darker figures with the app's beige for the working muscles
+  c: { skin: "#82606a", hair: "#4e333b", m1: ["#ead5bf", "#5a4030", 0.38], m2: "#b8978a" },
+  d: { skin: "#5e3b47", hair: "#3a2229", m1: ["#ecd8c2", "#6a4c38", 0.45], m2: "#a8877a" },
+  e: { skin: "#a88f8c", hair: "#6b5552", m1: ["#f2e0cc", "#7a5a44", 0.3], m2: "#cdb2a2" },
 }[PAL];
 const MATS = {
   skin: std(MUSCLE.skin, { roughness: 0.62 }),
