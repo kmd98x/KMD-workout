@@ -166,7 +166,14 @@ export const SetBlock = forwardRef<
   // only makes sense once there's history to show — live logging and
   // editing a past session, not the routine editor's target sets.
   const showPrevious = mode === "log" && !exercise.cardio && previousSets !== undefined;
-  const setCols = showPrevious ? "grid-cols-[24px_1fr_1fr_1fr_32px]" : "grid-cols-[24px_1fr_1fr_32px]";
+  // A routine (template) has no tick column: the kg and reps boxes take the
+  // full width instead of leaving an empty space on the right.
+  const setCols = showPrevious
+    ? "grid-cols-[24px_1fr_1fr_1fr_32px]"
+    : mode === "log"
+      ? "grid-cols-[24px_1fr_1fr_32px]"
+      : "grid-cols-[24px_1fr_1fr]";
+  const cardioCols = mode === "log" ? "grid-cols-[24px_1fr_32px]" : "grid-cols-[24px_1fr]";
 
   return (
     <div
@@ -249,15 +256,15 @@ export const SetBlock = forwardRef<
 
       {!collapsed && (exercise.cardio ? (
         <>
-          <div className="mb-1.5 grid grid-cols-[24px_1fr_32px] gap-2 px-0.5 text-[11.5px] font-medium text-muted-2">
+          <div className={`mb-1.5 grid ${cardioCols} gap-2 px-0.5 text-[11.5px] font-medium text-muted-2`}>
             <span className="text-center">Set</span>
             <span className="text-center">Minuten</span>
-            <span />
+            {mode === "log" && <span />}
           </div>
           {exercise.sets.map((s, i) => (
             <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-[6px]">
               <div
-                className="grid grid-cols-[24px_1fr_32px] items-center gap-2 rounded-[6px] bg-surface px-1.5 py-1.5"
+                className={`grid ${cardioCols} items-center gap-2 rounded-[6px] bg-surface px-1.5 py-1.5`}
               >
                 <div className="text-center text-xs font-semibold text-muted-2">
                   {i + 1}
@@ -283,9 +290,7 @@ export const SetBlock = forwardRef<
                   >
                     <CheckIcon />
                   </button>
-                ) : (
-                  <span />
-                )}
+                ) : null}
               </div>
             </SwipeToDelete>
           ))}
@@ -309,7 +314,7 @@ export const SetBlock = forwardRef<
             {showPrevious && <span className="text-center">Vorige</span>}
             <span className="text-center">{assisted ? "−kg" : "kg"}</span>
             <span className="text-center">Herh.</span>
-            <span />
+            {mode === "log" && <span />}
           </div>
           {exercise.sets.map((s, i) => {
             const prevS = previousSets?.[i];
@@ -378,9 +383,7 @@ export const SetBlock = forwardRef<
                     >
                       <CheckIcon />
                     </button>
-                  ) : (
-                    <span />
-                  )}
+                  ) : null}
                 </div>
               </SwipeToDelete>
             );
