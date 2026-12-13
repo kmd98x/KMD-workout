@@ -2,8 +2,9 @@
 
 import { useQuery } from "convex/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { api } from "@/convex/_generated/api";
+import { FigureHead, OUTLINE_CLIP } from "@/features/exercises/components/FigureHead";
 import {
   FEMALE_BACK,
   FEMALE_BACK_OUTLINE,
@@ -137,7 +138,6 @@ const BOX_W = 346;
 const FIG_H = 520;
 const CHIP_H = 26;
 const CHIP_GAP = 34;
-const FRONT_HEAD = FEMALE_FRONT.find((p) => p.slug === "head")?.d ?? [];
 
 type Period = "week" | "month" | "all";
 const PERIODS: { id: Period; label: string }[] = [
@@ -173,6 +173,7 @@ export function MuscleLabelMap() {
   const { fromTs, toTs } = useMemo(() => range(period), [period]);
   const data = useQuery(api.stats.getMuscleLoadRange, { fromTs, toTs });
   const { push } = useSheet();
+  const clipId = useId();
   const periodText = period === "week" ? "deze week" : period === "month" ? "deze maand" : "tot nu toe";
 
   const total = data ? Object.values(data.fine).reduce((a, b) => a + b, 0) : 0;
@@ -300,8 +301,20 @@ export function MuscleLabelMap() {
           className="absolute top-0"
           style={{ left: x0 }}
         >
-          <path d={outline} aria-hidden="true" fill="none" stroke="rgba(230, 214, 200, 0.28)" strokeWidth={3} />
-          {parts.map((p) => {
+          <defs>
+            <clipPath id={clipId}>
+              <path clipRule="evenodd" d={OUTLINE_CLIP[side]} />
+            </clipPath>
+          </defs>
+          <path
+            d={outline}
+            aria-hidden="true"
+            clipPath={`url(#${clipId})`}
+            fill="none"
+            stroke="rgba(230, 214, 200, 0.28)"
+            strokeWidth={3}
+          />
+          {parts.filter((p) => p.slug !== "head").map((p) => {
             const tap = TAP[side][p.slug];
             if (!tap) return p.d.map((d, j) => <path key={`${p.slug}-${j}`} d={d} fill={fill(p.slug)} aria-hidden="true" />);
             return (
@@ -320,10 +333,13 @@ export function MuscleLabelMap() {
               </g>
             );
           })}
-          {side === "back" &&
-            FRONT_HEAD.map((d, j) => (
-              <path key={`head-${j}`} aria-hidden="true" d={d} transform="translate(822 0)" fill="rgba(230, 214, 200, 0.06)" stroke="rgba(230, 214, 200, 0.28)" strokeWidth={3} />
-            ))}
+          <FigureHead
+            side={side}
+            skin="rgba(230, 214, 200, 0.06)"
+            hair="rgba(230, 214, 200, 0.16)"
+            stroke="rgba(230, 214, 200, 0.28)"
+            strokeWidth={3}
+          />
         </svg>
         <svg aria-hidden="true" width={BOX_W} height={FIG_H} className="pointer-events-none absolute top-0 left-0 overflow-visible">
           {placed.map((p) => {

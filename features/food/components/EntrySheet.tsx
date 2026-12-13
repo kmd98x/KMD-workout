@@ -23,6 +23,7 @@ import { formatDay } from "../lib/days";
 import { ProductPickerSheet, type PickedProduct } from "./ProductPickerSheet";
 import { NutrientStrip } from "./NutritionTable";
 import { QuickEntrySheet } from "./QuickEntrySheet";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 const inputClass =
   "w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
@@ -118,7 +119,7 @@ export function EntrySheet({
   }
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader title={entry ? "Eten bewerken" : "Eten toevoegen"} onClose={pop} />
       <p className="mb-4 text-center text-[12.5px] text-muted-2">
         {formatDay(entry?.date ?? day)}

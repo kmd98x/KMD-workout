@@ -10,6 +10,7 @@ import { AlertDialog } from "@/shared/ui/AlertDialog";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { SetBlock, type DraftExercise } from "@/shared/ui/SetBlock";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 type RoutineDraft = {
   id?: Id<"routines">;
@@ -187,7 +188,7 @@ export function RoutineEditorSheet({
   }
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader title={draft.id ? "Schema" : "Nieuw schema"} onClose={pop} />
 
       <div className="mb-4">

@@ -25,6 +25,7 @@ import {
 } from "../lib/recipes";
 import { ProductPickerSheet } from "./ProductPickerSheet";
 import { NutrientStrip, formatNutrient } from "./NutritionTable";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 const inputClass =
   "w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
@@ -118,7 +119,7 @@ export function RecipeEditorSheet({
   }
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader
         title={existing ? "Recept bewerken" : "Nieuw recept"}
         onClose={pop}

@@ -11,6 +11,7 @@ import { MOMENT_KEYS, MOMENT_LABEL, formatAmount, parseAmount, scaleNutrients, t
 import { formatLongDay, momentForNow } from "../lib/days";
 import { divideNutrients, savedRecipeTotals } from "../lib/recipes";
 import { NutrientStrip } from "./NutritionTable";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 const PORTIONS = [0.5, 1, 1.5, 2];
 const PREVIEW_ROWS = 4;
@@ -58,7 +59,7 @@ export function RecipeAddSheet({
   }
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader title="Recept toevoegen" onClose={pop} />
       <p className="-mt-2 mb-4 text-center text-[12.5px] text-muted">{formatLongDay(day)}</p>
 

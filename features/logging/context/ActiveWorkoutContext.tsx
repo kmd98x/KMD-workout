@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Sheet } from "@/shared/ui/Sheet";
+import { FULL_HEIGHT_SHEET, Sheet } from "@/shared/ui/Sheet";
 import { ElapsedTimer } from "../components/ElapsedTimer";
 import { clearWorkoutDraft } from "../lib/workoutDraft";
 
@@ -102,7 +102,7 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
       {children}
       {isActive && (
         <Sheet open={!isMinimized} onClose={minimize} zIndex={35}>
-          <div className="max-h-[92dvh] overflow-y-auto overscroll-contain md:max-h-[88dvh]">
+          <div className={`max-h-[92dvh] overflow-y-auto overscroll-contain md:max-h-[88dvh] ${FULL_HEIGHT_SHEET}`}>
             {content}
           </div>
         </Sheet>
