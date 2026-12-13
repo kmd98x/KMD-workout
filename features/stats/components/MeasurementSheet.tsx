@@ -11,6 +11,7 @@ import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { SCALE_FIELDS, TAPE_FIELDS, fmt, type MeasureDef, type MeasureKey } from "../lib/measurements";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 type Values = Partial<Record<MeasureKey, string>>;
 
@@ -114,7 +115,7 @@ export function MeasurementSheet({
   };
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader title={existing ? "Meting aanpassen" : "Nieuwe meting"} onClose={pop} />
       <p className="mb-4 text-[13.5px] text-muted">Vul in wat je gemeten hebt. Alles mag leeg blijven.</p>
 

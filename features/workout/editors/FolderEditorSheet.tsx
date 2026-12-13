@@ -8,6 +8,7 @@ import { AlertDialog } from "@/shared/ui/AlertDialog";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 export function FolderEditorSheet({
   existing,
@@ -37,7 +38,7 @@ export function FolderEditorSheet({
   }
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader title={existing ? "Map" : "Nieuwe map"} onClose={pop} />
 
       <div className="mb-4">

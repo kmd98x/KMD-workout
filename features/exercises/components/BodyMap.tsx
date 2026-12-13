@@ -1,3 +1,4 @@
+import { useId } from "react";
 import {
   FEMALE_BACK,
   FEMALE_BACK_OUTLINE,
@@ -7,6 +8,7 @@ import {
   FEMALE_FRONT_VIEWBOX,
   type BodyPart,
 } from "../library/femaleBody";
+import { FigureHead, OUTLINE_CLIP } from "./FigureHead";
 
 type BodyMapProps = (
   | { mode: "roles"; primary: string[]; secondary: string[] }
@@ -36,17 +38,11 @@ const SHAPES: Record<string, { front?: string[]; back?: string[] }> = {
   calves: { front: ["calves"], back: ["calves"] },
 };
 
-/** The back view in the source has no head. Both views share one scale and
- * line up at the shoulders, so the front head shape, moved to the centre of
- * the back figure, fits the back of the head. Drawn last, so the hair covers
- * the top of the neck. */
-const FRONT_HEAD = FEMALE_FRONT.find((p) => p.slug === "head")?.d ?? [];
-const BACK_HEAD_SHIFT = "translate(822 0)";
-
 const BASE = "rgba(230, 214, 200, 0.07)";
 const PRIMARY = "#d9c5b2";
 const SECONDARY = "rgba(217, 197, 178, 0.45)";
 const LINE = "rgba(230, 214, 200, 0.28)";
+const HAIR = "rgba(230, 214, 200, 0.16)";
 
 /** Fill per shape (slug) for one side of the body. */
 function fills(props: BodyMapProps, side: "front" | "back"): Map<string, string> {
@@ -73,7 +69,7 @@ function Figure({
   fill,
   label,
   className,
-  backHead,
+  side,
 }: {
   parts: BodyPart[];
   outline: string;
@@ -81,26 +77,30 @@ function Figure({
   fill: Map<string, string>;
   label: string;
   className: string;
-  backHead?: boolean;
+  side: "front" | "back";
 }) {
+  const clipId = useId();
   return (
     <svg viewBox={viewBox} className={className} role="img" aria-label={label}>
-      <path d={outline} fill="none" stroke={LINE} strokeWidth={2} vectorEffect="non-scaling-stroke" />
-      {parts.map((p, i) =>
-        p.d.map((d, j) => <path key={`${p.slug}-${i}-${j}`} d={d} fill={fill.get(p.slug) ?? BASE} />)
-      )}
-      {backHead &&
-        FRONT_HEAD.map((d, j) => (
-          <path
-            key={`back-head-${j}`}
-            d={d}
-            transform={BACK_HEAD_SHIFT}
-            fill={BASE}
-            stroke={LINE}
-            strokeWidth={2}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
+      <defs>
+        <clipPath id={clipId}>
+          <path clipRule="evenodd" d={OUTLINE_CLIP[side]} />
+        </clipPath>
+      </defs>
+      <path
+        d={outline}
+        clipPath={`url(#${clipId})`}
+        fill="none"
+        stroke={LINE}
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
+      />
+      {parts
+        .filter((p) => p.slug !== "head")
+        .map((p, i) =>
+          p.d.map((d, j) => <path key={`${p.slug}-${i}-${j}`} d={d} fill={fill.get(p.slug) ?? BASE} />)
+        )}
+      <FigureHead side={side} skin={BASE} hair={HAIR} stroke={LINE} strokeWidth={2} nonScaling />
     </svg>
   );
 }
@@ -128,6 +128,7 @@ export function BodyMap(props: BodyMapProps) {
           fill={front}
           label={`Voorkant, gemarkeerd: ${lit(front)}`}
           className={cls}
+          side="front"
         />
         {showLabels && <div className="mt-1 text-[11px] font-medium text-muted">voor</div>}
       </div>
@@ -139,7 +140,7 @@ export function BodyMap(props: BodyMapProps) {
           fill={back}
           label={`Achterkant, gemarkeerd: ${lit(back)}`}
           className={cls}
-          backHead
+          side="back"
         />
         {showLabels && <div className="mt-1 text-[11px] font-medium text-muted">achter</div>}
       </div>

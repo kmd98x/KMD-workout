@@ -13,6 +13,7 @@ import { SetBlock, type DraftExercise, type DraftSet } from "@/shared/ui/SetBloc
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { intensityLabel, INTENSITIES } from "../lib/intensity";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 
 function hasValue(s: DraftSet): boolean {
@@ -88,7 +89,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
   }
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader title="Training bewerken" onClose={pop} />
 
       {session.type === "strength" ? (

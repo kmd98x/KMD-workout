@@ -19,6 +19,7 @@ import {
 import { lookupBarcode } from "../lib/openFoodFacts";
 import { BarcodeScannerSheet } from "./BarcodeScannerSheet";
 import type { PickedProduct } from "./ProductPickerSheet";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 const inputClass =
   "w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue";
@@ -110,7 +111,7 @@ export function ProductEditorSheet({
   }
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader
         title={existing ? "Product bewerken" : "Nieuw product"}
         onClose={close}

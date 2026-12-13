@@ -23,6 +23,7 @@ import {
 } from "../lib/food";
 import { formatLongDay } from "../lib/days";
 import { NutrientStrip } from "./NutritionTable";
+import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
 const FIELDS: { key: NutrientKey; label: string; unit: string }[] = [
   { key: "kcal", label: "Calorieën", unit: "kcal" },
@@ -141,7 +142,7 @@ export function QuickEntrySheet({
   }
 
   return (
-    <div className="p-4">
+    <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader
         title={entry ? "Aanpassen" : "Zelf invullen"}
         onClose={pop}
