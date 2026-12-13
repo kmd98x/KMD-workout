@@ -21,12 +21,15 @@ type ActiveWorkoutContextValue = {
   meta: ActiveWorkoutMeta | null;
   /** Starts a new active workout. If one is already running, this just
    * restores it instead — so re-tapping "Start routine" elsewhere never
-   * silently discards in-progress sets. */
-  start: (meta: ActiveWorkoutMeta, content: ReactNode) => void;
+   * silently discards in-progress sets. `minimized` starts it as the
+   * small bar instead of the full screen. */
+  start: (meta: ActiveWorkoutMeta, content: ReactNode, opts?: { minimized?: boolean }) => void;
   minimize: () => void;
   restore: () => void;
   /** Fully ends the active workout (finished or discarded). */
   end: () => void;
+  /** Shows a short message at the top of the screen for a few seconds. */
+  notify: (message: string) => void;
 };
 
 const ActiveWorkoutContext = createContext<ActiveWorkoutContextValue | null>(null);
@@ -48,16 +51,24 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
   const [meta, setMeta] = useState<ActiveWorkoutMeta | null>(null);
   const [content, setContent] = useState<ReactNode | null>(null);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const isActive = meta !== null;
 
   const start = useCallback(
-    (nextMeta: ActiveWorkoutMeta, nextContent: ReactNode) => {
+    (nextMeta: ActiveWorkoutMeta, nextContent: ReactNode, opts?: { minimized?: boolean }) => {
       setMeta((current) => current ?? nextMeta);
       setContent((current) => current ?? nextContent);
-      setIsMinimized(false);
+      setIsMinimized(Boolean(opts?.minimized));
     },
     []
   );
+
+  const notify = useCallback((message: string) => setNotice(message), []);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 8000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   const minimize = useCallback(() => setIsMinimized(true), []);
   const restore = useCallback(() => setIsMinimized(false), []);
@@ -82,8 +93,8 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
   }, [isActive, isMinimized]);
 
   const value = useMemo<ActiveWorkoutContextValue>(
-    () => ({ isActive, isMinimized, meta, start, minimize, restore, end }),
-    [isActive, isMinimized, meta, start, minimize, restore, end]
+    () => ({ isActive, isMinimized, meta, start, minimize, restore, end, notify }),
+    [isActive, isMinimized, meta, start, minimize, restore, end, notify]
   );
 
   return (
@@ -97,6 +108,21 @@ export function ActiveWorkoutProvider({ children }: { children: ReactNode }) {
         </Sheet>
       )}
       {isActive && isMinimized && meta && <MiniWorkoutBar meta={meta} onRestore={restore} />}
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+14px)] z-[210] flex justify-center px-5"
+      >
+        {notice && (
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            className="pointer-events-auto max-w-110 rounded-[6px] bg-[#3c1d2a] px-4.5 py-3.5 text-left text-[14px] leading-snug text-ink shadow-[0_12px_30px_rgba(0,0,0,0.5)]"
+          >
+            {notice}
+          </button>
+        )}
+      </div>
     </ActiveWorkoutContext.Provider>
   );
 }
