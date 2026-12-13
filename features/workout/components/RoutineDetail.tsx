@@ -47,7 +47,7 @@ export function RoutineDetail({
       <AppHeader />
       <button
         type="button"
-        onClick={() => router.push("/")}
+        onClick={() => router.push("/training")}
         className="mb-2 -ml-1.5 flex items-center gap-1 rounded-[6px] px-1.5 py-2 text-[15px] font-medium text-muted"
       >
         <BackIcon />
@@ -142,7 +142,7 @@ export function RoutineDetail({
         onConfirm={async () => {
           setConfirmingDelete(false);
           await deleteRoutine({ id: routine._id });
-          router.push("/");
+          router.push("/training");
         }}
       />
     </div>
