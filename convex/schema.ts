@@ -38,6 +38,9 @@ export default defineSchema({
   folders: defineTable({
     userId: v.id("users"),
     name: v.string(),
+    // The folder this one sits in (folders in folders, e.g. "2026" › "Push");
+    // absent = at the top level.
+    parentId: v.optional(v.id("folders")),
     collapsed: v.boolean(),
     createdAt: v.number(),
   }).index("by_user", ["userId"]),

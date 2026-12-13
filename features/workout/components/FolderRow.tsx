@@ -5,18 +5,31 @@ import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { FolderEditorSheet } from "../editors/FolderEditorSheet";
+import { childFolders, folderAndDescendants } from "../lib/folders";
 import { RoutineCard } from "./RoutineCard";
 
+/** A folder with its schemas and, inside it, its own folders (folders in
+ * folders, e.g. "2026" with "Januari", "Februari" …). */
 export function FolderRow({
   folder,
+  folders,
   routines,
+  depth = 0,
 }: {
   folder: Doc<"folders">;
+  /** All folders of the user (to find the ones inside this one). */
+  folders: Doc<"folders">[];
+  /** All schemas of the user. */
   routines: Doc<"routines">[];
+  depth?: number;
 }) {
   const { push } = useSheet();
   const updateFolder = useMutation(api.workout.updateFolder);
   const open = !folder.collapsed;
+  const inside = childFolders(folders, folder._id);
+  const own = routines.filter((r) => r.folderId === folder._id);
+  const all = folderAndDescendants(folders, folder._id);
+  const total = routines.filter((r) => r.folderId && all.has(r.folderId)).length;
 
   return (
     <div className="mb-3 overflow-hidden rounded-[6px] border border-transparent">
@@ -35,8 +48,11 @@ export function FolderRow({
         <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold">
           {folder.name}
         </span>
-        <span className="rounded-full bg-bg px-2.5 py-0.5 text-[12.5px] font-semibold text-muted-2">
-          {routines.length}
+        <span
+          className="rounded-full bg-bg px-2.5 py-0.5 text-[12.5px] font-semibold text-muted-2"
+          aria-label={`${total} ${total === 1 ? "schema" : "schema's"}`}
+        >
+          {total}
         </span>
         <button
           type="button"
@@ -52,17 +68,31 @@ export function FolderRow({
       </div>
       {open && (
         <div className="p-3">
-          {routines.length === 0 ? (
+          {inside.map((f) => (
+            <FolderRow key={f._id} folder={f} folders={folders} routines={routines} depth={depth + 1} />
+          ))}
+          {own.length === 0 && inside.length === 0 ? (
             <div className="px-1 py-0.5 text-[13px] leading-snug text-muted-2">
               Lege map. Maak een schema en kies als map &ldquo;
-              {folder.name}&rdquo;.
+              {folder.name}&rdquo;, of zet er een map in.
             </div>
           ) : (
-            <div className="lg:grid lg:grid-cols-2 lg:gap-3">
-              {routines.map((r) => (
-                <RoutineCard key={r._id} routine={r} />
-              ))}
-            </div>
+            own.length > 0 && (
+              <div className="lg:grid lg:grid-cols-2 lg:gap-3">
+                {own.map((r) => (
+                  <RoutineCard key={r._id} routine={r} />
+                ))}
+              </div>
+            )
+          )}
+          {depth < 4 && (
+            <button
+              type="button"
+              onClick={() => push("folder-editor", <FolderEditorSheet defaultParentId={folder._id} />)}
+              className="mt-1 px-1 py-2 text-[13px] text-muted hover:text-ink"
+            >
+              + Map in &ldquo;{folder.name}&rdquo;
+            </button>
           )}
         </div>
       )}
