@@ -7,7 +7,7 @@ import { Apple, ChartNoAxesColumn, Dumbbell, PersonStanding } from "lucide-react
 
 const TABS = [
 	{ href: "/food", label: "Voeding", Icon: Apple },
-	{ href: "/", label: "Training", Icon: Dumbbell },
+	{ href: "/training", label: "Training", Icon: Dumbbell },
 	{ href: "/progress", label: "Prestaties", Icon: ChartNoAxesColumn },
 	{ href: "/stats", label: "Lichaam", Icon: PersonStanding },
 ] as const;
@@ -54,9 +54,9 @@ export function BottomNav() {
 
 	// Schema's, past trainings and exercises are opened from Training, so
 	// Training stays the open tab there.
-	const isTraining = pathname === "/" || /^\/(routines|sessions|exercises)(\/|$)/.test(pathname);
+	const isTraining = /^\/(training|routines|sessions|exercises)(\/|$)/.test(pathname);
 	const activeIndex = TABS.findIndex((tab) =>
-		tab.href === "/" ? isTraining : pathname.startsWith(tab.href)
+		tab.href === "/training" ? isTraining : pathname.startsWith(tab.href)
 	);
 	const colW = (width - 2 * PAD) / TABS.length;
 	const cx = PAD + colW / 2 + Math.max(activeIndex, 0) * colW;
