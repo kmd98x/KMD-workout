@@ -8,6 +8,14 @@
  */
 import { ANIMATION_NAMES } from "./animationData";
 
+/** Bump when the videos are rendered again, so phones don't keep showing old
+ * posters (the service worker keeps images in its cache). "lijn-1" = the flat
+ * line-drawing style of December 2026. */
+export const ANIM_VERSION = "lijn-1";
+
+/** URL of an animation file: the looping video or its poster (first frame). */
+export const animFile = (id: string, ext: "mp4" | "jpg") => `/exercise-anim/${id}.${ext}?v=${ANIM_VERSION}`;
+
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
 /** Common spellings and shorthands → the words the animation names use. */

@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { ExerciseDemo } from "@/features/exercises/components/ExerciseDemo";
 import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
-import { animationFor } from "@/features/exercises/library/animations";
+import { animFile, animationFor } from "@/features/exercises/library/animations";
 import { EXDATA } from "@/features/exercises/library/exData";
 import { muscleLabel } from "@/features/exercises/library/library";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
@@ -82,7 +82,7 @@ export function MuscleExercisesSheet({
                   {anim ? (
                     // eslint-disable-next-line @next/next/no-img-element -- small poster frame
                     <img
-                      src={`/exercise-anim/${anim}.jpg`}
+                      src={animFile(anim, "jpg")}
                       alt=""
                       width={52}
                       height={52}

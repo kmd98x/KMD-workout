@@ -24,7 +24,11 @@ function bridge(B, s, o = {}) {
   for (const sd of SIDES) {
     if (single && sd === "R") continue;
     if (o.frog) {
-      B.stand(sd, [fx - 0.2, 0, sg(sd) * 0.05], toeDir(sd, 70), [0, 0.5, sg(sd) * 1], 0, "flat", norm([0, 1, -sg(sd) * 0.9]));
+      // soles together, feet on their outer edge, knees fall open but stay above the floor
+      const put = (y) => B.stand(sd, [fx + 0.06, y, sg(sd) * 0.06], toeDir(sd, 60), [0, 1, sg(sd) * 0.75], 0, "flat", norm([0, 1, -sg(sd) * 0.7]));
+      put(0);
+      const low = Math.min(B.toe(sd)[1], B.heel(sd)[1], B.ball(sd)[1]);
+      if (low < 0.005) put(0.005 - low);
     } else B.stand(sd, [single ? fx - 0.02 : fx, 0, sg(sd) * (single ? 0.11 : 0.16)], toeDir(sd, 12), [0.3, 1, sg(sd) * 0.35]);
   }
   if (single) {
@@ -174,7 +178,7 @@ function sideLying(B, o = {}) {
   // bottom arm as a pillow, top hand on the floor in front
   B.arm("R", B.pt("head", [0.02, 0.12, -0.12]), [0.2, -1, 0.0].map((v, i) => (i === 1 ? -1 : v)));
   B.arm("R", add(B.headCenter(), [-0.05, -0.08, -0.02]), [1, -0.4, 0.5]);
-  B.arm("L", [B.shoulder("L")[0] - 0.1, 0.04, 0.22], [-0.5, 1, 0.3], [0, 1, 0]);
+  B.arm("L", [B.shoulder("L")[0] + 0.02, 0.045, 0.3], [-0.5, 1, 0.3], [0, 1, 0]);
 }
 def({
   id: "clamshell", title: "Clamshell", nl: "Clamshell", group: "Billen", muscles: mus("abductors,glutes"), equipment: "Lichaamsgewicht", cam: { az: 30, el: 32 },

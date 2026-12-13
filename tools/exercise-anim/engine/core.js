@@ -89,6 +89,11 @@ export const DIM = {
   lumbarBase: 0.04, lumbar: 0.2, thoracic: 0.28, shY: 0.24, shW: 0.165,
   uarm: 0.28, farm: 0.245, grip: 0.055, neck: 0.07,
 };
+// Body build: "3d" = the shaded mannequin, "line" = a slimmer, smoother figure
+// for the outline drawings (muscle shapes barely bulge, so the contour stays
+// one clean line).
+let SHAPE = "3d";
+export function setShape(s) { SHAPE = s; }
 export const STAND = DIM.thigh + DIM.shin + DIM.ankleH + DIM.hipDrop; // pelvis-centre height standing
 export const ARM = DIM.uarm + DIM.farm + DIM.grip;
 export const LEG = DIM.thigh + DIM.shin;
@@ -258,11 +263,15 @@ export class Body {
   prims(hl) {
     const P = [];
     const M = (id) => (hl[id] ? hl[id] : "skin");
-    const ell = (c, R, r, m = "skin") => P.push({ k: "ell", c, R, r, m, fit: 1 });
-    const cyl = (a, b, r1, r2, m = "skin") => P.push({ k: "cyl", a, b, r1, r2, m, fit: 1 });
+    // g = body part: the line style draws an outline where two parts overlap
+    // with a gap in depth, never where they grow into each other.
+    let G = "torso";
+    const ell = (c, R, r, m = "skin") => P.push({ k: "ell", c, R, r, m, fit: 1, g: G });
+    const cyl = (a, b, r1, r2, m = "skin") => P.push({ k: "cyl", a, b, r1, r2, m, fit: 1, g: G });
     const F = this.F;
     const fr = (name, c, r, m, Radj) => ell(this.pt(name, c), Radj ? mm(F[name].R, Radj) : F[name].R, r, m);
 
+    if (SHAPE === "line") { this.primsLine(P, M, ell, cyl, fr, hl, (g) => (G = g)); return P; }
     // pelvis
     fr("pelvis", [0, 0, 0], [0.1, 0.11, 0.165], "skin");
     for (const s of SIDES) {
@@ -288,9 +297,12 @@ export class Body {
     }
     // neck + head
     cyl(this.pt("head", [0, -0.02, 0]), this.pt("head", [0.01, 0.1, 0]), 0.045, 0.04, "skin");
+    G = "head";
     fr("head", [0.015, DIM.neck + 0.085, 0], [0.093, 0.113, 0.082], "skin");
     fr("head", [0.1, DIM.neck + 0.075, 0], [0.02, 0.026, 0.015], "skin");
-    fr("head", [-0.1, DIM.neck + 0.125, 0], [0.045, 0.042, 0.042], "hair");
+    fr("head", [0.045, DIM.neck + 0.03, 0], [0.058, 0.05, 0.062], "skin");
+    fr("head", [-0.065, DIM.neck + 0.185, 0], [0.05, 0.048, 0.048], "hair");
+    G = "torso";
 
     const delt = hl.shoulders_front || hl.shoulders_side || hl.shoulders_rear;
     const deltM = hl.shoulders_side || hl.shoulders_front || hl.shoulders_rear;
@@ -302,7 +314,9 @@ export class Body {
         const frontU = mul(A.bend, -1);
         const RU = frameYX(ud, frontU);
         const outward = mul(this.dir("thorax", [0, 0, 1]), sg(s));
+        G = "torso";
         ell(add(A.a, add(mul(outward, 0.012), mul(this.dir("thorax", [0, 1, 0]), 0.006))), frameYX(ud, frontU), [0.054, 0.06, 0.052], delt ? deltM : "skin");
+        G = "uarm" + s;
         cyl(A.a, A.m, 0.041, 0.031);
         const mid = lerp(A.a, A.m, 0.5);
         ell(add(mid, mul(RU[0], 0.016)), RU, [0.026, 0.092, 0.03], M("biceps"));
@@ -311,10 +325,12 @@ export class Body {
         const w = this.wrist(s);
         const fd = norm(sub(w, A.m));
         const RF = frameYX(fd, frontU);
+        G = "farm" + s;
         ell(lerp(A.m, w, 0.32), RF, [0.034, 0.085, 0.036], M("forearms"));
         cyl(A.m, w, 0.03, 0.021);
         const hd = A.w ? norm(sub(A.e, A.w)) : fd;
         const RH = A.palm ? frameYX(hd, A.palm) : frameYX(hd, frontU);
+        G = "hand" + s;
         ell(add(w, mul(hd, 0.045)), RH, [0.02, 0.05, 0.036]);
       }
       // leg
@@ -323,6 +339,7 @@ export class Body {
         const td = norm(sub(L.m, L.a));
         const RT = frameYX(td, L.bend);
         const inward = mul(this.left, -sg(s));
+        G = "thigh" + s;
         cyl(L.a, L.m, 0.078, 0.05);
         ell(add(lerp(L.a, L.m, 0.47), mul(RT[0], 0.028)), RT, [0.046, 0.165, 0.054], M("quadriceps"));
         ell(add(lerp(L.a, L.m, 0.45), mul(RT[0], -0.03)), RT, [0.045, 0.155, 0.05], M("hamstrings"));
@@ -331,20 +348,105 @@ export class Body {
         ell(L.m, RT, [0.05, 0.05, 0.05]);
         const sd = norm(sub(L.e, L.m));
         const RS = frameYX(sd, L.bend);
+        G = "shin" + s;
         cyl(L.m, L.e, 0.048, 0.03);
         ell(add(lerp(L.m, L.e, 0.3), mul(RS[0], -0.03)), RS, [0.043, 0.11, 0.044], M("calves"));
         ell(L.e, RS, [0.033, 0.033, 0.033]);
         const RFt = frameXY(L.f, L.u);
+        G = "foot" + s;
         ell(add(L.e, add(mul(L.f, 0.068), mul(L.u, -0.038))), RFt, [0.128, 0.034, 0.043]);
       }
     }
     return P;
   }
+  primsLine(P, M, ell, cyl, fr, hl, setG) {
+    // Same skeleton and muscle zones as prims(), slimmer and with the muscle
+    // shapes kept close to the surface, so the outline reads as one figure.
+    setG("torso");
+    fr("pelvis", [0, 0, 0], [0.098, 0.11, 0.152], "skin");
+    for (const s of SIDES) {
+      fr("pelvis", [-0.05, -0.03, sg(s) * 0.068], [0.066, 0.108, 0.072], M("glutes"));
+      fr("pelvis", [-0.008, 0.0, sg(s) * 0.112], [0.05, 0.07, 0.045], M("abductors"));
+      fr("pelvis", [0.056, -0.035, sg(s) * 0.072], [0.036, 0.06, 0.04], M("hip_flexors"));
+    }
+    fr("lumbar", [0, 0.1, 0], [0.078, 0.13, 0.106], "skin");
+    fr("lumbar", [0.054, 0.095, 0], [0.03, 0.11, 0.068], M("abs"));
+    for (const s of SIDES) {
+      fr("lumbar", [0.012, 0.09, sg(s) * 0.084], [0.048, 0.09, 0.03], M("obliques"));
+      fr("lumbar", [-0.05, 0.085, sg(s) * 0.03], [0.032, 0.1, 0.032], M("lower_back"));
+    }
+    fr("thorax", [-0.005, 0.15, 0], [0.092, 0.152, 0.124], "skin");
+    fr("thorax", [-0.008, 0.226, 0], [0.078, 0.06, 0.152], "skin");
+    fr("thorax", [-0.064, 0.165, 0], [0.032, 0.085, 0.09], M("upper_back"));
+    fr("thorax", [-0.034, 0.25, 0], [0.042, 0.046, 0.1], M("traps"));
+    for (const s of SIDES) {
+      fr("thorax", [0.056, 0.14, sg(s) * 0.056], [0.05, 0.066, 0.056], M("chest"));
+      fr("thorax", [-0.036, 0.13, sg(s) * 0.088], [0.05, 0.105, 0.045], M("lats"));
+    }
+    cyl(this.pt("head", [0, -0.03, 0]), this.pt("head", [0.008, 0.1, 0]), 0.038, 0.034, "skin");
+    setG("head");
+    fr("head", [0.015, DIM.neck + 0.088, 0], [0.088, 0.108, 0.078], "skin");
+    fr("head", [0.095, DIM.neck + 0.078, 0], [0.018, 0.024, 0.014], "skin");
+    fr("head", [0.042, DIM.neck + 0.035, 0], [0.056, 0.048, 0.058], "skin");
+    fr("head", [-0.06, DIM.neck + 0.19, 0], [0.046, 0.044, 0.046], "hair");
+
+    const delt = hl.shoulders_front || hl.shoulders_side || hl.shoulders_rear;
+    const deltM = hl.shoulders_side || hl.shoulders_front || hl.shoulders_rear;
+    for (const s of SIDES) {
+      const A = this.limb["arm" + s];
+      if (A) {
+        const ud = norm(sub(A.m, A.a));
+        const frontU = mul(A.bend, -1);
+        const RU = frameYX(ud, frontU);
+        const outward = mul(this.dir("thorax", [0, 0, 1]), sg(s));
+        setG("torso");
+        ell(add(A.a, add(mul(outward, -0.008), mul(ud, 0.016))), RU, [0.037, 0.054, 0.037], delt ? deltM : "skin");
+        setG("uarm" + s);
+        cyl(A.a, A.m, 0.035, 0.027);
+        ell(add(lerp(A.a, A.m, 0.5), mul(RU[0], 0.009)), RU, [0.024, 0.09, 0.027], M("biceps"));
+        ell(add(lerp(A.a, A.m, 0.45), mul(RU[0], -0.01)), RU, [0.026, 0.098, 0.028], M("triceps"));
+        ell(A.m, RU, [0.027, 0.027, 0.027]);
+        const w = this.wrist(s);
+        const fd = norm(sub(w, A.m));
+        const RF = frameYX(fd, frontU);
+        setG("farm" + s);
+        ell(lerp(A.m, w, 0.3), RF, [0.029, 0.08, 0.031], M("forearms"));
+        cyl(A.m, w, 0.027, 0.019);
+        const hd = A.w ? norm(sub(A.e, A.w)) : fd;
+        const RH = A.palm ? frameYX(hd, A.palm) : frameYX(hd, frontU);
+        setG("hand" + s);
+        ell(add(w, mul(hd, 0.043)), RH, [0.018, 0.047, 0.032]);
+      }
+      const L = this.limb["leg" + s];
+      if (L) {
+        const td = norm(sub(L.m, L.a));
+        const RT = frameYX(td, L.bend);
+        const inward = mul(this.left, -sg(s));
+        setG("thigh" + s);
+        cyl(L.a, L.m, 0.08, 0.046);
+        ell(add(lerp(L.a, L.m, 0.47), mul(RT[0], 0.02)), RT, [0.046, 0.17, 0.052], M("quadriceps"));
+        ell(add(lerp(L.a, L.m, 0.45), mul(RT[0], -0.022)), RT, [0.045, 0.16, 0.05], M("hamstrings"));
+        const inw = norm(sub(inward, mul(td, dot(inward, td))));
+        ell(add(lerp(L.a, L.m, 0.3), mul(inw, 0.024)), frameYX(td, inw), [0.04, 0.12, 0.036], M("adductors"));
+        ell(L.m, RT, [0.045, 0.045, 0.045]);
+        const sd = norm(sub(L.e, L.m));
+        const RS = frameYX(sd, L.bend);
+        setG("shin" + s);
+        cyl(L.m, L.e, 0.044, 0.026);
+        ell(add(lerp(L.m, L.e, 0.3), mul(RS[0], -0.016)), RS, [0.038, 0.115, 0.04], M("calves"));
+        ell(L.e, RS, [0.028, 0.028, 0.028]);
+        const RFt = frameXY(L.f, L.u);
+        setG("foot" + s);
+        ell(add(L.e, add(mul(L.f, 0.066), mul(L.u, -0.04))), RFt, [0.118, 0.03, 0.038]);
+      }
+    }
+  }
+
 }
 
 /** Points worth keeping in frame (camera fit). */
 export function bodyFitPoints(B) {
-  const pts = [B.headCenter(), B.pt("head", [0.015, DIM.neck + 0.2, 0]), B.F.pelvis.o, B.pt("thorax", [0, 0.15, 0])];
+  const pts = [B.headCenter(), B.pt("head", [0.015, DIM.neck + 0.2, 0]), B.pt("head", [-0.06, DIM.neck + 0.24, 0]), B.pt("head", [-0.11, DIM.neck + 0.19, 0]), B.F.pelvis.o, B.pt("thorax", [0, 0.15, 0])];
   for (const s of SIDES) {
     for (const p of ["arm", "leg"]) { const l = B.limb[p + s]; if (l) pts.push(l.a, l.m, l.e); }
     if (B.limb["leg" + s]) pts.push(B.toe(s), B.heel(s));
