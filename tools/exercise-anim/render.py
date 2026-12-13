@@ -10,7 +10,7 @@ import base64, functools, http.server, io, json, os, subprocess, sys, threading,
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, "out")
+OUT = os.path.join(ROOT, os.environ.get("OUTDIR", "out"))
 
 
 def serve():
@@ -42,7 +42,11 @@ async def open_page(p, port, size, fps=24):
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "favicon" not in m.text and "404" not in m.text else None)
     pal = os.environ.get("PAL", "c")
-    await pg.goto(f"http://127.0.0.1:{port}/render/index.html?size={size}&fps={fps}&pal={pal}")
+    style = os.environ.get("STYLE", "3d")
+    ink = os.environ.get("INK", "app")
+    lw = os.environ.get("LW", "1")
+    sm = os.environ.get("SM", "2.2")
+    await pg.goto(f"http://127.0.0.1:{port}/render/index.html?size={size}&fps={fps}&pal={pal}&style={style}&ink={ink}&lw={lw}&sm={sm}")
     for _ in range(200):
         if await pg.evaluate("window.ready === true"):
             break

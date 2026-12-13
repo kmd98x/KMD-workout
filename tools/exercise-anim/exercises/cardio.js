@@ -490,7 +490,8 @@ def({
   pose(t, B) {
     B.trunk({ pos: [0, 0.12, 0], pitch: -90, lumbar: [10, 0, 0], thoracic: [22, 0, 0], neck: [20, 0, 0] });
     for (const sd of SIDES) B.legFK(sd, [0.85, 0.55, sg(sd) * 0.03], 3, [0, -1, 0], null, 35);
-    for (const sd of SIDES) { const T = (v) => B.dir("thorax", v); const p = 0.07 * Math.sin(4 * Math.PI * t); B.armFK(sd, norm(add(T([-0.25 + p, -1, 0]), T([0, 0, sg(sd) * 0.3]))).map((v) => v), 3, T([1, 0, 0])); }
+    // arms long beside the body, hovering just above the mat, pumping up and down
+    for (const sd of SIDES) { const p = 0.07 * Math.sin(4 * Math.PI * t); B.armFK(sd, norm([1, 0.02 + p, sg(sd) * 0.12]), 3, [0, 1, 0]); }
     return floorMat([0.1, 0, 0], 1.9, 0.7);
   },
 });

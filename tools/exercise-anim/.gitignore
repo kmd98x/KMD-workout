@@ -2,3 +2,4 @@ node_modules/
 out/
 out-*/
 package-lock.json
+node_modules

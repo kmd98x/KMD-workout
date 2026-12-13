@@ -37,7 +37,7 @@ const PULLS = [
   ["Chin Up", "Chin-up", { w: 0.2, grip: "under", lean1: -6 }, ["Chin-up", "Chinup"], "lats,biceps|upper_back"],
   ["Chin Up (Weighted)", "Chin-up met gewicht", { w: 0.2, grip: "under", lean1: -6, weight: true }, ["Weighted Chin-up", "Weighted Chin Up"], "lats,biceps|upper_back"],
   ["Ring Pull Up", "Pull-up aan ringen", { w: 0.26, rings: true }, [], LAT],
-  ["Sternum Pull up (Gironda)", "Sternum pull-up (Gironda)", { lean1: -42, topGap: -0.05, topX: -0.2, w: 0.3 }, ["Sternum Pull Up"], "lats,upper_back|biceps,shoulders_rear"],
+  ["Sternum Pull up (Gironda)", "Sternum pull-up (Gironda)", { lean1: -36, topGap: 0.08, topX: -0.13, w: 0.3 }, ["Sternum Pull Up"], "lats,upper_back|biceps,shoulders_rear"],
 ];
 for (const [title, nl, o, aliases, m] of PULLS) {
   def({
@@ -266,7 +266,7 @@ def({ id: "bent-over-row-barbell", title: "Bent Over Row (Barbell)", nl: "Bent-o
 def({ id: "bent-over-row-dumbbell", title: "Bent Over Row (Dumbbell)", nl: "Bent-over row (dumbbells)", group: "Bovenrug", muscles: mus(ROW), equipment: "Dumbbell", cam: { az: 30, el: 8 }, pose: (t, B) => bentRow(B, repUp(t), { load: "db" }) });
 def({ id: "bent-over-row-band", title: "Bent Over Row (Band)", nl: "Bent-over row (elastiek)", group: "Bovenrug", muscles: mus(ROW), equipment: "Elastiek", cam: { az: 30, el: 8 }, pose: (t, B) => bentRow(B, repUp(t), { load: "band" }) });
 def({
-  id: "pendlay-row-barbell", title: "Pendlay Row (Barbell)", nl: "Pendlay row", group: "Bovenrug", muscles: mus("upper_back,lats|biceps,lower_back,shoulders_rear"), equipment: "Stang", cam: { az: 30, el: 8 }, aliases: ["Pendlay Row"], dur: 2.4,
+  id: "pendlay-row-barbell", title: "Pendlay Row (Barbell)", nl: "Pendlay row", group: "Bovenrug", muscles: mus("upper_back,lats|biceps,lower_back,shoulders_rear"), equipment: "Stang", cam: { az: 30, el: 8, zoom: 0.82 }, aliases: ["Pendlay Row"], dur: 2.4,
   pose(t, B) {
     const s = rep(t, { hold0: 0.18, go: 0.28, hold1: 0.06 });
     const lean = 80;
@@ -461,14 +461,18 @@ function invRow(B, s, trx) {
   const pivot = [0.9, 0.08, 0];
   const Lb = LEG + DIM.hipDrop + DIM.lumbarBase + DIM.lumbar + DIM.shY;
   const S = (th) => add(pivot, [-Lb * Math.sin(rad(th)), Lb * Math.cos(rad(th)), 0]);
-  const bar = [-0.2, 1.0, 0], anchor = [1.7, 2.5, 0];
-  let th;
+  const anchor = [1.7, 2.5, 0];
+  let th, bar = [-0.2, 1.0, 0];
   if (trx) th = mix(42, 24, s);
   else {
-    const d = mix(ARM * 0.97, 0.16, s);
-    let lo = 15, hi = 89;
-    const f = (x) => len(sub(S(x), bar)) - d;
-    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; }
+    // Body hangs UNDER the bar, heels on the floor. Bottom: arms straight up
+    // from the chest to the bar; top: chest pulled up to the bar.
+    const th0 = 66;
+    bar = add(S(th0), mul([Math.cos(rad(th0)), Math.sin(rad(th0)), 0], ARM * 0.97));
+    const thMin = (Math.atan2(pivot[0] - bar[0], bar[1] - pivot[1]) * 180) / Math.PI; // shoulders closest to the bar
+    const d = mix(ARM * 0.97, 0.17, s);
+    let lo = thMin, hi = th0; // distance to the bar grows from lo to hi
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (len(sub(S(m), bar)) < d) lo = m; else hi = m; }
     th = (lo + hi) / 2;
   }
   const u = [-Math.sin(rad(th)), Math.cos(rad(th)), 0];

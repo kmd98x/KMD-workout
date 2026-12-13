@@ -2,7 +2,7 @@
 
 import { Info, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { animationFor } from "../library/animations";
+import { animFile, animationFor } from "../library/animations";
 import { DEMO_CREDIT, demoFor } from "../library/demoArt";
 
 /** Order the frames play in: start → middle → end → middle → start … */
@@ -13,9 +13,9 @@ function prefersReducedMotion() {
 }
 
 /**
- * How the exercise is done: a looping 3D animation when there is one
- * (public/exercise-anim), otherwise the older line drawings. Renders nothing
- * if neither exists for this exercise.
+ * How the exercise is done: a looping animation when there is one
+ * (public/exercise-anim, made with tools/exercise-anim), otherwise the older
+ * line drawings. Renders nothing if neither exists for this exercise.
  */
 export function ExerciseDemo({ name }: { name: string }) {
   const anim = animationFor(name);
@@ -23,9 +23,10 @@ export function ExerciseDemo({ name }: { name: string }) {
   return <DrawingDemo name={name} />;
 }
 
-/** Looping video of the exercise. Beige = muscles doing the most work,
- * light brown = muscles that help. The tile has the video's own background
- * colour, so the video runs seamlessly into it. */
+/** Looping video of the exercise: a flat mauve figure with an ivory outline.
+ * Beige = muscles doing the most work, light brown = muscles that help. The
+ * tile has the video's own background colour, so the video runs seamlessly
+ * into it. */
 function ExerciseAnimation({ id, name }: { id: string; name: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
@@ -49,8 +50,8 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
         <video
           key={id}
           ref={video}
-          src={`/exercise-anim/${id}.mp4`}
-          poster={`/exercise-anim/${id}.jpg`}
+          src={animFile(id, "mp4")}
+          poster={animFile(id, "jpg")}
           aria-label={`Animatie van ${name}`}
           muted
           loop

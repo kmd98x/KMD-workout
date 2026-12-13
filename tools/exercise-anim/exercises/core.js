@@ -86,7 +86,7 @@ def({
   },
 });
 def({
-  id: "toe-touch", title: "Toe Touch", nl: "Toe touch", group: "Core", muscles: mus("abs"), equipment: "Lichaamsgewicht", cam: { az: 25, el: 12 }, aliases: ["Toe Touches"],
+  id: "toe-touch", title: "Toe Touch", nl: "Toe touch", group: "Core", muscles: mus("abs"), equipment: "Lichaamsgewicht", cam: { az: 25, el: 12, zoom: 0.85 }, aliases: ["Toe Touches"],
   pose(t, B) {
     const s = repUp(t);
     supine(B, { lumbar: 14 * s, thoracic: 30 * s, neck: 10 + 12 * s });
@@ -430,16 +430,16 @@ def({
   pose(t, B) {
     const s = repDown(t);
     const kneeP = [-0.35, 0.06, 0];
-    const wx = mix(0.12, 0.85, s);
     const ang = mix(32, 72, s); // thigh angle from vertical, leaning forward
     const d = [Math.sin(rad(ang)), Math.cos(rad(ang)), 0];
     const hip = add(kneeP, mul(d, DIM.thigh));
-    const wheel = [wx, 0.1, 0];
-    // torso from the hip toward the hands/wheel
-    const sh0 = add(hip, mul(d, 0.48));
-    B.trunk({ pos: add(hip, mul(d, DIM.hipDrop)), pitch: mix(80, 82, s), lumbar: [mix(18, 4, s), 0, 0], thoracic: [mix(14, 4, s), 0, 0], neck: [-20, 0, 0] });
+    B.trunk({ pos: add(hip, mul(d, DIM.hipDrop)), pitch: mix(58, 84, s), lumbar: [mix(14, 4, s), 0, 0], thoracic: [mix(10, 4, s), 0, 0], neck: [-20, 0, 0] });
+    // wheel on the floor at (almost) straight arms' length in front of the shoulders
+    const sh = lerp(B.shoulder("L"), B.shoulder("R"), 0.5);
+    const reach = ARM * 0.95, dy = Math.max(0, sh[1] - 0.1);
+    const wheel = [sh[0] + Math.sqrt(Math.max(0, reach * reach - dy * dy)), 0.1, 0];
     for (const sd of SIDES) B.leg(sd, [kneeP[0] - DIM.shin, 0.04, sg(sd) * 0.1], [0.2, -1, 0], { f: [-1, 0, 0], u: [0, -1, 0] });
-    for (const sd of SIDES) B.arm(sd, add(wheel, [0, 0, sg(sd) * 0.09]), [-1, 0, sg(sd) * 0.2]);
+    for (const sd of SIDES) B.arm(sd, add(wheel, [0, 0, sg(sd) * 0.09]), [-0.3, 1, sg(sd) * 0.3]);
     return [cyl(add(wheel, [0, 0, -0.04]), add(wheel, [0, 0, 0.04]), 0.1, 0.1, "rubber"), cyl(add(wheel, [0, 0, -0.14]), add(wheel, [0, 0, 0.14]), 0.016, 0.016, "steel"), ...floorMat([0, 0, 0], 1.9, 0.6)];
   },
 });
