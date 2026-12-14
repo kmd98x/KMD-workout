@@ -8,6 +8,7 @@ import { startOfWeek } from "@/shared/lib/date";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { FolderEditorSheet } from "../editors/FolderEditorSheet";
 import { RoutineEditorSheet } from "../editors/RoutineEditorSheet";
+import { childFolders } from "../lib/folders";
 import { FolderRow } from "./FolderRow";
 import { GreetingHeader } from "./GreetingHeader";
 import { QuickStartButton } from "./QuickStartButton";
@@ -71,12 +72,8 @@ export function WorkoutHome({
             + Nieuw schema
           </button>
 
-          {data.folders.map((f) => (
-            <FolderRow
-              key={f._id}
-              folder={f}
-              routines={data.routines.filter((r) => r.folderId === f._id)}
-            />
+          {childFolders(data.folders, undefined).map((f) => (
+            <FolderRow key={f._id} folder={f} folders={data.folders} routines={data.routines} />
           ))}
 
           {data.routines.length === 0 && data.folders.length === 0 ? (

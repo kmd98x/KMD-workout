@@ -13,11 +13,15 @@ import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { SetBlock, type DraftExercise } from "@/shared/ui/SetBlock";
 import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
+import { folderPath, foldersInOrder } from "../lib/folders";
 
 type RoutineDraft = {
   id?: Id<"routines">;
   name: string;
   folderName: string;
+  /** Set when an existing folder is picked from the list (also one inside
+   * another folder); typing clears it, so the typed name is used. */
+  folderId?: Id<"folders">;
   exercises: DraftExercise[];
 };
 
@@ -49,16 +53,18 @@ export function RoutineEditorSheet({
   const [goal, setGoal] = useState<GoalId | null>(null);
   const [hints, setHints] = useState<Record<string, string>>({});
   const [folderMenuOpen, setFolderMenuOpen] = useState(false);
-  const folderMatches = (data?.folders ?? []).filter((f) =>
-    f.name.toLowerCase().includes(draft.folderName.trim().toLowerCase())
+  const folderMatches = foldersInOrder(data?.folders ?? []).filter((f) =>
+    f.path.toLowerCase().includes(draft.folderName.trim().toLowerCase())
   );
 
   // The routine's folder is stored as an id; resolve it to a name for the
   // free-text combobox once the folders list has loaded.
   useEffect(() => {
     if (!existing?.folderId || !data) return;
-    const folder = data.folders.find((f) => f._id === existing.folderId);
-    if (folder) setDraft((d) => ({ ...d, folderName: folder.name }));
+    const folderId = existing.folderId;
+    if (data.folders.some((f) => f._id === folderId)) {
+      setDraft((d) => ({ ...d, folderName: folderPath(data.folders, folderId), folderId }));
+    }
   }, [existing?.folderId, data]);
 
   function updateExercise(index: number, next: DraftExercise) {
@@ -188,12 +194,14 @@ export function RoutineEditorSheet({
         id: draft.id,
         name: draft.name,
         folderName: draft.folderName,
+        folderId: draft.folderId,
         exercises: draft.exercises,
       });
     } else {
       await createRoutine({
         name: draft.name,
         folderName: draft.folderName,
+        folderId: draft.folderId,
         exercises: draft.exercises,
       });
     }
@@ -223,7 +231,7 @@ export function RoutineEditorSheet({
         <input
           placeholder="bijv. Push Pull Legs — nieuwe of bestaande map"
           value={draft.folderName}
-          onChange={(e) => setDraft((d) => ({ ...d, folderName: e.target.value }))}
+          onChange={(e) => setDraft((d) => ({ ...d, folderName: e.target.value, folderId: undefined }))}
           onFocus={() => setFolderMenuOpen(true)}
           onBlur={() => setTimeout(() => setFolderMenuOpen(false), 150)}
           className="w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
@@ -232,15 +240,15 @@ export function RoutineEditorSheet({
           <div className="absolute z-10 mt-1.5 max-h-48 w-full overflow-y-auto rounded-[6px] bg-[#3c1d2a] shadow-lg">
             {folderMatches.map((f) => (
               <button
-                key={f._id}
+                key={f.id}
                 type="button"
                 onClick={() => {
-                  setDraft((d) => ({ ...d, folderName: f.name }));
+                  setDraft((d) => ({ ...d, folderName: f.path, folderId: f.id }));
                   setFolderMenuOpen(false);
                 }}
                 className="block w-full px-3.5 py-2.5 text-left text-[14px] text-ink hover:bg-surface-2"
               >
-                {f.name}
+                {f.path}
               </button>
             ))}
           </div>
