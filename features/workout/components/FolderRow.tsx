@@ -6,6 +6,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { FolderEditorSheet } from "../editors/FolderEditorSheet";
 import { childFolders, folderAndDescendants } from "../lib/folders";
+import { useDragMove } from "./DragMove";
 import { RoutineCard } from "./RoutineCard";
 
 /** A folder with its schemas and, inside it, its own folders (folders in
@@ -30,11 +31,22 @@ export function FolderRow({
   const own = routines.filter((r) => r.folderId === folder._id);
   const all = folderAndDescendants(folders, folder._id);
   const total = routines.filter((r) => r.folderId && all.has(r.folderId)).length;
+  const { dragging, over, handle } = useDragMove();
+  const lifted = dragging?.kind === "folder" && dragging.folder._id === folder._id;
+  const target = over === folder._id;
 
   return (
-    <div className="mb-3 overflow-hidden rounded-[6px] border border-transparent">
+    <div
+      data-drop={folder._id}
+      className={`mb-3 overflow-hidden rounded-[6px] border border-transparent transition-colors ${
+        target ? "bg-blue-dim" : ""
+      } ${lifted ? "opacity-40" : ""}`}
+    >
       <div
-        className="flex cursor-pointer items-center gap-2.5 bg-surface-2 px-3.5 py-3"
+        {...handle({ kind: "folder", folder })}
+        className={`flex cursor-pointer items-center gap-2.5 px-3.5 py-3 transition-colors select-none [-webkit-touch-callout:none] ${
+          target ? "bg-blue-dim" : "bg-surface-2"
+        }`}
         onClick={() => updateFolder({ id: folder._id, collapsed: open })}
       >
         <span
