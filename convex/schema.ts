@@ -282,4 +282,30 @@ export default defineSchema({
     userId: v.id("users"),
     ...nutrientFields,
   }).index("by_user", ["userId"]),
+
+  // --- progress photos (before/after). Only reachable after entering a
+  // personal PIN: photoLock holds its salted hash, photoUnlocks the short-
+  // lived keys handed out after a correct PIN (only their hash is kept). ---
+  progressPhotos: defineTable({
+    userId: v.id("users"),
+    storageId: v.id("_storage"),
+    takenAt: v.number(), // ms, the day the photo was taken
+    pose: v.optional(v.union(v.literal("front"), v.literal("side"), v.literal("back"))),
+  }).index("by_user_takenAt", ["userId", "takenAt"]),
+
+  photoLock: defineTable({
+    userId: v.id("users"),
+    salt: v.string(),
+    pinHash: v.string(),
+    failedAttempts: v.number(),
+    lockedUntil: v.optional(v.number()),
+  }).index("by_user", ["userId"]),
+
+  photoUnlocks: defineTable({
+    userId: v.id("users"),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_user", ["userId"]),
 });
