@@ -77,8 +77,8 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
 
       {showInfo && (
         <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-info px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
-          <span className="font-medium text-anim-m1">Licht beige</span>: deze spieren doen het meeste werk.{" "}
-          <span className="font-medium text-anim-m2">Lichtbruin</span>: deze helpen mee. Tik op de animatie om te pauzeren.
+          <span className="font-medium text-anim-m1">Licht goud</span>: deze spieren doen het meeste werk.{" "}
+          <span className="font-medium text-anim-m2">Brons</span>: deze helpen mee. Tik op de animatie om te pauzeren.
         </p>
       )}
     </div>

@@ -1,30 +1,30 @@
 @import "tailwindcss";
 
 @theme {
-  /* Donker bordeaux met goud: the bordeaux of before, darker and a touch
-     browner, translucent ivory panels on top, warm ivory text and a soft
-     gold accent (buttons, active states). All solid colours live here, so a
-     new palette only needs this block (and themeColor in layout/manifest,
-     and INK in tools/exercise-anim). */
-  --color-page: #1f0b10;
-  --color-bg: #170709;
-  --color-surface: rgba(230, 214, 200, 0.05);
-  --color-surface-2: rgba(230, 214, 200, 0.09);
-  --color-line: rgba(230, 214, 200, 0.12);
+  /* Zwart en goud: a flat satin-black page, slightly lighter panels on top,
+     warm white text and antique gold as the accent (buttons, active
+     states). All solid colours live here, so a new palette only needs this
+     block (and themeColor in layout/manifest, and INK in
+     tools/exercise-anim). */
+  --color-page: #0b0b0c;
+  --color-bg: #070708;
+  --color-surface: rgba(240, 232, 220, 0.045);
+  --color-surface-2: rgba(240, 232, 220, 0.08);
+  --color-line: rgba(240, 232, 220, 0.11);
   /* Solid versions for things that float or overlap (never see-through).
      tile = a panel on the page. */
-  --color-tile: #291519;
-  --color-float: #352023;
-  --color-dialog: #331d20;
-  --color-dialog-2: #44292b;
-  --color-info: #3a2225;
-  --color-chip: rgba(23, 7, 9, 0.88);
-  --color-blue: #d5b98b;
-  --color-blue-dim: rgba(213, 185, 139, 0.14);
-  --color-green: #d5b98b;
+  --color-tile: #171718;
+  --color-float: #222122;
+  --color-dialog: #1f1e1f;
+  --color-dialog-2: #2d2b2b;
+  --color-info: #252425;
+  --color-chip: rgba(7, 7, 8, 0.88);
+  --color-blue: #c9a55f;
+  --color-blue-dim: rgba(201, 165, 95, 0.14);
+  --color-green: #c9a55f;
   --color-danger: #e8a08c;
   --color-orange: #e2b48f;
-  --color-gold: #d5b98b;
+  --color-gold: #c9a55f;
   /* Champagne gold, only for records (trophy, the record set, the notice). */
   --color-champagne: #e6c68c;
   --color-champagne-dim: rgba(214, 182, 126, 0.15);
@@ -32,48 +32,49 @@
   --color-fit-good: #a9bf98;
   --color-fit-mid: #d8c07e;
   --color-fit-low: #d99a73;
-  --color-fit-none: rgba(230, 214, 200, 0.28);
-  --color-beige: #d5b98b;
+  --color-fit-none: rgba(240, 232, 220, 0.25);
+  --color-beige: #c9a55f;
   /* Text on the accent colour. */
-  --color-wine: #1f0b10;
-  --color-nav: #2a1519;
-  --color-nav-ink: #a89488;
-  --color-ink: #e8ddd2;
-  --color-muted: #bdaca2;
-  --color-muted-2: #9f8c83;
-  --color-thumb: #bdaca2;
+  --color-wine: #0b0b0c;
+  --color-nav: #161617;
+  --color-nav-ink: #9d978e;
+  --color-ink: #ece7df;
+  --color-muted: #b0aba3;
+  --color-muted-2: #8c877f;
+  --color-thumb: #b0aba3;
   /* Worked muscles on the body figures, and the two muscle colours in the
-     animations (tools/exercise-anim INK "fill"). */
-  --color-muscle: #d9c5b2;
-  --color-anim-m1: #ead5bf;
-  --color-anim-m2: #c4a496;
+     animations (tools/exercise-anim INK "noir"). */
+  --color-muscle: #d6b77c;
+  --color-anim-m1: #e6cc98;
+  --color-anim-m2: #a88d66;
   --radius-card: 6px;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* PREVIEW ONLY (remove before going live): the browner second version. */
+/* PREVIEW ONLY (remove before going live): warmer black, champagne gold. */
 html[data-palette="b"] {
-  --color-page: #190d0b;
-  --color-bg: #120807;
-  --color-tile: #231714;
-  --color-float: #30201b;
-  --color-dialog: #2e1e1a;
-  --color-dialog-2: #3e2a24;
-  --color-info: #33221d;
-  --color-chip: rgba(18, 8, 7, 0.88);
-  --color-blue: #d2ae72;
-  --color-blue-dim: rgba(210, 174, 114, 0.14);
-  --color-green: #d2ae72;
-  --color-gold: #d2ae72;
-  --color-beige: #d2ae72;
-  --color-wine: #190d0b;
-  --color-nav: #251713;
-  --color-nav-ink: #a69385;
-  --color-ink: #e9ded2;
-  --color-muted: #bcab9f;
-  --color-muted-2: #9c8a7e;
-  --color-thumb: #bcab9f;
+  --color-page: #100e0c;
+  --color-bg: #0b0a08;
+  --color-surface: rgba(240, 225, 200, 0.05);
+  --color-tile: #1b1815;
+  --color-float: #26221e;
+  --color-dialog: #23201c;
+  --color-dialog-2: #322d28;
+  --color-info: #29251f;
+  --color-chip: rgba(11, 10, 8, 0.88);
+  --color-blue: #dcc28f;
+  --color-blue-dim: rgba(220, 194, 143, 0.14);
+  --color-green: #dcc28f;
+  --color-gold: #dcc28f;
+  --color-beige: #dcc28f;
+  --color-wine: #100e0c;
+  --color-nav: #1a1714;
+  --color-nav-ink: #a39a8e;
+  --color-ink: #eee6da;
+  --color-muted: #b7ada0;
+  --color-muted-2: #938a7e;
+  --color-thumb: #b7ada0;
 }
 
 html,

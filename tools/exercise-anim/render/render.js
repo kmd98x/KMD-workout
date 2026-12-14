@@ -116,6 +116,9 @@ const INKS = {
   // the same filled figure on a darker, browner bordeaux: darker than every
   // tile of that palette, so the app can blend it away (mix-blend lighten)
   filldark: { bg: "#1a0a0c", fill: "#82606a", line: "#e6dad0", m1: "#ead5bf", m2: "#b8978a", eq: "#4a2a37", mat: "#3a1b28" },
+  // black and gold: warm grey figure, gold working muscles, near-black
+  // background that blends away on every tile of that palette
+  noir: { bg: "#080808", fill: "#6c635b", line: "#ece6dc", m1: "#e6cc98", m2: "#a88d66", eq: "#2a2724", mat: "#1d1b19" },
   // filled figure for the navy palette: slate-blue body, white working muscles.
   // The background is darker than every navy tile, so the app can blend it
   // away (mix-blend-mode: lighten).
