@@ -24,12 +24,15 @@ import { CARDIO, muscleLabel, nl } from "../library/library";
 import { BodyMap } from "./BodyMap";
 import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseThumb } from "./ExerciseThumb";
+import { Alternatives, ExerciseFacts, GoalSuitability, TrainingParams } from "./ExerciseInsights";
 import { AppHeader } from "@/shared/ui/AppHeader";
+import { useSheet } from "@/shared/ui/SheetHost";
 
-type Tab = "summary" | "history";
+type Tab = "summary" | "history" | "info";
 const TABS: { id: Tab; label: string }[] = [
   { id: "summary", label: "Overzicht" },
   { id: "history", label: "Geschiedenis" },
+  { id: "info", label: "Meer info" },
 ];
 
 /** How many past sessions of one exercise the page looks at. */
@@ -47,6 +50,11 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
   const customExercises = useQuery(api.exercises.listCustomExercises) ?? [];
   const customByName = Object.fromEntries(customExercises.map((c) => [c.name, { primaryMuscle: c.primaryMuscle }]));
   const isCardio = CARDIO.includes(name);
+  const { push, pop } = useSheet();
+  const openExercise = (n: string) => {
+    if (onBack) push(`exercise-detail-${n}`, <ExerciseDetailTabs name={n} onBack={pop} />);
+    else router.push(`/exercises/${encodeURIComponent(n)}`);
+  };
 
   return (
     <div className={onBack ? "px-4 pt-3 pb-6" : "pt-2"}>
@@ -66,7 +74,7 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
       </div>
 
       <div className="mb-9">
-        <Segmented label="Oefening" options={TABS} value={tab} onChange={setTab} />
+        <Segmented label="Oefening" options={isCardio ? TABS.filter((t) => t.id !== "info") : TABS} value={tab} onChange={setTab} />
       </div>
 
       {tab === "summary" &&
@@ -84,6 +92,20 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
           </div>
         ))}
       {tab === "history" && <HistoryTab matches={history?.matches} />}
+      {tab === "info" && !isCardio && (
+        // What the exercise is and how to start with it: from the exercise
+        // catalog, kept apart from the user's own records on "Overzicht".
+        <div className="md:grid md:grid-cols-2 md:items-start md:gap-6">
+          <div>
+            <ExerciseFacts name={name} />
+            <GoalSuitability key={`g-${name}`} name={name} />
+          </div>
+          <div>
+            <TrainingParams key={`p-${name}`} name={name} />
+            <Alternatives name={name} onOpen={openExercise} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -51,12 +51,14 @@ export function parseDateInputValue(value: string): number {
 }
 
 /** "12:34" or "1:02:34" for durations at or past an hour. */
+/** A duration in words, the way Martina reads it: "45 min", "1 uur 15 min",
+ * "2 uur"; under a minute "< 1 min". */
 export function formatDuration(totalSeconds: number): string {
   const sec = Math.max(0, Math.round(totalSeconds));
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
-  const s = sec % 60;
-  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  if (h === 0) return m === 0 ? "< 1 min" : `${m} min`;
+  return m === 0 ? `${h} uur` : `${h} uur ${m} min`;
 }
 
 const DAY_NAMES = ["zo", "ma", "di", "wo", "do", "vr", "za"];

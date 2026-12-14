@@ -1,4 +1,6 @@
+import { catalogEntry } from "./catalog";
 import { EXDATA } from "./exData";
+import { REGION_NL, moveNl } from "./labels";
 
 export type ExerciseInfo = {
   /** Primary muscle ids. */
@@ -40,6 +42,18 @@ export function exInfo(
   const custom = customExercisesByName[name];
   if (custom) {
     return { p: [custom.primaryMuscle], s: [], region: "Custom", mv: "—", t: "—" };
+  }
+  // Exercises from the extended catalog. Checked after the user's own
+  // exercises, so an own exercise always keeps the muscle the user chose.
+  const cat = catalogEntry(name);
+  if (cat && cat.p) {
+    return {
+      p: cat.p,
+      s: cat.s ?? [],
+      region: REGION_NL[cat.r] ?? cat.r,
+      mv: moveNl(cat.m),
+      t: cat.t === "compound" || cat.t === "isolation" ? cat.t : "—",
+    };
   }
   return null;
 }

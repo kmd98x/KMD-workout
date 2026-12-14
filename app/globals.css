@@ -13,6 +13,14 @@
   --color-danger: #e8a08c;
   --color-orange: #e2b48f;
   --color-gold: #d9c5b2;
+  /* Champagne gold, only for records (trophy, the record set, the notice). */
+  --color-champagne: #e2c48e;
+  --color-champagne-dim: rgba(214, 182, 126, 0.15);
+  /* Training-goal suitability bars: quiet green, yellow and orange. */
+  --color-fit-good: #a9bf98;
+  --color-fit-mid: #d8c07e;
+  --color-fit-low: #d99a73;
+  --color-fit-none: rgba(230, 214, 200, 0.3);
   --color-beige: #d9c5b2;
   --color-wine: #1e0710;
   --color-nav: #2a1820;
@@ -61,11 +69,59 @@ body {
   }
 }
 .record-notice {
-  animation: record-notice 3.4s ease both;
+  animation: record-notice 4.2s ease both;
+}
+
+/* Confetti for a new record: gold ribbons and flakes that drift down from
+   the top for two to three seconds, swaying and twisting as they fall. */
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -70px, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--confetti-x), var(--confetti-y), 0) rotate(var(--confetti-r));
+  }
+}
+@keyframes confetti-sway {
+  0%,
+  100% {
+    transform: translateX(-6px) rotateY(0deg);
+  }
+  50% {
+    transform: translateX(6px) rotateY(160deg);
+  }
+}
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  animation: confetti-fall var(--confetti-t) cubic-bezier(0.25, 0.5, 0.45, 1) var(--confetti-d) both;
+}
+.confetti-sway {
+  animation: confetti-sway var(--confetti-sway) ease-in-out infinite;
+}
+/* Wrong PIN: the dots shake once. */
+@keyframes pin-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .record-notice {
     animation-timing-function: step-end;
+  }
+  .confetti-piece {
+    display: none;
+  }
+  .pin-shake {
+    animation: none !important;
   }
 }
 

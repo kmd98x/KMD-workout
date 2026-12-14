@@ -6,10 +6,11 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
 import { CheckIcon, ClockIcon } from "./icons";
+import { Confetti } from "./Confetti";
 import { SwipeToDelete } from "./SwipeToDelete";
 
 /** How long the "Nieuw record" notice stays (matches the CSS animation). */
-const RECORD_NOTICE_MS = 3400;
+const RECORD_NOTICE_MS = 4200;
 
 export type DraftSet = {
   weight?: string;
@@ -166,7 +167,14 @@ export const SetBlock = forwardRef<
   // only makes sense once there's history to show — live logging and
   // editing a past session, not the routine editor's target sets.
   const showPrevious = mode === "log" && !exercise.cardio && previousSets !== undefined;
-  const setCols = showPrevious ? "grid-cols-[24px_1fr_1fr_1fr_32px]" : "grid-cols-[24px_1fr_1fr_32px]";
+  // A routine (template) has no tick column: the kg and reps boxes take the
+  // full width instead of leaving an empty space on the right.
+  const setCols = showPrevious
+    ? "grid-cols-[24px_1fr_1fr_1fr_32px]"
+    : mode === "log"
+      ? "grid-cols-[24px_1fr_1fr_32px]"
+      : "grid-cols-[24px_1fr_1fr]";
+  const cardioCols = mode === "log" ? "grid-cols-[24px_1fr_32px]" : "grid-cols-[24px_1fr]";
 
   return (
     <div
@@ -217,17 +225,23 @@ export const SetBlock = forwardRef<
 
       {recordNotice &&
         createPortal(
-          <div
-            key={recordNotice.n}
-            role="status"
-            className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+14px)] z-[200] flex justify-center px-6"
-          >
-            <div className="record-notice flex max-w-full items-center gap-2.5 rounded-[6px] bg-[rgba(64,30,44,0.97)] py-3 pr-5 pl-4 text-[13px] text-ink shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur">
-              <Trophy className="h-4 w-4 shrink-0 text-beige" strokeWidth={1.6} />
-              <span className="truncate">
-                Nieuw record bij {exercise.name}:{" "}
-                <span className="tabular-nums">{formatKg(recordNotice.kg)} kg</span>
-              </span>
+          <div key={recordNotice.n}>
+            <Confetti />
+            <div
+              role="status"
+              className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+14px)] z-[200] flex justify-center px-6"
+            >
+              <div className="record-notice flex max-w-full items-center gap-3.5 rounded-[6px] bg-[#3c1d2a] py-3.5 pr-6 pl-3.5 text-ink shadow-[0_14px_36px_rgba(0,0,0,0.55)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-champagne-dim">
+                  <Trophy className="h-5 w-5 text-champagne" strokeWidth={1.7} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-semibold text-champagne">Nieuw record!</span>
+                  <span className="block truncate text-[13.5px] text-ink">
+                    {exercise.name} · <span className="tabular-nums">{formatKg(recordNotice.kg)} kg</span>
+                  </span>
+                </span>
+              </div>
             </div>
           </div>,
           document.body
@@ -249,15 +263,15 @@ export const SetBlock = forwardRef<
 
       {!collapsed && (exercise.cardio ? (
         <>
-          <div className="mb-1.5 grid grid-cols-[24px_1fr_32px] gap-2 px-0.5 text-[11.5px] font-medium text-muted-2">
+          <div className={`mb-1.5 grid ${cardioCols} gap-2 px-0.5 text-[11.5px] font-medium text-muted-2`}>
             <span className="text-center">Set</span>
             <span className="text-center">Minuten</span>
-            <span />
+            {mode === "log" && <span />}
           </div>
           {exercise.sets.map((s, i) => (
             <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-[6px]">
               <div
-                className="grid grid-cols-[24px_1fr_32px] items-center gap-2 rounded-[6px] bg-surface px-1.5 py-1.5"
+                className={`grid ${cardioCols} items-center gap-2 rounded-[6px] bg-surface px-1.5 py-1.5`}
               >
                 <div className="text-center text-xs font-semibold text-muted-2">
                   {i + 1}
@@ -283,9 +297,7 @@ export const SetBlock = forwardRef<
                   >
                     <CheckIcon />
                   </button>
-                ) : (
-                  <span />
-                )}
+                ) : null}
               </div>
             </SwipeToDelete>
           ))}
@@ -309,7 +321,7 @@ export const SetBlock = forwardRef<
             {showPrevious && <span className="text-center">Vorige</span>}
             <span className="text-center">{assisted ? "−kg" : "kg"}</span>
             <span className="text-center">Herh.</span>
-            <span />
+            {mode === "log" && <span />}
           </div>
           {exercise.sets.map((s, i) => {
             const prevS = previousSets?.[i];
@@ -317,9 +329,9 @@ export const SetBlock = forwardRef<
             return (
               <SwipeToDelete key={i} onDelete={() => removeSet(i)} className="mb-1.5 rounded-[6px]">
                 <div
-                  className={`grid ${setCols} items-center gap-2 rounded-[6px] bg-surface px-1.5 py-1.5 ${
-                    s.warmup ? "opacity-60" : ""
-                  }`}
+                  className={`grid ${setCols} items-center gap-2 rounded-[6px] px-1.5 py-1.5 ${
+                    isRecord ? "bg-champagne-dim" : "bg-surface"
+                  } ${s.warmup ? "opacity-60" : ""}`}
                 >
                   <button
                     type="button"
@@ -336,7 +348,7 @@ export const SetBlock = forwardRef<
                     {s.warmup ? (
                       "W"
                     ) : isRecord ? (
-                      <Trophy className="mx-auto h-4 w-4 text-gold" strokeWidth={1.8} />
+                      <Trophy className="mx-auto h-4 w-4 text-champagne" strokeWidth={1.8} />
                     ) : (
                       workingSetNumber[i]
                     )}
@@ -378,9 +390,7 @@ export const SetBlock = forwardRef<
                     >
                       <CheckIcon />
                     </button>
-                  ) : (
-                    <span />
-                  )}
+                  ) : null}
                 </div>
               </SwipeToDelete>
             );

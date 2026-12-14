@@ -92,7 +92,7 @@ export function WorkoutHome({
                     Mijn schema&apos;s
                   </div>
                 )}
-                <div className="lg:grid lg:grid-cols-2 lg:gap-3">
+                <div>
                   {ungrouped.map((r) => (
                     <RoutineCard key={r._id} routine={r} />
                   ))}

@@ -43,14 +43,20 @@ export function ProgressScreen() {
 
       {tab === "overview" && <Overview />}
       {tab === "strength" && (
-        <>
-          <StrengthPerExerciseChart />
-          <h2 className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">Deze week en vorige week</h2>
-          <TrendsTab />
-          <div className="mt-10">
+        // Phone: one column. Wider screen: the two charts side by side on top,
+        // the week comparison under them.
+        <div className="md:grid md:grid-cols-2 md:gap-x-6">
+          <div className="md:col-start-1 md:row-start-1">
+            <StrengthPerExerciseChart />
+          </div>
+          <div className="md:col-span-2 md:row-start-2">
+            <h2 className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">Deze week en vorige week</h2>
+            <TrendsTab />
+          </div>
+          <div className="mt-10 md:col-start-2 md:row-start-1 md:mt-0">
             <RhythmChart />
           </div>
-        </>
+        </div>
       )}
       {tab === "muscles" && (
         <>
