@@ -16,21 +16,22 @@ import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { useActiveWorkout } from "../context/ActiveWorkoutContext";
 import { IDLE_LIMIT_MS, clearWorkoutDraft, saveWorkoutDraft } from "../lib/workoutDraft";
+import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
 import { ElapsedTimer } from "./ElapsedTimer";
 import { WorkoutSummaryScreen } from "./WorkoutSummaryScreen";
 
 function hasValue(s: DraftSet): boolean {
-  return Boolean(s.reps || s.weight || s.min);
+  return Boolean(s.reps || s.weight || s.sec || s.min);
 }
 
 /** A checked-off set (so it's meant to be done) that's still missing its
- * weight or rep count — a checked box with half-typed data is more likely a
+ * weight or rep count (or, for an exercise done on time, its seconds) — a checked box with half-typed data is more likely a
  * stray tap than an intentional bodyweight/no-load set, so this is flagged
  * regardless of how many other sets are checked. Cardio sets have no
  * weight/reps concept, and warm-ups aren't always logged with exact
  * numbers, so neither is held to this. */
 function hasIncompleteData(ex: DraftExercise, s: DraftSet): boolean {
-  return hasValue(s) && Boolean(s.done) && !ex.cardio && !s.warmup && (!s.reps || !s.weight);
+  return hasValue(s) && Boolean(s.done) && !ex.cardio && !s.warmup && (ex.timed ? !s.sec : !s.reps || !s.weight);
 }
 
 export function ActiveStrengthScreen({
@@ -168,10 +169,9 @@ export function ActiveStrengthScreen({
       "exercise-picker",
       <ExercisePickerSheet
         onPick={({ name, cardio }) => {
-          const sets: DraftSet[] = cardio
-            ? [{ min: "", done: false }]
-            : [{ weight: "", reps: "", done: false }];
-          setExercises((exs) => [...exs, { name, cardio, sets }]);
+          const timed = !cardio && timedByDefault(name);
+          const sets: DraftSet[] = [blankSet(cardio, timed, true)];
+          setExercises((exs) => [...exs, { name, cardio, ...(timed ? { timed } : {}), sets }]);
         }}
       />
     );
@@ -230,6 +230,8 @@ export function ActiveStrengthScreen({
         if (s.warmup) return;
         if (ex.cardio) {
           if ((Number(s.min) || 0) > 0) setCount++;
+        } else if (ex.timed) {
+          if ((Number(s.sec) || 0) > 0) setCount++;
         } else {
           const reps = Number(s.reps) || 0;
           const w = Number(s.weight) || 0;
