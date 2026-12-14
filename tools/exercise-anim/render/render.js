@@ -113,6 +113,10 @@ const INKS = {
   fill: { bg: "#301420", fill: "#82606a", line: "#e6dad0", m1: "#ead5bf", m2: "#b8978a", eq: "#4a2a37", mat: "#3a1b28" },
   // filled figure on the app's bordeaux: ivory body, caramel working muscles
   fill2: { bg: "#301420", fill: "#e6dad0", line: "#301420", m1: "#c39c84", m2: "#d6bead", eq: "#9c8682", mat: "#3a1b28" },
+  // filled figure for the navy palette: slate-blue body, white working muscles.
+  // The background is darker than every navy tile, so the app can blend it
+  // away (mix-blend-mode: lighten).
+  navy: { bg: "#0b1530", fill: "#56688f", line: "#f5f5f5", m1: "#f5f5f5", m2: "#a9b8d6", eq: "#1f2e56", mat: "#16224a" },
 };
 const INK = INKS[q.get("ink") || "app"];
 const SS = 2;
