@@ -59,7 +59,7 @@ export default function RootLayout({
 						<SheetHost>
 							<ActiveWorkoutProvider>
 								<WorkoutDraftRestorer />
-								<div className="mx-auto w-full max-w-130 px-5 pt-5 pb-36 md:max-w-180 lg:max-w-250 xl:max-w-280">
+								<div className="mx-auto w-full max-w-130 px-5 pt-5 pb-36 md:max-w-190 md:px-8 lg:max-w-220">
 									{children}
 								</div>
 								<BottomNav />

@@ -58,7 +58,7 @@ export function FolderRow({
               {folder.name}&rdquo;.
             </div>
           ) : (
-            <div className="lg:grid lg:grid-cols-2 lg:gap-3">
+            <div>
               {routines.map((r) => (
                 <RoutineCard key={r._id} routine={r} />
               ))}
