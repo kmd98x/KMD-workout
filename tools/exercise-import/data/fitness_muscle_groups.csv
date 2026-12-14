@@ -1,0 +1,33 @@
+﻿name_en,name_nl,muscles,exercise_count,status
+Shoulders,Schouders,Anterior deltoid | Lateral deltoid | Posterior deltoid,45,included
+Rotator cuff,Rotator cuff,Supraspinatus | Infraspinatus | Teres minor | Subscapularis,16,included
+Chest,Borst,Pectoralis major (clavicular fibers) | Pectoralis major (sternocostal fibers) | Pectoralis major (abdominal fibers) | Pectoralis minor | Subclavius,49,included
+Back,Rug,"Latissimus dorsi | Teres major | Rhomboid major | Rhomboid minor | Erector spinae (iliocostalis, longissimus, spinalis) | Multifidus | Rotatores | Semispinalis | Interspinales | Intertransversarii",62,included
+Traps,Trapezius,Upper trapezius | Middle trapezius | Lower trapezius,29,included
+Scapular muscles,Schouderbladspieren,Serratus anterior | Levator scapulae | Pectoralis minor | Subclavius,15,included
+Biceps,Biceps en elleboogbuigers,Biceps brachii long head | Biceps brachii short head | Brachialis | Brachioradialis | Coracobrachialis (shoulder flexion/adduction; not elbow flexion),34,included
+Triceps,Triceps,Triceps brachii long head | Triceps brachii lateral head | Triceps brachii medial head | Anconeus,32,included
+Forearms,Onderarmen,Flexor carpi radialis | Flexor carpi ulnaris | Flexor digitorum superficialis | Flexor digitorum profundus | Flexor pollicis longus | Palmaris longus | Extensor carpi radialis longus | Extensor carpi radialis brevis | Extensor carpi ulnaris | Extensor digitorum | Extensor digiti minimi | Extensor indicis | Extensor pollicis longus | Extensor pollicis brevis | Abductor pollicis longus | Pronator teres | Pronator quadratus | Supinator,31,included
+Hands,Handen en vingers,Abductor pollicis brevis | Flexor pollicis brevis | Opponens pollicis | Adductor pollicis | Abductor digiti minimi (hand) | Flexor digiti minimi brevis (hand) | Opponens digiti minimi | Lumbricals (hand) | Palmar interossei | Dorsal interossei (hand) | Palmaris brevis,19,included
+Neck,Nek,Sternocleidomastoid | Anterior scalene | Middle scalene | Posterior scalene | Splenius capitis | Splenius cervicis | Longus colli | Longus capitis | Semispinalis capitis | Rectus capitis anterior | Rectus capitis lateralis | Rectus capitis posterior major | Rectus capitis posterior minor | Obliquus capitis superior | Obliquus capitis inferior,11,included
+Abs,Buikspieren,Rectus abdominis | External oblique | Internal oblique | Transversus abdominis | Pyramidalis,50,included
+Lower back and core,Onderrug en romp,Quadratus lumborum | Erector spinae | Multifidus | Rotatores | Interspinales | Intertransversarii,19,included
+Breathing muscles,Ademhalingsspieren,Diaphragm | External intercostals | Internal intercostals | Innermost intercostals | Serratus posterior superior | Serratus posterior inferior | Scalenes | Transversus thoracis | Subcostales,6,included
+Pelvic floor,Bekkenbodem,Pubococcygeus | Puborectalis | Iliococcygeus | Coccygeus | Other perineal muscles,5,included
+Glutes,Billen,Gluteus maximus | Gluteus medius | Gluteus minimus,37,included
+Quads,Quadriceps,Rectus femoris | Vastus lateralis | Vastus medialis | Vastus intermedius | Articularis genus,46,included
+Hamstrings,Hamstrings,Biceps femoris long head | Biceps femoris short head | Semitendinosus | Semimembranosus,34,included
+Adductors,Heupadductoren,Adductor magnus | Adductor longus | Adductor brevis | Gracilis | Pectineus,15,included
+Hip abductors,Heupabductoren,Gluteus medius | Gluteus minimus | Tensor fasciae latae,15,included
+Hip flexors,Heupbuigers,Psoas major | Iliacus | Sartorius | Rectus femoris | Tensor fasciae latae | Pectineus,13,included
+Hip rotators,Diepe heuprotatoren,Piriformis | Obturator internus | Obturator externus | Gemellus superior | Gemellus inferior | Quadratus femoris,13,included
+Calves,Kuiten,Gastrocnemius medial head | Gastrocnemius lateral head | Soleus | Plantaris,20,included
+Shins,Voorkant onderbeen,Tibialis anterior | Extensor digitorum longus | Extensor hallucis longus | Fibularis tertius,8,included
+Lateral lower leg,Zijkant onderbeen,Fibularis longus | Fibularis brevis | Fibularis tertius (anterior compartment; assists eversion),3,included
+Deep lower leg,Diepe onderbeenspieren,Tibialis posterior | Flexor hallucis longus | Flexor digitorum longus | Popliteus,7,included
+Feet,Voeten en tenen,Abductor hallucis | Adductor hallucis | Flexor hallucis brevis | Flexor digitorum brevis | Extensor digitorum brevis | Extensor hallucis brevis | Abductor digiti minimi (foot) | Flexor digiti minimi brevis (foot) | Quadratus plantae | Lumbricals (foot) | Dorsal interossei (foot) | Plantar interossei,18,included
+Full body,Gehele lichaam,,32,included
+Mobility,Mobiliteit,,17,included
+Jaw muscles,Kaakspieren,Masseter | Temporalis | Medial pterygoid | Lateral pterygoid,0,outside_general_fitness; dental or specialist context
+Facial muscles,Gezichtsspieren,Frontalis | Occipitalis | Orbicularis oculi | Orbicularis oris | Buccinator | Zygomaticus major | Zygomaticus minor | Mentalis | Platysma | Nasalis | Other mimetic muscles,0,outside_general_fitness
+Other head and throat muscles,Overige hoofd- en keelspieren,Extraocular muscles | Intrinsic and extrinsic tongue muscles | Pharyngeal muscles | Laryngeal muscles | Auricular muscles | Suprahyoid muscles | Infrahyoid muscles,0,outside_general_fitness; specialist context

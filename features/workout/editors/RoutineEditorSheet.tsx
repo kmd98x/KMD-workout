@@ -1,11 +1,13 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
 import { ExerciseDetailTabs } from "@/features/exercises/components/ExerciseDetailTabs";
 import { ExercisePickerSheet } from "@/features/exercises/components/ExercisePickerSheet";
+import { GOALS, type GoalId } from "@/features/exercises/library/goals";
+import { routineDefaults } from "@/features/exercises/library/prescription";
 import { AlertDialog } from "@/shared/ui/AlertDialog";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
@@ -41,6 +43,11 @@ export function RoutineEditorSheet({
       : [],
   }));
   const [alert, setAlert] = useState<string | null>(null);
+  // Training goal for this editing session: exercises added while it's set
+  // get matching starting sets and reps. It never changes exercises that
+  // are already in the routine, and isn't saved with it.
+  const [goal, setGoal] = useState<GoalId | null>(null);
+  const [hints, setHints] = useState<Record<string, string>>({});
   const [folderMenuOpen, setFolderMenuOpen] = useState(false);
   const folderMatches = (data?.folders ?? []).filter((f) =>
     f.name.toLowerCase().includes(draft.folderName.trim().toLowerCase())
@@ -149,9 +156,15 @@ export function RoutineEditorSheet({
       "exercise-picker",
       <ExercisePickerSheet
         onPick={({ name, cardio }) => {
-          const sets = cardio
+          let sets = cardio
             ? [{ min: "" }]
             : [{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }];
+          if (goal && !cardio) {
+            const d = routineDefaults(name, goal);
+            sets = Array.from({ length: d.sets }, () => ({ weight: "", reps: d.reps ?? "" }));
+            const label = GOALS.find((g) => g.id === goal)!.label;
+            setHints((h) => ({ ...h, [name]: `${label}: ${d.hint}` }));
+          }
           setDraft((d) => ({
             ...d,
             exercises: [...d.exercises, { name, cardio, sets }],
@@ -234,6 +247,31 @@ export function RoutineEditorSheet({
         )}
       </div>
 
+      <div className="mb-5">
+        <div className="mb-1.5 text-[12.5px] font-medium text-muted">Trainingsdoel (optioneel)</div>
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+          {[{ id: null, label: "Geen" } as { id: GoalId | null; label: string }, ...GOALS].map((g) => (
+            <button
+              key={g.id ?? "none"}
+              type="button"
+              aria-pressed={goal === g.id}
+              onClick={() => setGoal(g.id)}
+              className={`shrink-0 rounded-[6px] px-3.25 py-2 text-[13px] font-medium whitespace-nowrap ${
+                goal === g.id ? "bg-beige text-bg" : "bg-surface text-muted"
+              }`}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+        {goal && (
+          <p className="mt-1.5 px-0.5 text-[12px] leading-snug text-muted-2">
+            Oefeningen die je nu toevoegt krijgen startwaarden voor dit doel. Je kunt ze altijd aanpassen; wat al in je
+            schema staat, verandert niet.
+          </p>
+        )}
+      </div>
+
       {draft.exercises.length === 0 && (
         <div className="py-8 text-center text-[14px] text-muted-2">
           <span className="mb-1.5 block text-lg font-semibold text-muted">
@@ -244,24 +282,28 @@ export function RoutineEditorSheet({
       )}
 
       {draft.exercises.map((ex, i) => (
-        <SetBlock
-          key={i}
-          ref={(el) => {
-            rowRefs.current[i] = el;
-          }}
-          exercise={ex}
-          mode="routine"
-          position={{ index: i }}
-          onChange={(next) => updateExercise(i, next)}
-          onRemove={() => removeExercise(i)}
-          onOpenDetail={() =>
-            push("exercise-detail", <ExerciseDetailTabs name={ex.name} onBack={pop} />)
-          }
-          onDragHandlePointerDown={(e) => handleDragHandlePointerDown(e, i)}
-          collapsed={dragIndex !== null}
-          dragging={dragIndex === i}
-          dragOffsetY={dragIndex === i ? dragOffsetY : undefined}
-        />
+        <Fragment key={i}>
+          {hints[ex.name] && dragIndex === null && (
+            <p className="mb-1.5 px-1 text-[12px] leading-snug text-muted">Startadvies {hints[ex.name]}</p>
+          )}
+          <SetBlock
+            ref={(el) => {
+              rowRefs.current[i] = el;
+            }}
+            exercise={ex}
+            mode="routine"
+            position={{ index: i }}
+            onChange={(next) => updateExercise(i, next)}
+            onRemove={() => removeExercise(i)}
+            onOpenDetail={() =>
+              push("exercise-detail", <ExerciseDetailTabs name={ex.name} onBack={pop} />)
+            }
+            onDragHandlePointerDown={(e) => handleDragHandlePointerDown(e, i)}
+            collapsed={dragIndex !== null}
+            dragging={dragIndex === i}
+            dragOffsetY={dragIndex === i ? dragOffsetY : undefined}
+          />
+        </Fragment>
       ))}
 
       <button
