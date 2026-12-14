@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { formatKg, type TopSet } from "@/shared/lib/records";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
+import { formatDuration } from "@/shared/lib/date";
 
 const WEEKDAYS = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
 const MONTHS = [
@@ -55,7 +56,7 @@ export function WorkoutSummaryScreen({
       <p className="mb-4 text-[13.5px] text-muted">{longDate(startTs)}</p>
 
       <div className="mb-4 grid grid-cols-3 gap-2.5">
-        <Tile value={`${Math.max(1, Math.round(durationSec / 60))} min`} label="duur" />
+        <Tile value={formatDuration(durationSec)} label="duur" />
         <Tile value={`${Math.round(volume).toLocaleString("nl-NL")} kg`} label="volume" />
         <Tile value={String(workingSets)} label="werksets" />
       </div>

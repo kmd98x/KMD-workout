@@ -67,14 +67,17 @@ body {
   animation: record-notice 4.2s ease both;
 }
 
-/* Confetti for a new record: small pieces in gold, champagne, beige and
-   ivory that drift down from the top for about two seconds. */
+/* Confetti for a new record: gold ribbons and flakes that drift down from
+   the top for two to three seconds, swaying and twisting as they fall. */
 @keyframes confetti-fall {
   0% {
     opacity: 0;
-    transform: translate3d(0, -12px, 0) rotate(0deg);
+    transform: translate3d(0, -70px, 0) rotate(0deg);
   }
   8% {
+    opacity: 1;
+  }
+  80% {
     opacity: 1;
   }
   100% {
@@ -82,10 +85,22 @@ body {
     transform: translate3d(var(--confetti-x), var(--confetti-y), 0) rotate(var(--confetti-r));
   }
 }
+@keyframes confetti-sway {
+  0%,
+  100% {
+    transform: translateX(-6px) rotateY(0deg);
+  }
+  50% {
+    transform: translateX(6px) rotateY(160deg);
+  }
+}
 .confetti-piece {
   position: absolute;
   top: 0;
-  animation: confetti-fall var(--confetti-t) cubic-bezier(0.2, 0.6, 0.4, 1) var(--confetti-d) both;
+  animation: confetti-fall var(--confetti-t) cubic-bezier(0.25, 0.5, 0.45, 1) var(--confetti-d) both;
+}
+.confetti-sway {
+  animation: confetti-sway var(--confetti-sway) ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .record-notice {
