@@ -186,7 +186,7 @@ export function QuickAddForm({ day }: { day: string }) {
   const optionId = (i: number) => `${uid}-opt-${i}`;
 
   return (
-    <section aria-labelledby={`${uid}-title`} className="rounded-card bg-surface px-5 pt-7 pb-6">
+    <section aria-labelledby={`${uid}-title`} className="rounded-card bg-surface px-5 pt-7 pb-6 md:px-7">
       <h2 id={`${uid}-title`} className="text-[19px] font-medium tracking-tight">
         Wat heb je gegeten?
       </h2>
@@ -291,7 +291,8 @@ export function QuickAddForm({ day }: { day: string }) {
           </div>
         </Field>
 
-        <div className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-3">
+        {/* Phone: amount and category side by side; laptop: all under each other. */}
+        <div className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-3 md:grid-cols-1 md:gap-4">
           <Field label={`Hoeveel (${unit})`} htmlFor={`${uid}-grams`}>
             <input
               ref={gramsRef}

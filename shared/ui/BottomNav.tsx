@@ -17,6 +17,8 @@ const TABS = [
 const BOX_H = 104;
 const BAR_TOP = 30;
 const PAD = 30;
+/** On a computer the same bar, centred and no wider than this. */
+const MAX_W = 560;
 
 /** The bar's outline: rounded top corners and a smooth dip under the
  * active tab, so the raised circle sits in a notch. */
@@ -44,7 +46,7 @@ export function BottomNav() {
 	const [width, setWidth] = useState(390);
 
 	useEffect(() => {
-		const update = () => setWidth(window.innerWidth);
+		const update = () => setWidth(Math.min(window.innerWidth, MAX_W));
 		update();
 		window.addEventListener("resize", update);
 		return () => window.removeEventListener("resize", update);
@@ -63,11 +65,12 @@ export function BottomNav() {
 
 	return (
 		<>
-			{/* Phone: a bar along the bottom with a raised circle for the open tab. */}
+			{/* A bar along the bottom with a raised circle for the open tab; on a
+			    computer the same bar, centred. */}
 			<nav
 				aria-label="Hoofdmenu"
-				className="fixed inset-x-0 bottom-0 z-30 md:hidden"
-				style={{ height: `calc(${BOX_H}px + env(safe-area-inset-bottom))` }}
+				className="fixed bottom-0 left-1/2 z-30 -translate-x-1/2"
+				style={{ width, height: `calc(${BOX_H}px + env(safe-area-inset-bottom))` }}
 			>
 				<svg
 					aria-hidden="true"
@@ -108,29 +111,6 @@ export function BottomNav() {
 						>
 							<Icon size={21} strokeWidth={1.4} />
 							<span className="text-[11px] leading-none font-medium">{label}</span>
-						</Link>
-					);
-				})}
-			</nav>
-
-			{/* Tablet and computer: a floating pill. */}
-			<nav
-				aria-label="Hoofdmenu"
-				className="fixed bottom-5.5 left-1/2 z-30 hidden -translate-x-1/2 gap-1 rounded-[6px] bg-nav p-1.5 shadow-[0_10px_34px_rgba(0,0,0,0.55)] md:flex"
-			>
-				{TABS.map(({ href, label, Icon }, i) => {
-					const active = i === activeIndex;
-					return (
-						<Link
-							key={href}
-							href={href}
-							aria-current={active ? (pathname === href ? "page" : "true") : undefined}
-							className={`flex items-center gap-2 rounded-[4px] px-5 py-2.5 text-[12.5px] font-medium ${
-								active ? "bg-beige text-wine" : "text-[#a8968e] hover:text-ink"
-							}`}
-						>
-							<Icon size={17} strokeWidth={1.5} />
-							{label}
 						</Link>
 					);
 				})}
