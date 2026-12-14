@@ -8,10 +8,10 @@ import { plank } from "./chest.js";
 
 const ABS = "abs|obliques";
 /** Lying on the back on the floor. Head toward -X. */
-function supine(B, o = {}) {
+export function supine(B, o = {}) {
   B.trunk({ pos: [o.x ?? 0, 0.115 + (o.lift || 0), 0], pitch: -90 + (o.pitchAdd || 0), lumbar: [o.lumbar || 0, 0, 0], thoracic: [o.thoracic || 0, 0, 0], neck: [o.neck ?? 6, 0, 0], roll: o.roll || 0 });
 }
-function kneesBent(B, o = {}) {
+export function kneesBent(B, o = {}) {
   for (const sd of SIDES) B.stand(sd, [o.fx ?? 0.55, 0, sg(sd) * (o.w ?? 0.12)], toeDir(sd, 6), [0.2, 1, sg(sd) * 0.2]);
 }
 const crunchUp = (s, k = 1) => ({ lumbar: 18 * s * k, thoracic: 34 * s * k, neck: 10 + 18 * s * k });
@@ -203,7 +203,7 @@ def({
     return floorMat([-0.4, 0, 0], 1.9, 0.7);
   },
 });
-function forearmPlank(B, dy = 0) {
+export function forearmPlank(B, dy = 0) {
   const pivot = [-1.05, 0.1, 0];
   const shY = 0.3 + dy;
   const Lb = LEG + DIM.hipDrop + DIM.lumbarBase + DIM.lumbar + DIM.shY;
@@ -357,7 +357,7 @@ def({
 });
 
 // ---------- hanging ----------
-function hang(B, o = {}) {
+export function hang(B, o = {}) {
   const barY = o.barY ?? 2.25;
   B.trunk({ pos: [0, 1.3, 0], pitch: o.pitch ?? 0, lumbar: [o.lumbar ?? 0, 0, 0], neck: [0, 0, 0], scapL: [0.05, 0], scapR: [0.05, 0] });
   const sh = B.shoulder("L");

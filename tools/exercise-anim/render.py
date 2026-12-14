@@ -4,6 +4,7 @@ python3 render.py list
 python3 render.py stills ID [ID...] [--at 0,0.25,0.5,0.75] [--size 384]
 python3 render.py video ID|all [--size 512]
 """
+import urllib.parse
 import asyncio
 from PIL import Image
 import base64, functools, http.server, io, json, os, subprocess, sys, threading, time
@@ -46,7 +47,8 @@ async def open_page(p, port, size, fps=24):
     ink = os.environ.get("INK", "app")
     lw = os.environ.get("LW", "1")
     sm = os.environ.get("SM", "2.2")
-    await pg.goto(f"http://127.0.0.1:{port}/render/index.html?size={size}&fps={fps}&pal={pal}&style={style}&ink={ink}&lw={lw}&sm={sm}")
+    extra = "".join(f"&{k.lower()}={urllib.parse.quote(os.environ[k])}" for k in ("BG", "SKIN", "GLOW", "RPAL", "MUSCLES", "DEBUG", "NOSHADOW", "BASIC", "STD", "NOSHEEN") if os.environ.get(k))
+    await pg.goto(f"http://127.0.0.1:{port}/render/index.html?size={size}&fps={fps}&pal={pal}&style={style}&ink={ink}&lw={lw}&sm={sm}{extra}")
     for _ in range(200):
         if await pg.evaluate("window.ready === true"):
             break
@@ -84,11 +86,15 @@ async def main():
         if mode == "stills":
             os.makedirs(os.path.join(OUT, "stills"), exist_ok=True)
             for i in ids:
-                n = await pg.evaluate(f"window.load({json.dumps(i)})")
-                ims = []
-                for a in at:
-                    k = min(n - 1, int(round(a * n)))
-                    ims.append(Image.open(io.BytesIO(decode(await pg.evaluate(f"window.frame({k})")))))
+                try:
+                    n = await pg.evaluate(f"window.load({json.dumps(i)})")
+                    ims = []
+                    for a in at:
+                        k = min(n - 1, int(round(a * n)))
+                        ims.append(Image.open(io.BytesIO(decode(await pg.evaluate(f"window.frame({k})")))))
+                except Exception as e:
+                    print("FAIL", i, str(e).splitlines()[0][:200])
+                    continue
                 W = Image.new("RGB", (size * len(ims), size))
                 for j, im in enumerate(ims):
                     W.paste(im, (j * size, 0))

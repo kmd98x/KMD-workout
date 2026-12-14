@@ -89,6 +89,12 @@ export const DIM = {
   lumbarBase: 0.04, lumbar: 0.2, thoracic: 0.28, shY: 0.24, shW: 0.165,
   uarm: 0.28, farm: 0.245, grip: 0.055, neck: 0.07,
 };
+// The realistic figure (style=real, real/body.json) has her own proportions:
+// the engine plans the poses with them, so hands and feet land where her
+// hands and feet are.
+if (typeof location !== "undefined" && new URLSearchParams(location.search).get("style") === "real") {
+  Object.assign(DIM, { thigh: 0.39, shin: 0.44, ankleH: 0.071, hipW: 0.097, lumbar: 0.13, thoracic: 0.35, shY: 0.263, shW: 0.168, uarm: 0.251, farm: 0.232, grip: 0.07 });
+}
 // Body build: "3d" = the shaded mannequin, "line" = a slimmer, smoother figure
 // for the outline drawings (muscle shapes barely bulge, so the contour stays
 // one clean line).
@@ -123,6 +129,13 @@ export class Body {
   constructor() {
     this.trunk({ pos: [0, STAND, 0] });
     this.limb = {};
+    // optional hand/foot detail for the realistic figure (style=real):
+    //   fingers[side] = { curl: 0..1 (fist) | curls: [thumb, index, middle, ring, little],
+    //                     spread: 0..1, thumb: 0..1 (thumb across the palm) }
+    //   toes[side] = { curl: -1 (lifted) .. 1 (curled), big: same for the big toe only, spread: 0..1 }
+    this.fingers = {};
+    this.palmExact = {}; // side → true: the palm faces exactly the given direction (real style)
+    this.toes = {};
   }
   /** Pelvis position/orientation + spine/neck bending (degrees). flex>0 bends forward. */
   trunk({ pos, yaw = 0, pitch = 0, roll = 0, lumbar = [0, 0, 0], thoracic = [0, 0, 0], neck = [0, 0, 0], scapL = [0, 0], scapR = [0, 0] }) {

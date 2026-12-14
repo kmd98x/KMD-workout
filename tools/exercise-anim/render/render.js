@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { computeFrame } from "/engine/frame.js";
 import { setShape } from "/engine/core.js";
 import { EX } from "/exercises/index.js";
@@ -324,6 +325,360 @@ function idMaterial(id, cls) {
 }
 
 
+// ---------- realistic style (style=real) ----------
+// A real woman's figure (MakeHuman base mesh, CC0: real/body.json), posed by
+// the same engine, in black sportswear and white trainers. The working
+// muscles glow warm through skin and clothes.
+const REALBG = { light: "#ebe7e3", dark: "#301420" }[q.get("bg") || "light"] || q.get("bg");
+const SKIN = q.get("skin") || "#b98262";
+let REAL = null;
+if (STYLE === "real") {
+  const { Rig, skin } = await import("/engine/real.js");
+  const { Body, STAND, DIM } = await import("/engine/core.js");
+  const data = await (await fetch("/real/body.json")).json();
+  const rig = new Rig(data);
+  scene.background = new THREE.Color(REALBG);
+  scene.remove(glow);
+  shadowFloor.material.opacity = REALBG === "#301420" ? 0.45 : 0.22;
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  hemi.intensity = 0.35; hemi.color.set(0xffffff); hemi.groundColor.set(0x5a4a44);
+  key.intensity = 2.3; rim.intensity = 0.9; rim.color.set(0xfff1e6); fill.intensity = 0.35;
+  renderer.toneMappingExposure = 1.0;
+  // realistic gym materials
+  const phys = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+  Object.assign(MATS, {
+    steel: phys("#d4d6da", { metalness: 0.95, roughness: 0.28 }),
+    iron: phys("#2c2c30", { metalness: 0.6, roughness: 0.42 }),
+    rubber: phys("#1d1d20", { roughness: 0.78 }),
+    pad: phys("#1f1e22", { roughness: 0.62, sheen: 0.4, sheenColor: new THREE.Color("#55555a") }),
+    frame: phys("#2a2a2e", { metalness: 0.55, roughness: 0.38 }),
+    cable: phys("#cfcfd2", { roughness: 0.35 }),
+    rope: phys("#c9b99c", { roughness: 0.9 }),
+    band: phys("#b85c52", { roughness: 0.55 }),
+    wood: phys("#8b6a4c", { roughness: 0.7 }),
+    kb: phys("#26262a", { metalness: 0.35, roughness: 0.45 }),
+    mat: phys(REALBG === "#301420" ? "#3d2230" : "#57545a", { roughness: 0.92 }),
+    ball: phys("#3f3f44", { roughness: 0.7 }),
+    machine: phys("#28282c", { metalness: 0.3, roughness: 0.5 }),
+    wall: phys(REALBG === "#301420" ? "#3a1c29" : "#dcd6cf", { roughness: 0.95 }),
+    towel: phys("#d8d2c8", { roughness: 0.95 }),
+  });
+  // rpal=app: the app's own colours (Martina, 14 dec: "zwart komt nergens voor"):
+  // mauve clothes like the line-drawing figure, ivory trainers, plum equipment
+  const RPAL = q.get("rpal") || "";
+  if (RPAL === "app") {
+    Object.assign(MATS, {
+      steel: phys("#ddd3cb", { metalness: 0.9, roughness: 0.3 }),
+      iron: phys("#4d2b3a", { metalness: 0.45, roughness: 0.45 }),
+      rubber: phys("#42232f", { roughness: 0.78 }),
+      pad: phys("#55303f", { roughness: 0.62, sheen: 0.4, sheenColor: new THREE.Color("#8a6470") }),
+      frame: phys("#5a3546", { metalness: 0.45, roughness: 0.4 }),
+      cable: phys("#e6dad0", { roughness: 0.35 }),
+      band: phys("#c49a8c", { roughness: 0.55 }),
+      kb: phys("#4d2b3a", { metalness: 0.3, roughness: 0.45 }),
+      ball: phys("#6a4555", { roughness: 0.7 }),
+      machine: phys("#4f2d3d", { metalness: 0.25, roughness: 0.5 }),
+      wood: phys("#a3826d", { roughness: 0.7 }),
+    });
+  }
+
+  const mk = (part) => {
+    const g = new THREE.BufferGeometry();
+    const rest = new Float32Array(part.pos.flat());
+    g.setAttribute("position", new THREE.BufferAttribute(rest.slice(), 3));
+    g.setIndex(part.tri.flat());
+    return { g, rest, sk: new Float32Array(part.skin.flat()) };
+  };
+  const body = mk(data.body);
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // hairline (rest pose, metres): low at the nape, high on the forehead,
+  // down to the temples at the sides, but not over the ears
+  const hairline = (x, z) => {
+    const az = Math.abs(z);
+    let t = 1.53 + 0.15 * sm(-0.03, 0.1, x);
+    t = t + (Math.min(t, 1.628) - t) * sm(0.03, 0.075, az) * (1 - sm(0.09, 0.12, x));
+    if (az > 0.068 && x > -0.012 && x < 0.062) t = Math.max(t, 1.636);
+    t = t + (Math.min(t, 1.607) - t) * sm(0.058, 0.066, az) * sm(0.056, 0.064, x) * (1 - sm(0.095, 0.105, x));
+    return t;
+  };
+  const nv = data.body.pos.length;
+  // trainers: the foot (with its toes) is pressed onto a smooth, rounded
+  // shoe shape, so it reads as a shoe and not as a white foot
+  const preShoe = body.rest.slice(), shoeIdx = [];
+  {
+    const nb = rig.bones.length, isFoot = new Uint8Array(nb);
+    rig.bones.forEach((b, i) => { if (/^(foot|toe)/.test(b.name)) isFoot[i] = 1; });
+    const r = body.rest;
+    for (const side of [1, -1]) {
+      const sel = [];
+      for (let i = 0; i < nv; i++) {
+        let fw = 0;
+        for (let k = 0; k < 4; k++) if (isFoot[body.sk[i * 8 + k * 2]]) fw += body.sk[i * 8 + k * 2 + 1];
+        if (fw > 0.3 && r[i * 3 + 1] < 0.115 && Math.sign(r[i * 3 + 2]) === side) { sel.push(i); shoeIdx.push(i); }
+      }
+      let x0 = 1e9, x1 = -1e9, zc = 0;
+      for (const i of sel) { x0 = Math.min(x0, r[i * 3]); x1 = Math.max(x1, r[i * 3]); zc += r[i * 3 + 2]; }
+      zc /= sel.length;
+      const L = x1 - x0 + 0.012, cx = (x0 + x1) / 2 + 0.002, H = 0.088, W = 0.052, n = 2.6;
+      for (const i of sel) {
+        const y = r[i * 3 + 1];
+        const u = (r[i * 3] - x0) / (x1 - x0);
+        const ry = (H / 2) * (1 - 0.32 * Math.max(0, u - 0.35));
+        const c = [cx, ry, zc - side * 0.004];
+        const d = [r[i * 3] - c[0], y - c[1], r[i * 3 + 2] - c[2]];
+        const rz = W * (0.8 + 0.25 * Math.sin(Math.PI * Math.min(1, u * 1.15)));
+        const t = Math.pow(Math.pow(Math.abs(d[0]) / (L / 2), n) + Math.pow(Math.abs(d[1]) / ry, n) + Math.pow(Math.abs(d[2]) / rz, n), -1 / n);
+        const k = 1 - sm(0.075, 0.112, y);
+        for (let j = 0; j < 3; j++) r[i * 3 + j] += (c[j] + d[j] * t - r[i * 3 + j]) * k;
+        r[i * 3 + 1] = Math.max(0.001, r[i * 3 + 1]);
+      }
+    }
+  }
+  // smooth the chest under the top (no anatomical detail through the fabric)
+  {
+    const r = body.rest;
+    const nbr = Array.from({ length: nv }, () => []);
+    for (const t of data.body.tri) for (let a = 0; a < 3; a++) nbr[t[a]].push(t[(a + 1) % 3], t[(a + 2) % 3]);
+    for (const side of [1, -1]) {
+      let best = -1, bx = -1;
+      for (let i = 0; i < nv; i++) {
+        const y = r[i * 3 + 1], az = r[i * 3 + 2] * side;
+        if (y > 1.18 && y < 1.34 && az > 0.03 && az < 0.13 && r[i * 3] > bx) { bx = r[i * 3]; best = i; }
+      }
+      const c = [r[best * 3], r[best * 3 + 1], r[best * 3 + 2]];
+      const sel = [];
+      for (let i = 0; i < nv; i++) { const d = Math.hypot(r[i * 3] - c[0], r[i * 3 + 1] - c[1], r[i * 3 + 2] - c[2]); if (d < 0.03) sel.push([i, 1 - sm(0.018, 0.03, d)]); }
+      for (let it = 0; it < 40; it++) {
+        const nx = sel.map(([i]) => { let ax = 0, ay = 0, az2 = 0; for (const j of nbr[i]) { ax += r[j * 3]; ay += r[j * 3 + 1]; az2 += r[j * 3 + 2]; } const n = nbr[i].length; return [ax / n, ay / n, az2 / n]; });
+        sel.forEach(([i, w], k) => { for (let j = 0; j < 3; j++) r[i * 3 + j] += (nx[k][j] - r[i * 3 + j]) * 0.5 * w; });
+      }
+    }
+  }
+  // body part shares per vertex (from the skin weights): arm, head, foot
+  const part = (re) => { const f = rig.bones.map((b) => (re.test(b.name) ? 1 : 0)); const a = new Float32Array(nv); for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) a[i] += f[body.sk[i * 8 + k * 2]] * body.sk[i * 8 + k * 2 + 1]; return a; };
+  const headSet = new Set(["head"]);
+  rig.bones.forEach((b) => { if (b.parent >= 0 && headSet.has(rig.bones[b.parent].name)) headSet.add(b.name); });
+  const headRe = new RegExp("^(" + [...headSet].map((n) => n.replace(/\./g, "\\.")).join("|") + ")$");
+  const glowA = new Float32Array(nv);
+  body.g.setAttribute("aRest", new THREE.BufferAttribute(body.rest.slice(), 3));
+  // the arm share is smoothed over the surface, so the armholes of the top
+  // follow a clean curve instead of the mesh's weight pattern
+  const smoothField = (f, it) => {
+    const nbr = Array.from({ length: nv }, () => []);
+    for (const t of data.body.tri) for (let a = 0; a < 3; a++) nbr[t[a]].push(t[(a + 1) % 3], t[(a + 2) % 3]);
+    for (let k = 0; k < it; k++) {
+      const g = f.slice();
+      for (let i = 0; i < nv; i++) { let acc = 0; for (const j of nbr[i]) acc += g[j]; f[i] = 0.5 * g[i] + 0.5 * acc / nbr[i].length; }
+    }
+    return f;
+  };
+  body.g.setAttribute("aArm", new THREE.BufferAttribute(smoothField(part(/^(upperarm|lowerarm|wrist|finger|metacarpal|shoulder01)/), 25), 1));
+  body.g.setAttribute("aHead", new THREE.BufferAttribute(part(headRe), 1));
+  body.g.setAttribute("aFoot", new THREE.BufferAttribute(part(/^(foot|toe)/), 1));
+  body.g.setAttribute("aGlow", new THREE.BufferAttribute(glowA, 1));
+  const bodyMat = q.get("std") ? new THREE.MeshStandardMaterial({ roughness: 0.6 }) : new THREE.MeshPhysicalMaterial({ roughness: 0.6, sheen: q.get("nosheen") ? 0 : 0.12, sheenRoughness: 0.6, sheenColor: new THREE.Color("#c8a896") });
+  const GLOW = new THREE.Color(q.get("glow") || "#ff5b24");
+  const bareU = { value: 0 };
+  // muscles: "glow" = orange light (default); "paint" = coloured in like the app's line drawings
+  // (light beige = most work, light brown = helping), with a little light of their own
+  const PAINT = q.get("muscles") === "paint";
+  const U = { uGlow: PAINT ? new THREE.Color("#ead5bf") : GLOW, uGlow2: new THREE.Color(PAINT ? "#b8978a" : GLOW), uTint: PAINT ? 1 : RPAL === "app" ? 0.5 : 0, uEmis: PAINT ? 0.3 : RPAL === "app" ? 1.9 : 0.75, uSkin: new THREE.Color(SKIN), uTop: new THREE.Color(RPAL === "app" ? "#6a4a55" : "#121013"), uLeg: new THREE.Color(RPAL === "app" ? "#563c46" : "#100e11"), uShoe: new THREE.Color(RPAL === "app" ? "#e6dad0" : "#eceae7"), uSole: new THREE.Color(RPAL === "app" ? "#c9b6a8" : "#c4c0bb"), uHair: new THREE.Color("#2a1a13") };
+  bodyMat.onBeforeCompile = (sh) => {
+    for (const [k, v] of Object.entries(U)) sh.uniforms[k] = { value: v };
+    sh.uniforms.DEBUG = { value: q.get("debug") ? 1 : 0 };
+    sh.uniforms.uBare = bareU;
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute vec3 aRest; attribute float aArm, aHead, aFoot, aGlow; varying vec3 vRest; varying float vArm, vHead, vFoot, vGlow;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = aRest; vArm = aArm; vHead = aHead; vFoot = aFoot; vGlow = aGlow;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", `#include <common>
+        uniform vec3 uGlow, uGlow2, uSkin, uTop, uLeg, uShoe, uSole, uHair; uniform float DEBUG, uBare, uTint, uEmis;
+        varying vec3 vRest; varying float vArm, vHead, vFoot, vGlow;
+        // clothing drawn on the body, measured in the rest pose (metres)
+        float vRough;
+        vec3 outfit() {
+          vec3 r = vRest; float az = abs(r.z);
+          float arm = smoothstep(0.35, 0.65, vArm), head = smoothstep(0.35, 0.65, vHead), foot = smoothstep(0.35, 0.65, vFoot);
+          // fitted long-sleeve crop top: scoop neck, sleeves to the wrist.
+          // (Edges only at the neck, hem and cuffs: places that hardly stretch.)
+          float front = smoothstep(0.0, 0.07, r.x);
+          float nlF = 1.345 + 0.09 * smoothstep(0.015, 0.06, az);
+          float nlB = 1.415 + 0.03 * smoothstep(0.02, 0.06, az);
+          float nl = mix(nlB, nlF, front);
+          nl = mix(nl, 1.62, smoothstep(0.066, 0.078, az));
+          float torso = smoothstep(1.104, 1.110, r.y) * (1.0 - smoothstep(nl - 0.002, nl + 0.002, r.y));
+          vec3 wr = vec3(0.175, 1.041, sign(r.z) * 0.458);
+          vec3 yF = normalize(vec3(0.149, -0.133, sign(r.z) * 0.119));
+          float cuff = smoothstep(-0.03, -0.026, dot(r - wr, yF));
+          float sleeve = smoothstep(0.3, 0.55, vArm) * (1.0 - cuff);
+          float top = (1.0 - head) * max(torso * (1.0 - cuff), sleeve);
+          // high-waisted leggings to just above the ankle (not the hands)
+          float leg = (1.0 - arm) * (1.0 - smoothstep(1.055, 1.061, r.y)) * smoothstep(0.124, 0.130, r.y);
+          // low trainers with a light sole
+          float shoe = foot * (1.0 - smoothstep(0.094, 0.1, r.y)) * (1.0 - uBare);
+          float sole = shoe * (1.0 - smoothstep(0.016, 0.02, r.y));
+          // hair, slicked back into the bun
+          float thr = 1.53 + 0.15 * smoothstep(-0.03, 0.1, r.x);
+          thr = mix(thr, min(thr, 1.628), smoothstep(0.03, 0.075, az) * (1.0 - smoothstep(0.09, 0.12, r.x)));
+          thr = mix(thr, max(thr, 1.636), smoothstep(0.066, 0.07, az) * smoothstep(-0.014, -0.01, r.x) * (1.0 - smoothstep(0.046, 0.054, r.x)));
+          thr = mix(thr, min(thr, 1.607), smoothstep(0.056, 0.066, az) * smoothstep(0.046, 0.056, r.x) * (1.0 - smoothstep(0.095, 0.105, r.x)));
+          float hair = head * smoothstep(thr - 0.002, thr + 0.003, r.y);
+          // eyebrows and a little colour on the lips
+          float bx = (az - 0.012) / 0.04;
+          float by = 1.6285 + 0.0045 * sin(3.14159 * clamp(bx, 0.0, 1.0)) - 0.002 * bx;
+          float brow = head * step(0.105, r.x) * step(0.0, bx) * step(bx, 1.0) * (1.0 - smoothstep(0.0016, 0.0026, abs(r.y - by)));
+          float lip = head * step(0.13, r.x) * (1.0 - smoothstep(0.016, 0.02, az)) * (1.0 - smoothstep(0.004, 0.0065, abs(r.y - 1.5605)));
+          vec3 c = uSkin; vRough = 0.5;
+          c = mix(c, uLeg, leg); vRough = mix(vRough, 0.72, leg);
+          c = mix(c, uTop, top); vRough = mix(vRough, 0.8, top);
+          c = mix(c, uShoe, shoe); vRough = mix(vRough, 0.55, shoe);
+          c = mix(c, uSole, sole);
+          c = mix(c, uHair, max(hair, brow * 0.85)); vRough = mix(vRough, 0.42, hair);
+          c = mix(c, c * vec3(0.86, 0.62, 0.6), lip * 0.6);
+          float gw = max(vGlow, 0.0);
+          vec3 gc = mix(uGlow2, uGlow, smoothstep(0.62, 0.9, gw));
+          c = mix(c, gc, uTint * smoothstep(0.06, 0.32, gw) * (1.0 - hair));
+          if (DEBUG > 0.5) c = vec3(min(1.0, vArm * 8.0), min(1.0, vHead * 8.0), min(1.0, vFoot * 8.0));
+          return c;
+        }`)
+      .replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( outfit(), opacity );")
+      .replace("float roughnessFactor = roughness;", "float roughnessFactor = vRough;")
+      .replace("vec3 totalEmissiveRadiance = emissive;", "vec3 totalEmissiveRadiance = emissive + mix(uGlow2, uGlow, smoothstep(0.62, 0.9, max(vGlow, 0.0))) * uEmis * pow(max(vGlow, 0.0), 1.4);");
+  };
+  const bodyMesh = new THREE.Mesh(body.g, q.get("basic") ? new THREE.MeshBasicMaterial({ color: "#c05040" }) : bodyMat);
+  bodyMesh.castShadow = true; bodyMesh.receiveShadow = !q.get("noshadow"); bodyMesh.frustumCulled = false;
+  scene.add(bodyMesh);
+
+  // eyes
+  const eyes = mk(data.eyes);
+  // eyes: white with a brown iris and dark pupil, looking ahead
+  eyes.g.setAttribute("aRest", new THREE.BufferAttribute(eyes.rest.slice(), 3));
+  const eyeMat = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.12, clearcoat: 1 });
+  {
+    const E = data.eyes.pos, cs = [[0, 0, 0, 0], [0, 0, 0, 0]];
+    for (const p of E) { const k = p[2] > 0 ? 0 : 1; cs[k][0] += p[0]; cs[k][1] += p[1]; cs[k][2] += p[2]; cs[k][3]++; }
+    const c0 = new THREE.Vector3(cs[0][0] / cs[0][3], cs[0][1] / cs[0][3], cs[0][2] / cs[0][3]);
+    const c1 = new THREE.Vector3(cs[1][0] / cs[1][3], cs[1][1] / cs[1][3], cs[1][2] / cs[1][3]);
+    eyeMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uE0 = { value: c0 }; sh.uniforms.uE1 = { value: c1 };
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aRest; varying vec3 vER;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvER = aRest;");
+      sh.fragmentShader = sh.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform vec3 uE0, uE1; varying vec3 vER;")
+        .replace("vec4 diffuseColor = vec4( diffuse, opacity );", `vec3 ec = vER.z > 0.0 ? uE0 : uE1; vec3 dv = normalize(vER - ec);
+          float f = dv.x;
+          vec3 ecol = mix(vec3(0.86, 0.82, 0.78), vec3(0.24, 0.14, 0.09), smoothstep(0.8, 0.84, f));
+          ecol = mix(ecol, vec3(0.03), smoothstep(0.935, 0.95, f));
+          vec4 diffuseColor = vec4( ecol, opacity );`);
+    };
+  }
+  const eyeMesh = new THREE.Mesh(eyes.g, eyeMat);
+  eyeMesh.frustumCulled = false;
+  scene.add(eyeMesh);
+
+  // hair: painted on the scalp (shader), with the scalp pushed out a little
+  // for volume; the push fades out at the hairline so there is no edge
+  const restGeo = new THREE.BufferGeometry();
+  restGeo.setAttribute("position", new THREE.BufferAttribute(body.rest.slice(), 3));
+  restGeo.setIndex(data.body.tri.flat());
+  restGeo.computeVertexNormals();
+  const rn = restGeo.attributes.normal.array;
+  const headIx = rig.ix.head;
+  {
+    const headW = (() => { const hs = new Set(["head"]); rig.bones.forEach((b) => { if (b.parent >= 0 && hs.has(rig.bones[b.parent].name)) hs.add(b.name); }); const f = rig.bones.map((b) => (hs.has(b.name) ? 1 : 0)); const a = new Float32Array(nv); for (let i = 0; i < nv; i++) for (let k = 0; k < 4; k++) a[i] += f[body.sk[i * 8 + k * 2]] * body.sk[i * 8 + k * 2 + 1]; return a; })();
+    for (let i = 0; i < nv; i++) {
+      const x = body.rest[i * 3], y = body.rest[i * 3 + 1], z = body.rest[i * 3 + 2];
+      const k = headW[i] * sm(0, 0.025, y - hairline(x, z)) * (0.004 + 0.006 * sm(1.62, 1.72, y));
+      if (k > 0) for (let j = 0; j < 3; j++) body.rest[i * 3 + j] += rn[i * 3 + j] * k;
+    }
+  }
+  // barefoot version (toe exercises): the same body with the original feet
+  const restShoe = body.rest, restBare = restShoe.slice();
+  for (const i of shoeIdx) for (let j = 0; j < 3; j++) restBare[i * 3 + j] = preShoe[i * 3 + j];
+  const hairMat = new THREE.MeshPhysicalMaterial({ color: "#2a1a13", roughness: 0.42, sheen: 0.6, sheenColor: new THREE.Color("#7a5440"), sheenRoughness: 0.35 });
+  // bun: a slightly squashed sphere on top/back of the head, moves with the head bone
+  const bunG = new THREE.SphereGeometry(0.052, 28, 18);
+  bunG.scale(1, 0.82, 1.08);
+  bunG.translate(-0.045, 1.735, 0);
+  const bunRest = bunG.attributes.position.array.slice();
+  const bunMesh = new THREE.Mesh(bunG, hairMat);
+  bunMesh.castShadow = true; bunMesh.frustumCulled = false;
+  scene.add(bunMesh);
+
+  // muscle zones: which vertices lie in which muscle, measured once in a
+  // neutral standing pose against the engine's muscle shapes
+  const B0 = new Body();
+  B0.trunk({ pos: [0, STAND, 0] });
+  // reference pose: feet apart, arms away from the body, so no hand sits in a thigh muscle
+  for (const s of ["L", "R"]) { const k = s === "L" ? 1 : -1; B0.stand(s, [0.02, 0, k * (DIM.hipW + 0.05)]); B0.armFK(s, [0.05, -0.75, k * 0.66], 10, [1, 0, 0]); }
+  const MUS = ["chest", "shoulders_front", "shoulders_side", "shoulders_rear", "biceps", "triceps", "forearms", "abs", "obliques", "lower_back", "upper_back", "lats", "traps", "glutes", "abductors", "adductors", "hip_flexors", "quadriceps", "hamstrings", "calves", "neck"];
+  const hlAll = Object.fromEntries(MUS.map((m) => [m, "mus:" + m]));
+  const prims0 = B0.prims(hlAll).filter((p) => p.k === "ell" && String(p.m).startsWith("mus:"));
+  const pose0 = rig.pose(B0);
+  const p0 = new Float32Array(nv * 3);
+  skin(body.rest, body.sk, rig.bones, pose0, p0);
+  const zones = {};
+  for (const p of prims0) {
+    const name = p.m.slice(4);
+    const w = zones[name] || (zones[name] = new Float32Array(nv));
+    const r = p.r.map((v) => v * 1.45);
+    for (let i = 0; i < nv; i++) {
+      const dx = p0[i * 3] - p.c[0], dy = p0[i * 3 + 1] - p.c[1], dz = p0[i * 3 + 2] - p.c[2];
+      const a = (p.R[0][0] * dx + p.R[0][1] * dy + p.R[0][2] * dz) / r[0];
+      const b = (p.R[1][0] * dx + p.R[1][1] * dy + p.R[1][2] * dz) / r[1];
+      const c = (p.R[2][0] * dx + p.R[2][1] * dy + p.R[2][2] * dz) / r[2];
+      const d = Math.sqrt(a * a + b * b + c * c);
+      if (d < 1) w[i] = Math.max(w[i], 1 - sm(0.45, 1, d));
+    }
+  }
+  REAL = {
+    rig, body, bodyMesh, eyes, bunG, bunRest, zones, glowA,
+    setFeet(bare) { body.rest = bare ? restBare : restShoe; bareU.value = bare ? 1 : 0; },
+    setMuscles(ex) {
+      glowA.fill(0);
+      const z = (m) => zones[m.startsWith("shoulders") ? "shoulders_side" : m];
+      for (const [list, k] of [[ex.muscles?.s || [], 0.55], [ex.muscles?.p || [], 1]]) {
+        for (const m of list) { const w = z(m); if (!w) continue; for (let i = 0; i < nv; i++) glowA[i] = Math.max(glowA[i], w[i] * k); }
+      }
+      body.g.attributes.aGlow.needsUpdate = true;
+    },
+    draw(f) {
+      const B = f.body;
+      for (const s of ["L", "R"]) if (!B.limb["arm" + s]) B.hang(s);
+      // fingers: wrapped round a bar or handle, flat on the floor, else relaxed
+      const grip = {};
+      for (const s of ["L", "R"]) {
+        const e = B.limb["arm" + s].e;
+        let g = e[1] < 0.075 ? "flat" : "relaxed";
+        for (const p of f.eq) {
+          if (g !== "relaxed" || p.k !== "cyl") continue;
+          const ab = vsub(p.b, p.a), L2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2] || 1e-9;
+          const ae = vsub(e, p.a);
+          const t = Math.max(0, Math.min(1, (ae[0] * ab[0] + ae[1] * ab[1] + ae[2] * ab[2]) / L2));
+          const cp = [p.a[0] + ab[0] * t, p.a[1] + ab[1] * t, p.a[2] + ab[2] * t];
+          if (vlen(vsub(e, cp)) < Math.max(p.r1, p.r2) + 0.045) g = "grip";
+        }
+        grip[s] = g;
+      }
+      const pose = rig.pose(B, grip);
+      skin(body.rest, body.sk, rig.bones, pose, body.g.attributes.position.array);
+      body.g.attributes.position.needsUpdate = true; body.g.computeVertexNormals();
+      skin(eyes.rest, eyes.sk, rig.bones, pose, eyes.g.attributes.position.array);
+      eyes.g.attributes.position.needsUpdate = true; eyes.g.computeVertexNormals();
+      const R = pose.R[headIx], P = pose.P[headIx], h = rig.bones[headIx].head;
+      const bp = bunG.attributes.position.array;
+      for (let i = 0; i < bunRest.length; i += 3) {
+        const x = bunRest[i] - h[0], y = bunRest[i + 1] - h[1], z = bunRest[i + 2] - h[2];
+        bp[i] = P[0] + R[0][0] * x + R[1][0] * y + R[2][0] * z;
+        bp[i + 1] = P[1] + R[0][1] * x + R[1][1] * y + R[2][1] * z;
+        bp[i + 2] = P[2] + R[0][2] * x + R[1][2] * y + R[2][2] * z;
+      }
+      bunG.attributes.position.needsUpdate = true; bunG.computeVertexNormals();
+    },
+  };
+}
+
 let group = null;
 let frames = [];
 let meshes = [];
@@ -377,6 +732,11 @@ window.load = (id, nOverride) => {
   if (group) { scene.remove(group); group.traverse((o) => { if (o.geometry && o.geometry !== unitSphere) o.geometry.dispose(); }); }
   group = new THREE.Group();
   meshes = frames[0].prims.map((p) => { const m = makeMesh(p); group.add(m); return m; });
+  if (REAL) {
+    frames[0].prims.forEach((p, k) => { if (p.g) meshes[k].visible = false; });
+    REAL.setMuscles(ex);
+    REAL.setFeet(!!ex.barefoot);
+  }
   if (STYLE === "line") {
     let eq = 20;
     frames[0].prims.forEach((p, k) => {
@@ -467,7 +827,10 @@ window.frame = (i, type = "image/jpeg", quality = 0.94) => {
     }
     post(fieldMat, rtField);
     post(finalMat, null);
-  } else renderer.render(scene, camera);
+  } else {
+    if (REAL) REAL.draw(f);
+    renderer.render(scene, camera);
+  }
   const url = renderer.domElement.toDataURL(type, quality); tick("encode"); return url;
 };
 window.ready = true;
