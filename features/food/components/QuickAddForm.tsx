@@ -198,104 +198,101 @@ export function QuickAddForm({ day }: { day: string }) {
           void submit();
         }}
       >
-        {/* On a wider screen: moment and product side by side, amount and
-            category lined up under them. */}
-        <div className="space-y-4 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-3 md:space-y-0">
-          <Field label="Eetmoment" htmlFor={`${uid}-moment`}>
-            <Select id={`${uid}-moment`} value={moment} onChange={(v) => setMoment(v as MomentKey)}>
-              {MOMENT_KEYS.map((m) => (
-                <option key={m} value={m}>
-                  {MOMENT_LABEL[m]}
-                </option>
-              ))}
-            </Select>
-          </Field>
+        <Field label="Eetmoment" htmlFor={`${uid}-moment`}>
+          <Select id={`${uid}-moment`} value={moment} onChange={(v) => setMoment(v as MomentKey)}>
+            {MOMENT_KEYS.map((m) => (
+              <option key={m} value={m}>
+                {MOMENT_LABEL[m]}
+              </option>
+            ))}
+          </Select>
+        </Field>
 
-          <Field label="Product" htmlFor={`${uid}-product`}>
-            <div ref={boxRef} className="relative">
-              <input
-                id={`${uid}-product`}
-                type="text"
-                role="combobox"
-                aria-expanded={listOpen}
-                aria-controls={listId}
-                aria-autocomplete="list"
-                aria-activedescendant={listOpen ? optionId(active) : undefined}
-                autoComplete="off"
-                enterKeyHint="next"
-                placeholder="Zoek of kies een product"
-                value={text}
-                onFocus={() => setOpen(true)}
-                onChange={(e) => {
-                  setText(e.target.value);
-                  setPicked(null);
-                  setOpen(true);
-                  setActive(0);
-                }}
-                onKeyDown={(e) => {
-                  if (!listOpen) return;
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setActive((a) => (a + 1) % optionCount);
-                  } else if (e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setActive((a) => (a - 1 + optionCount) % optionCount);
-                  } else if (e.key === "Enter") {
-                    e.preventDefault();
-                    if (active < suggestions.length) choose(suggestions[active]);
-                    else typeOwn();
-                  } else if (e.key === "Escape") {
-                    setOpen(false);
-                  }
-                }}
-                className={field}
-              />
-              {listOpen && (
-                <ul
-                  id={listId}
-                  role="listbox"
-                  aria-label={q ? "Gevonden producten" : "Recent gegeten"}
-                  className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-[6px] bg-[#3c1d2a] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
-                >
-                  {!q && <li className="px-3.5 pt-1.5 pb-1 text-[12px] text-muted-2">Recent gegeten</li>}
-                  {suggestions.map((p, i) => (
-                    <li
-                      key={p._id}
-                      id={optionId(i)}
-                      role="option"
-                      aria-selected={active === i}
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => choose(p)}
-                      onPointerEnter={() => setActive(i)}
-                      className={`flex cursor-pointer items-baseline justify-between gap-3 px-3.5 py-2.5 text-[15px] ${
-                        active === i ? "bg-white/[0.05]" : ""
-                      }`}
-                    >
-                      <span className="truncate">{p.name}</span>
-                    </li>
-                  ))}
-                  {showTypeOwn && (
-                    <li
-                      id={optionId(suggestions.length)}
-                      role="option"
-                      aria-selected={active === suggestions.length}
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={typeOwn}
-                      onPointerEnter={() => setActive(suggestions.length)}
-                      className={`cursor-pointer border-t border-line/70 px-3.5 py-2.5 text-[14.5px] text-muted ${
-                        active === suggestions.length ? "bg-white/[0.05]" : ""
-                      }`}
-                    >
-                      &ldquo;{text.trim()}&rdquo; staat er niet in? <span className="text-ink">Zelf invullen</span>
-                    </li>
-                  )}
-                </ul>
-              )}
-            </div>
-          </Field>
-        </div>
+        <Field label="Product" htmlFor={`${uid}-product`}>
+          <div ref={boxRef} className="relative">
+            <input
+              id={`${uid}-product`}
+              type="text"
+              role="combobox"
+              aria-expanded={listOpen}
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={listOpen ? optionId(active) : undefined}
+              autoComplete="off"
+              enterKeyHint="next"
+              placeholder="Zoek of kies een product"
+              value={text}
+              onFocus={() => setOpen(true)}
+              onChange={(e) => {
+                setText(e.target.value);
+                setPicked(null);
+                setOpen(true);
+                setActive(0);
+              }}
+              onKeyDown={(e) => {
+                if (!listOpen) return;
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActive((a) => (a + 1) % optionCount);
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActive((a) => (a - 1 + optionCount) % optionCount);
+                } else if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (active < suggestions.length) choose(suggestions[active]);
+                  else typeOwn();
+                } else if (e.key === "Escape") {
+                  setOpen(false);
+                }
+              }}
+              className={field}
+            />
+            {listOpen && (
+              <ul
+                id={listId}
+                role="listbox"
+                aria-label={q ? "Gevonden producten" : "Recent gegeten"}
+                className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-[6px] bg-[#3c1d2a] py-1 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+              >
+                {!q && <li className="px-3.5 pt-1.5 pb-1 text-[12px] text-muted-2">Recent gegeten</li>}
+                {suggestions.map((p, i) => (
+                  <li
+                    key={p._id}
+                    id={optionId(i)}
+                    role="option"
+                    aria-selected={active === i}
+                    onPointerDown={(e) => e.preventDefault()}
+                    onClick={() => choose(p)}
+                    onPointerEnter={() => setActive(i)}
+                    className={`flex cursor-pointer items-baseline justify-between gap-3 px-3.5 py-2.5 text-[15px] ${
+                      active === i ? "bg-white/[0.05]" : ""
+                    }`}
+                  >
+                    <span className="truncate">{p.name}</span>
+                  </li>
+                ))}
+                {showTypeOwn && (
+                  <li
+                    id={optionId(suggestions.length)}
+                    role="option"
+                    aria-selected={active === suggestions.length}
+                    onPointerDown={(e) => e.preventDefault()}
+                    onClick={typeOwn}
+                    onPointerEnter={() => setActive(suggestions.length)}
+                    className={`cursor-pointer border-t border-line/70 px-3.5 py-2.5 text-[14.5px] text-muted ${
+                      active === suggestions.length ? "bg-white/[0.05]" : ""
+                    }`}
+                  >
+                    &ldquo;{text.trim()}&rdquo; staat er niet in? <span className="text-ink">Zelf invullen</span>
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
+        </Field>
 
-        <div className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        {/* Phone: amount and category side by side; laptop: all under each other. */}
+        <div className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-3 md:grid-cols-1 md:gap-4">
           <Field label={`Hoeveel (${unit})`} htmlFor={`${uid}-grams`}>
             <input
               ref={gramsRef}
