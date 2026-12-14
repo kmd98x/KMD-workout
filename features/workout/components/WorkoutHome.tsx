@@ -9,6 +9,7 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import { FolderEditorSheet } from "../editors/FolderEditorSheet";
 import { RoutineEditorSheet } from "../editors/RoutineEditorSheet";
 import { childFolders } from "../lib/folders";
+import { DragMoveProvider, NewRoutineOrRootDrop } from "./DragMove";
 import { FolderRow } from "./FolderRow";
 import { GreetingHeader } from "./GreetingHeader";
 import { QuickStartButton } from "./QuickStartButton";
@@ -53,53 +54,56 @@ export function WorkoutHome({
         </div>
 
         <div>
-          <div className="mt-14 mb-4 flex items-center justify-between lg:mt-0">
-            <h2 className="text-[17px] font-medium tracking-tight text-ink">Schema&apos;s</h2>
-            <button
-              type="button"
-              onClick={() => push("folder-editor", <FolderEditorSheet />)}
-              className="px-1 py-0.5 text-[13.5px] text-blue"
-            >
-              + Nieuwe map
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => push("routine-editor", <RoutineEditorSheet />)}
-            className="mb-3 w-full rounded-card bg-surface py-5 text-center text-[14.5px] text-muted hover:text-ink"
-          >
-            + Nieuw schema
-          </button>
-
-          {childFolders(data.folders, undefined).map((f) => (
-            <FolderRow key={f._id} folder={f} folders={data.folders} routines={data.routines} />
-          ))}
-
-          {data.routines.length === 0 && data.folders.length === 0 ? (
-            <div className="pt-1.5 text-center text-[14px] text-muted-2">
-              <span className="mb-1.5 block text-lg font-semibold text-muted">
-                Nog geen schema&apos;s.
-              </span>
-              Maak een vaste training — geef hem een naam en start hem elke
-              week met één tik. Zet ze in mappen als je wilt.
+          <DragMoveProvider folders={data.folders}>
+            <div className="mt-14 mb-4 flex items-center justify-between lg:mt-0">
+              <h2 className="text-[17px] font-medium tracking-tight text-ink">Schema&apos;s</h2>
+              <button
+                type="button"
+                onClick={() => push("folder-editor", <FolderEditorSheet />)}
+                className="px-1 py-0.5 text-[13.5px] text-blue"
+              >
+                + Nieuwe map
+              </button>
             </div>
-          ) : (
-            ungrouped.length > 0 && (
-              <>
-                {data.folders.length > 0 && (
-                  <div className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">
-                    Mijn schema&apos;s
+
+            {data.folders.length > 0 && (
+              <p className="-mt-2 mb-3.5 text-[12.5px] leading-snug text-muted-2">
+                <span className="md:hidden">Houd een map of schema even vast en sleep hem naar een andere map.</span>
+                <span className="hidden md:inline">Sleep een map of schema naar een andere map.</span>
+              </p>
+            )}
+
+            <NewRoutineOrRootDrop onNew={() => push("routine-editor", <RoutineEditorSheet />)} />
+
+            {childFolders(data.folders, undefined).map((f) => (
+              <FolderRow key={f._id} folder={f} folders={data.folders} routines={data.routines} />
+            ))}
+
+            {data.routines.length === 0 && data.folders.length === 0 ? (
+              <div className="pt-1.5 text-center text-[14px] text-muted-2">
+                <span className="mb-1.5 block text-lg font-semibold text-muted">
+                  Nog geen schema&apos;s.
+                </span>
+                Maak een vaste training — geef hem een naam en start hem elke
+                week met één tik. Zet ze in mappen als je wilt.
+              </div>
+            ) : (
+              ungrouped.length > 0 && (
+                <>
+                  {data.folders.length > 0 && (
+                    <div className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink">
+                      Mijn schema&apos;s
+                    </div>
+                  )}
+                  <div>
+                    {ungrouped.map((r) => (
+                      <RoutineCard key={r._id} routine={r} />
+                    ))}
                   </div>
-                )}
-                <div>
-                  {ungrouped.map((r) => (
-                    <RoutineCard key={r._id} routine={r} />
-                  ))}
-                </div>
-              </>
-            )
-          )}
+                </>
+              )
+            )}
+          </DragMoveProvider>
         </div>
       </div>
     </div>
