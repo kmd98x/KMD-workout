@@ -12,6 +12,7 @@ import { LIB_ITEMS, NO_FILTERS, passes, search, type Filters } from "../../featu
 import { CARDIO, LIBRARY } from "../../features/exercises/library/library";
 import { estimateRatings, suitability } from "../../features/exercises/library/goals";
 import { kindOf, prescription, routineDefaults } from "../../features/exercises/library/prescription";
+import { equipGroup } from "../../features/exercises/library/equipGroup";
 
 const builtin = [...Object.values(LIBRARY).flat(), ...CARDIO];
 const f = (p: Partial<Filters>): Filters => ({ ...NO_FILTERS, ...p });
@@ -156,4 +157,15 @@ test("ratings are always 1–5 and deterministic", () => {
     assert.deepEqual(a, b);
     for (const v of Object.values(a)) assert.ok(v >= 1 && v <= 5);
   }
+});
+
+test("equipment categories for the muscle map", () => {
+  assert.equal(equipGroup("Bench Press"), "barbell");
+  assert.equal(equipGroup("Tricep Pushdown"), "cable");
+  assert.equal(equipGroup("Leg Press"), "machine");
+  assert.equal(equipGroup("Pull-up"), "bodyweight");
+  assert.equal(equipGroup("Goblet Squat"), "dumbbell");
+  // Only a few exercises are left without a clear category.
+  const other = LIB_ITEMS.filter((i) => !i.specialist && i.group !== "Cardio" && equipGroup(i.name) === "other");
+  assert.ok(other.length < 40, `${other.length} in Overig`);
 });
