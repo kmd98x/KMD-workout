@@ -28,10 +28,11 @@ import { Alternatives, ExerciseFacts, GoalSuitability, TrainingParams } from "./
 import { AppHeader } from "@/shared/ui/AppHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 
-type Tab = "summary" | "history";
+type Tab = "summary" | "history" | "info";
 const TABS: { id: Tab; label: string }[] = [
   { id: "summary", label: "Overzicht" },
   { id: "history", label: "Geschiedenis" },
+  { id: "info", label: "Meer info" },
 ];
 
 /** How many past sessions of one exercise the page looks at. */
@@ -73,7 +74,7 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
       </div>
 
       <div className="mb-9">
-        <Segmented label="Oefening" options={TABS} value={tab} onChange={setTab} />
+        <Segmented label="Oefening" options={isCardio ? TABS.filter((t) => t.id !== "info") : TABS} value={tab} onChange={setTab} />
       </div>
 
       {tab === "summary" &&
@@ -84,17 +85,27 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
             <div>
               <ExerciseDemo name={name} />
               <MuscleCard name={name} customByName={customByName} />
-              <ExerciseFacts name={name} />
-              <GoalSuitability key={`g-${name}`} name={name} />
             </div>
             <div>
               <StrengthSummary name={name} matches={history?.matches} />
-              <TrainingParams key={`p-${name}`} name={name} />
-              <Alternatives name={name} onOpen={openExercise} />
             </div>
           </div>
         ))}
       {tab === "history" && <HistoryTab matches={history?.matches} />}
+      {tab === "info" && !isCardio && (
+        // What the exercise is and how to start with it: from the exercise
+        // catalog, kept apart from the user's own records on "Overzicht".
+        <div className="md:grid md:grid-cols-2 md:items-start md:gap-6">
+          <div>
+            <ExerciseFacts name={name} />
+            <GoalSuitability key={`g-${name}`} name={name} />
+          </div>
+          <div>
+            <TrainingParams key={`p-${name}`} name={name} />
+            <Alternatives name={name} onOpen={openExercise} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

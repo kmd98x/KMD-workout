@@ -28,7 +28,13 @@ function Title({ children }: { children: ReactNode }) {
 
 export function ExerciseFacts({ name }: { name: string }) {
   const c = catalogEntry(name);
-  if (!c) return null;
+  if (!c) {
+    return (
+      <Card className="px-6 py-5 text-[13.5px] leading-snug text-muted">
+        Van deze oefening staan nog geen gegevens in de oefeningenbibliotheek, zoals materiaal en spieren.
+      </Card>
+    );
+  }
   const facts: [string, string][] = [
     ["Spiergroep", groupNl(c.g)],
     ["Lichaamsdeel", REGION_NL[c.r] ?? c.r],

@@ -8,29 +8,42 @@ import { api } from "@/convex/_generated/api";
 import { ExerciseDemo } from "@/features/exercises/components/ExerciseDemo";
 import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
 import { animFile, animationFor } from "@/features/exercises/library/animations";
+import { NEW_EXERCISES } from "@/features/exercises/library/catalog";
 import { EXDATA } from "@/features/exercises/library/exData";
 import { muscleLabel } from "@/features/exercises/library/library";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 
-type Row = { name: string; others: string[] };
+type Row = { name: string; others: string[]; builtin: boolean };
 
-/** Exercises from the library that train these muscles: first the ones where
- * one of them does most of the work, then the ones where it helps. */
+/** Rows shown per list before "Toon meer". */
+const FIRST = 8;
+
+/** Exercises from the library (built-in and the extended catalog) that
+ * train these muscles: first the ones where one of them does most of the
+ * work, then the ones where it helps. Specialist (rehab) exercises are left
+ * out here. */
 function exercisesFor(ids: string[]): { main: Row[]; helps: Row[] } {
   const main: Row[] = [];
   const helps: Row[] = [];
+  const add = (name: string, prim: string[], sec: string[], builtin: boolean) => {
+    const others = [...new Set([...prim, ...sec])].filter((m) => !ids.includes(m)).map(muscleLabel);
+    if (prim.some((m) => ids.includes(m))) main.push({ name, others, builtin });
+    else if (sec.some((m) => ids.includes(m))) helps.push({ name, others, builtin });
+  };
   for (const [name, [p, s]] of Object.entries(EXDATA)) {
-    const prim = p ? p.split(",") : [];
-    const sec = s ? s.split(",") : [];
-    const others = [...prim, ...sec].filter((m) => !ids.includes(m)).map(muscleLabel);
-    if (prim.some((m) => ids.includes(m))) main.push({ name, others });
-    else if (sec.some((m) => ids.includes(m))) helps.push({ name, others });
+    add(name, p ? p.split(",") : [], s ? s.split(",") : [], true);
   }
-  // Exercises with a moving demonstration first, so the list starts with
-  // the ones you can watch.
-  const byAnim = (a: Row, b: Row) => Number(!animationFor(a.name)) - Number(!animationFor(b.name));
-  return { main: main.sort(byAnim), helps: helps.sort(byAnim) };
+  for (const x of NEW_EXERCISES) {
+    if (!x.sp && x.p) add(x.n, x.p, x.s ?? [], false);
+  }
+  // The app's own exercises first, then the ones with a moving
+  // demonstration, so the list starts with the ones you can watch.
+  const order = (a: Row, b: Row) =>
+    Number(b.builtin) - Number(a.builtin) ||
+    Number(!animationFor(a.name)) - Number(!animationFor(b.name)) ||
+    a.name.localeCompare(b.name);
+  return { main: main.sort(order), helps: helps.sort(order) };
 }
 
 /**
@@ -52,8 +65,11 @@ export function MuscleExercisesSheet({
   const router = useRouter();
   const custom = useQuery(api.exercises.listCustomExercises);
   const { main, helps } = useMemo(() => exercisesFor(ids), [ids]);
-  const own = (custom ?? []).filter((c) => ids.includes(c.primaryMuscle)).map((c) => ({ name: c.name, others: [] }));
+  const own = (custom ?? [])
+    .filter((c) => ids.includes(c.primaryMuscle))
+    .map((c) => ({ name: c.name, others: [], builtin: false }));
   const [open, setOpen] = useState<string | null>(null);
+  const [all, setAll] = useState<Record<string, boolean>>({});
 
   // Close the sheet first, then go to the exercise once the browser has
   // stepped back past the sheet's history entry.
@@ -66,9 +82,11 @@ export function MuscleExercisesSheet({
   const list = (title: string, rows: Row[]) =>
     rows.length > 0 && (
       <section className="mt-7">
-        <h3 className="mb-2.5 text-[12.5px] font-medium text-muted">{title}</h3>
+        <h3 className="mb-2.5 text-[12.5px] font-medium text-muted">
+          {title} <span className="ml-1 font-normal text-muted-2 tabular-nums">{rows.length}</span>
+        </h3>
         <ul className="flex flex-col gap-2">
-          {rows.map((r) => {
+          {(all[title] ? rows : rows.slice(0, FIRST)).map((r) => {
             const anim = animationFor(r.name);
             const expanded = open === r.name;
             return (
@@ -123,6 +141,15 @@ export function MuscleExercisesSheet({
             );
           })}
         </ul>
+        {rows.length > FIRST && !all[title] && (
+          <button
+            type="button"
+            onClick={() => setAll((a) => ({ ...a, [title]: true }))}
+            className="mt-2 w-full rounded-[6px] bg-surface py-3 text-[14px] text-muted hover:text-ink"
+          >
+            Toon alle {rows.length}
+          </button>
+        )}
       </section>
     );
 
