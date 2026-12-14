@@ -6,17 +6,20 @@ import { dateShort } from "@/features/stats/lib/measurements";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { poseLabel, type Photo } from "../lib/photos";
+import type { PhotoVault } from "../lib/vault";
 import { Thumb } from "./PhotoGallery";
 
 /** Choose which photo goes on one side of "Voor en na". */
 export function PickPhotoSheet({
   title,
   photos,
+  vault,
   selected,
   onPick,
 }: {
   title: string;
   photos: Photo[];
+  vault: PhotoVault;
   selected: Id<"progressPhotos"> | null;
   onPick: (id: Id<"progressPhotos">) => void;
 }) {
@@ -38,7 +41,7 @@ export function PickPhotoSheet({
               }}
               className="relative text-left"
             >
-              <Thumb photo={p} className={active ? "opacity-60" : ""} />
+              <Thumb photo={p} vault={vault} className={active ? "opacity-60" : ""} />
               {active && (
                 <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-beige text-bg">
                   <Check className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden />

@@ -10,11 +10,15 @@ export const POSES: { id: Pose; label: string }[] = [
 
 export const poseLabel = (p?: Pose) => POSES.find((x) => x.id === p)?.label ?? null;
 
+/** As `api.photos.list` returns it; the files are encrypted. */
 export type Photo = {
   _id: Id<"progressPhotos">;
   takenAt: number;
   pose?: Pose;
   url: string | null;
+  iv: string;
+  thumbUrl: string | null;
+  thumbIv: string;
 };
 
 /** Length of the PIN on the keypad. */
@@ -47,26 +51,4 @@ export function timeBetween(a: number, b: number): string {
 export function dayToTs(value: string): number {
   const [y, m, d] = value.split("-").map(Number);
   return new Date(y, m - 1, d, 12).getTime();
-}
-
-/**
- * Makes a photo smaller before it's uploaded: at most `max` pixels on its
- * longest side, as JPEG. The phone's rotation (EXIF) is applied, and the
- * file's other metadata (such as location) is left behind.
- */
-export async function shrinkPhoto(file: File, max = 1600, quality = 0.86): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-  const w = Math.round(bitmap.width * scale);
-  const h = Math.round(bitmap.height * scale);
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const g = canvas.getContext("2d");
-  if (!g) throw new Error("no canvas");
-  g.drawImage(bitmap, 0, 0, w, h);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/jpeg", quality),
-  );
 }

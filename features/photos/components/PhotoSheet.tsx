@@ -11,12 +11,14 @@ import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { POSES, dayToTs, type Photo, type Pose } from "../lib/photos";
+import { useDecrypted, type PhotoVault } from "../lib/vault";
 
 /** One photo, large. Change its date or pose, or delete it. */
-export function PhotoSheet({ photo, photoKey }: { photo: Photo; photoKey: string }) {
+export function PhotoSheet({ photo, photoKey, vault }: { photo: Photo; photoKey: string; vault: PhotoVault }) {
   const { pop } = useSheet();
   const update = useMutation(api.photos.update);
   const remove = useMutation(api.photos.remove);
+  const src = useDecrypted(vault, photo.url, photo.iv);
 
   const startDay = toDateInputValue(new Date(photo.takenAt));
   const [day, setDay] = useState(startDay);
@@ -46,9 +48,11 @@ export function PhotoSheet({ photo, photoKey }: { photo: Photo; photoKey: string
       <SheetHeader title={dateLong(photo.takenAt)} onClose={pop} />
       <div className="pb-6 md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-6">
         <div className="mb-5 overflow-hidden rounded-[6px] bg-surface-2 md:mb-0">
-          {photo.url && (
-            // eslint-disable-next-line @next/next/no-img-element -- private, signed storage URL
-            <img src={photo.url} alt={`Foto van ${dateLong(photo.takenAt)}`} className="mx-auto max-h-[68dvh] w-auto object-contain" />
+          {src ? (
+            // eslint-disable-next-line @next/next/no-img-element -- decrypted photo, in memory only
+            <img src={src} alt={`Foto van ${dateLong(photo.takenAt)}`} className="mx-auto max-h-[68dvh] w-auto object-contain" />
+          ) : (
+            <div className="aspect-[3/4] w-full animate-pulse" />
           )}
         </div>
 

@@ -15,6 +15,11 @@ import {
 /**
  * Progress photos (before/after) behind a personal PIN.
  *
+ * The app encrypts every photo (AES-GCM) before uploading it, with a random
+ * per-user `secret` that this server only hands out together with the
+ * photos, i.e. after a correct PIN. Storage holds unreadable bytes only, so
+ * a leaked file link shows nothing.
+ *
  * The PIN is stored as a salted SHA-256 hash. A correct PIN hands the app a
  * random key that opens the photos for UNLOCK_MS; the app keeps it only in
  * memory, so a reload, leaving the screen or a closed app locks them again.
@@ -30,6 +35,7 @@ const WAIT_MS = 5 * 60 * 1000;
 const MAX_WAIT_MS = 24 * 60 * 60 * 1000;
 const MAX_PHOTOS = 1000;
 const MAX_BYTES = 15 * 1024 * 1024;
+const MAX_THUMB_BYTES = 2 * 1024 * 1024;
 const PIN_RE = /^\d{4,6}$/;
 
 const pose = v.union(v.literal("front"), v.literal("side"), v.literal("back"));
@@ -96,7 +102,7 @@ export const status = query({
       .query("photoLock")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .unique();
-    return { hasPin: lock !== null, lockedUntil: lock?.lockedUntil ?? null };
+    return { hasPin: !!lock?.pinHash, lockedUntil: lock?.lockedUntil ?? null };
   },
 });
 
@@ -113,6 +119,7 @@ export const setPin = action({
     const newKey = randomKey();
     await ctx.runMutation(internal.photos.storePin, {
       userId,
+      newSecret: randomKey(32),
       salt,
       pinHash: await pinHash(salt, pin),
       tokenHash: await sha256Hex(newKey),
@@ -125,6 +132,7 @@ export const setPin = action({
 export const storePin = internalMutation({
   args: {
     userId: v.id("users"),
+    newSecret: v.string(), // only used when this is the very first PIN
     salt: v.string(),
     pinHash: v.string(),
     tokenHash: v.string(),
@@ -136,7 +144,7 @@ export const storePin = internalMutation({
       .query("photoLock")
       .withIndex("by_user", (q) => q.eq("userId", args.userId))
       .unique();
-    if (lock) {
+    if (lock?.pinHash) {
       // Changing it needs the photos to be open.
       const current = args.currentTokenHash
         ? await ctx.db
@@ -153,9 +161,18 @@ export const storePin = internalMutation({
         failedAttempts: 0,
         lockedUntil: undefined,
       });
+    } else if (lock) {
+      // After "Pincode vergeten": a new PIN, same secret (old photos stay readable).
+      await ctx.db.patch(lock._id, {
+        salt: args.salt,
+        pinHash: args.pinHash,
+        failedAttempts: 0,
+        lockedUntil: undefined,
+      });
     } else {
       await ctx.db.insert("photoLock", {
         userId: args.userId,
+        secret: args.newSecret,
         salt: args.salt,
         pinHash: args.pinHash,
         failedAttempts: 0,
@@ -207,7 +224,7 @@ export const tryPin = internalMutation({
       .query("photoLock")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .unique();
-    if (!lock) throw new Error("Stel eerst een pincode in.");
+    if (!lock?.pinHash || !lock.salt) throw new Error("Stel eerst een pincode in.");
     const now = Date.now();
     if (lock.lockedUntil && lock.lockedUntil > now) {
       return { ok: false, triesLeft: 0, lockedUntil: lock.lockedUntil };
@@ -252,7 +269,7 @@ export const expireUnlock = internalMutation({
 });
 
 /** PIN forgotten: with the account password the PIN is removed, so a new
- * one can be set. The photos themselves stay. */
+ * one can be set. The photos (and the secret they're encrypted with) stay. */
 export const resetPin = action({
   args: { password: v.string() },
   returns: v.boolean(),
@@ -295,7 +312,14 @@ export const clearPin = internalMutation({
       .query("photoLock")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .unique();
-    if (lock) await ctx.db.delete(lock._id);
+    if (lock) {
+      await ctx.db.patch(lock._id, {
+        salt: undefined,
+        pinHash: undefined,
+        failedAttempts: 0,
+        lockedUntil: undefined,
+      });
+    }
     const keys = await ctx.db
       .query("photoUnlocks")
       .withIndex("by_user", (q) => q.eq("userId", userId))
@@ -312,28 +336,41 @@ const photoRow = v.object({
   takenAt: v.number(),
   pose: v.optional(pose),
   url: v.union(v.string(), v.null()),
+  iv: v.string(),
+  thumbUrl: v.union(v.string(), v.null()),
+  thumbIv: v.string(),
 });
 
-/** The photos, newest first, or null while they're locked. */
+/** The photos, newest first, and the secret to decrypt them; null while
+ * they're locked. */
 export const list = query({
   args: { key: v.string() },
-  returns: v.union(v.null(), v.array(photoRow)),
+  returns: v.union(v.null(), v.object({ secret: v.string(), photos: v.array(photoRow) })),
   handler: async (ctx, { key }) => {
     const userId = await unlockedUser(ctx, key);
     if (!userId) return null;
+    const lock = await ctx.db
+      .query("photoLock")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .unique();
+    if (!lock) return null;
     const rows = await ctx.db
       .query("progressPhotos")
       .withIndex("by_user_takenAt", (q) => q.eq("userId", userId))
       .order("desc")
       .take(MAX_PHOTOS);
-    return Promise.all(
+    const photos = await Promise.all(
       rows.map(async (r) => ({
         _id: r._id,
         takenAt: r.takenAt,
         pose: r.pose,
         url: await ctx.storage.getUrl(r.storageId),
+        iv: r.iv,
+        thumbUrl: await ctx.storage.getUrl(r.thumbStorageId),
+        thumbIv: r.thumbIv,
       })),
     );
+    return { secret: lock.secret, photos };
   },
 });
 
@@ -347,17 +384,27 @@ export const generateUploadUrl = mutation({
 });
 
 export const add = mutation({
-  args: { key: v.string(), storageId: v.id("_storage"), takenAt: v.number(), pose: v.optional(pose) },
+  args: {
+    key: v.string(),
+    storageId: v.id("_storage"),
+    iv: v.string(),
+    thumbStorageId: v.id("_storage"),
+    thumbIv: v.string(),
+    takenAt: v.number(),
+    pose: v.optional(pose),
+  },
   returns: v.id("progressPhotos"),
-  handler: async (ctx, { key, storageId, takenAt, pose }) => {
+  handler: async (ctx, { key, storageId, iv, thumbStorageId, thumbIv, takenAt, pose }) => {
     const userId = await requireUnlocked(ctx, key);
     const file = await ctx.db.system.get("_storage", storageId);
-    if (!file || !file.contentType?.startsWith("image/") || file.size > MAX_BYTES) {
-      await ctx.storage.delete(storageId);
-      throw new Error("Dit bestand is geen foto, of het is te groot.");
+    const thumb = await ctx.db.system.get("_storage", thumbStorageId);
+    if (!file || !thumb || file.size > MAX_BYTES || thumb.size > MAX_THUMB_BYTES || !iv || !thumbIv) {
+      if (file) await ctx.storage.delete(storageId);
+      if (thumb) await ctx.storage.delete(thumbStorageId);
+      throw new Error("Deze foto kon niet worden opgeslagen.");
     }
     if (!Number.isFinite(takenAt)) throw new Error("Ongeldige datum.");
-    return ctx.db.insert("progressPhotos", { userId, storageId, takenAt, pose });
+    return ctx.db.insert("progressPhotos", { userId, storageId, iv, thumbStorageId, thumbIv, takenAt, pose });
   },
 });
 
@@ -389,6 +436,7 @@ export const remove = mutation({
     const photo = await ctx.db.get(id);
     if (!photo || photo.userId !== userId) throw new Error("Foto niet gevonden.");
     await ctx.storage.delete(photo.storageId);
+    await ctx.storage.delete(photo.thumbStorageId);
     await ctx.db.delete(id);
     return null;
   },
