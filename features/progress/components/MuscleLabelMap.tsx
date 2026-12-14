@@ -325,7 +325,7 @@ export function MuscleLabelMap() {
                 aria-label={`${tap.label}: oefeningen bekijken`}
                 onClick={() => openMuscle(tap.label, tap.ids)}
                 onKeyDown={(e) => onKey(e, tap.label, tap.ids)}
-                className="cursor-pointer outline-none [&:focus-visible>path]:stroke-[#e6dad0] [&:focus-visible>path]:stroke-[4] [&:hover>path]:brightness-125"
+                className="cursor-pointer outline-none [&:focus-visible>path]:stroke-ink [&:focus-visible>path]:stroke-[4] [&:hover>path]:brightness-125"
               >
                 {p.d.map((d, j) => (
                   <path key={j} d={d} fill={fill(p.slug)} />
@@ -347,7 +347,7 @@ export function MuscleLabelMap() {
             return (
               <g key={p.l.label}>
                 <line x1={ex} y1={p.y} x2={p.ax} y2={p.ay} stroke="rgba(230, 214, 200, 0.5)" strokeWidth={1} />
-                <circle cx={p.ax} cy={p.ay} r={2.6} fill="#e6dad0" />
+                <circle cx={p.ax} cy={p.ay} r={2.6} fill="var(--color-ink)" />
               </g>
             );
           })}
@@ -358,7 +358,7 @@ export function MuscleLabelMap() {
             key={p.l.label}
             onClick={() => openMuscle(p.l.label, p.l.ids)}
             aria-label={`${p.l.label}, ${p.pct}%: oefeningen bekijken`}
-            className="absolute flex items-center justify-center gap-1 rounded-[4px] bg-[rgba(30,8,19,0.86)] text-[12px] whitespace-nowrap text-ink backdrop-blur-sm"
+            className="absolute flex items-center justify-center gap-1 rounded-[4px] bg-chip text-[12px] whitespace-nowrap text-ink backdrop-blur-sm"
             style={{
               top: p.y - CHIP_H / 2,
               height: CHIP_H,

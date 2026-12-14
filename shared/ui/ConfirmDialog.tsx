@@ -34,13 +34,13 @@ export function ConfirmDialog({
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="w-full max-w-85 rounded-[6px] bg-[#3a1a27] p-5.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+      <div className="w-full max-w-85 rounded-[6px] bg-dialog p-5.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
         <p className="mb-5 text-[15px] leading-snug text-ink">{message}</p>
         <div className="flex justify-end gap-2.5">
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded-[6px] bg-[#4a2534] px-4.5 py-2.75 text-sm font-semibold text-ink"
+            className="cursor-pointer rounded-[6px] bg-dialog-2 px-4.5 py-2.75 text-sm font-semibold text-ink"
           >
             Annuleren
           </button>

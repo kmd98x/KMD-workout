@@ -108,7 +108,7 @@ export function MuscleExercisesSheet({
                       width={52}
                       height={52}
                       loading="lazy"
-                      className="h-13 w-13 shrink-0 rounded-[4px]"
+                      className="h-13 w-13 shrink-0 rounded-[4px] mix-blend-lighten"
                     />
                   ) : (
                     <span className="flex h-13 w-13 shrink-0 items-center justify-center">

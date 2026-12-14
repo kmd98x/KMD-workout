@@ -231,7 +231,7 @@ export const SetBlock = forwardRef<
               role="status"
               className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+14px)] z-[200] flex justify-center px-6"
             >
-              <div className="record-notice flex max-w-full items-center gap-3.5 rounded-[6px] bg-[#3c1d2a] py-3.5 pr-6 pl-3.5 text-ink shadow-[0_14px_36px_rgba(0,0,0,0.55)]">
+              <div className="record-notice flex max-w-full items-center gap-3.5 rounded-[6px] bg-float py-3.5 pr-6 pl-3.5 text-ink shadow-[0_14px_36px_rgba(0,0,0,0.55)]">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-champagne-dim">
                   <Trophy className="h-5 w-5 text-champagne" strokeWidth={1.7} />
                 </span>

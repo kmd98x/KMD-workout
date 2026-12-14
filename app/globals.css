@@ -1,18 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  /* Bordeaux: one flat dark-cherry background, translucent panels on top,
-     warm ivory text and one beige accent (buttons, active states). */
-  --color-bg: #1e0812;
-  --color-surface: rgba(230, 214, 200, 0.05);
-  --color-surface-2: rgba(230, 214, 200, 0.09);
-  --color-line: rgba(230, 214, 200, 0.13);
-  --color-blue: #d9c5b2;
-  --color-blue-dim: rgba(217, 197, 178, 0.14);
-  --color-green: #d9c5b2;
+  /* Pruim, bordeaux en ijsblauw: a flat plum page, burgundy panels on top,
+     soft white text and an ice-blue accent (buttons, active states). All
+     solid colours live here, so a new palette only needs this block (and
+     themeColor in layout/manifest). */
+  --color-page: #351e28;
+  --color-bg: #2a1620;
+  --color-surface: rgba(125, 35, 65, 0.26);
+  --color-surface-2: rgba(183, 209, 234, 0.08);
+  --color-line: rgba(183, 209, 234, 0.13);
+  /* Solid versions for things that float or overlap (never see-through).
+     tile = a panel on the page. */
+  --color-tile: #481f2e;
+  --color-float: #5a2236;
+  --color-dialog: #4a1f30;
+  --color-dialog-2: #5d2a3e;
+  --color-info: #4f2234;
+  --color-chip: rgba(42, 22, 32, 0.88);
+  --color-blue: #b7d1ea;
+  --color-blue-dim: rgba(183, 209, 234, 0.14);
+  --color-green: #b7d1ea;
   --color-danger: #e8a08c;
   --color-orange: #e2b48f;
-  --color-gold: #d9c5b2;
+  --color-gold: #b7d1ea;
   /* Champagne gold, only for records (trophy, the record set, the notice). */
   --color-champagne: #e2c48e;
   --color-champagne-dim: rgba(214, 182, 126, 0.15);
@@ -20,17 +31,41 @@
   --color-fit-good: #a9bf98;
   --color-fit-mid: #d8c07e;
   --color-fit-low: #d99a73;
-  --color-fit-none: rgba(230, 214, 200, 0.3);
-  --color-beige: #d9c5b2;
-  --color-wine: #1e0710;
-  --color-nav: #2a1820;
-  --color-ink: #e6dad0;
-  --color-muted: #bcafad;
-  --color-muted-2: #a3918f;
-  --color-thumb: #bcafad;
+  --color-fit-none: rgba(183, 209, 234, 0.25);
+  --color-beige: #b7d1ea;
+  /* Text on the accent colour. */
+  --color-wine: #351e28;
+  --color-nav: #5d1e33;
+  --color-nav-ink: #d8c4cd;
+  --color-ink: #f2edf0;
+  --color-muted: #cdbdc6;
+  --color-muted-2: #a9949f;
+  --color-thumb: #cdbdc6;
   --radius-card: 6px;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* PREVIEW ONLY (remove before going live): the darker second version. */
+html[data-palette="b"] {
+  --color-page: #241119;
+  --color-bg: #1b0c13;
+  --color-surface: rgba(115, 60, 85, 0.22);
+  --color-surface-2: rgba(183, 209, 234, 0.07);
+  --color-line: rgba(183, 209, 234, 0.12);
+  --color-tile: #351a26;
+  --color-float: #43202f;
+  --color-dialog: #3d1d2b;
+  --color-dialog-2: #5d1e33;
+  --color-info: #401f2d;
+  --color-chip: rgba(27, 12, 19, 0.88);
+  --color-wine: #241119;
+  --color-nav: #351e28;
+  --color-nav-ink: #c9b5bf;
+  --color-ink: #eee9ec;
+  --color-muted: #c6b6bf;
+  --color-muted-2: #9f8b96;
+  --color-thumb: #c6b6bf;
 }
 
 html,
@@ -42,10 +77,10 @@ body {
   touch-action: manipulation;
 }
 
-/* Dark cherry (a step darker than #320D1E), flat and still. */
+/* One flat page colour, still. */
 html,
 body {
-  background: #260a17;
+  background: var(--color-page);
 }
 
 body {
