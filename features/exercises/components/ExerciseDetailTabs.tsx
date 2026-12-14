@@ -24,7 +24,9 @@ import { CARDIO, muscleLabel, nl } from "../library/library";
 import { BodyMap } from "./BodyMap";
 import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseThumb } from "./ExerciseThumb";
+import { Alternatives, ExerciseFacts, GoalSuitability, TrainingParams } from "./ExerciseInsights";
 import { AppHeader } from "@/shared/ui/AppHeader";
+import { useSheet } from "@/shared/ui/SheetHost";
 
 type Tab = "summary" | "history";
 const TABS: { id: Tab; label: string }[] = [
@@ -47,6 +49,11 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
   const customExercises = useQuery(api.exercises.listCustomExercises) ?? [];
   const customByName = Object.fromEntries(customExercises.map((c) => [c.name, { primaryMuscle: c.primaryMuscle }]));
   const isCardio = CARDIO.includes(name);
+  const { push, pop } = useSheet();
+  const openExercise = (n: string) => {
+    if (onBack) push(`exercise-detail-${n}`, <ExerciseDetailTabs name={n} onBack={pop} />);
+    else router.push(`/exercises/${encodeURIComponent(n)}`);
+  };
 
   return (
     <div className={onBack ? "px-4 pt-3 pb-6" : "pt-2"}>
@@ -77,9 +84,13 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
             <div>
               <ExerciseDemo name={name} />
               <MuscleCard name={name} customByName={customByName} />
+              <ExerciseFacts name={name} />
+              <GoalSuitability key={`g-${name}`} name={name} />
             </div>
             <div>
               <StrengthSummary name={name} matches={history?.matches} />
+              <TrainingParams key={`p-${name}`} name={name} />
+              <Alternatives name={name} onOpen={openExercise} />
             </div>
           </div>
         ))}

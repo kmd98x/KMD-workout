@@ -16,6 +16,11 @@
   /* Champagne gold, only for records (trophy, the record set, the notice). */
   --color-champagne: #e2c48e;
   --color-champagne-dim: rgba(214, 182, 126, 0.15);
+  /* Training-goal suitability bars: quiet green, yellow and orange. */
+  --color-fit-good: #a9bf98;
+  --color-fit-mid: #d8c07e;
+  --color-fit-low: #d99a73;
+  --color-fit-none: rgba(230, 214, 200, 0.3);
   --color-beige: #d9c5b2;
   --color-wine: #1e0710;
   --color-nav: #2a1820;
