@@ -282,4 +282,39 @@ export default defineSchema({
     userId: v.id("users"),
     ...nutrientFields,
   }).index("by_user", ["userId"]),
+
+  // --- progress photos (before/after). Only reachable after entering a
+  // personal PIN: photoLock holds its salted hash, photoUnlocks the short-
+  // lived keys handed out after a correct PIN (only their hash is kept).
+  // The files are encrypted in the app (AES-GCM) before upload, with the
+  // user's `secret`; storage only ever holds unreadable bytes. ---
+  progressPhotos: defineTable({
+    userId: v.id("users"),
+    storageId: v.id("_storage"),
+    iv: v.string(), // base64, AES-GCM nonce of the full photo
+    thumbStorageId: v.id("_storage"),
+    thumbIv: v.string(),
+    takenAt: v.number(), // ms, the day the photo was taken
+    pose: v.optional(v.union(v.literal("front"), v.literal("side"), v.literal("back"))),
+  }).index("by_user_takenAt", ["userId", "takenAt"]),
+
+  photoLock: defineTable({
+    userId: v.id("users"),
+    // Key the photos are encrypted with (base64url, 256 bit). Kept when the
+    // PIN is reset, so old photos stay readable.
+    secret: v.string(),
+    // No PIN yet (or reset with the account password) when these are unset.
+    salt: v.optional(v.string()),
+    pinHash: v.optional(v.string()),
+    failedAttempts: v.number(),
+    lockedUntil: v.optional(v.number()),
+  }).index("by_user", ["userId"]),
+
+  photoUnlocks: defineTable({
+    userId: v.id("users"),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_user", ["userId"]),
 });

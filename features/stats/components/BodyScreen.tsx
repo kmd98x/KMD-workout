@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, LockKeyhole } from "lucide-react";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
@@ -62,6 +63,20 @@ export function BodyScreen() {
       ) : (
         <Report entries={entries} onHistory={() => push("measure-history", <HistorySheet />)} />
       )}
+
+      <Link
+        href="/stats/fotos"
+        className="mt-6 flex items-center gap-4 rounded-card bg-surface p-5 hover:bg-surface-2 md:mt-2"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-champagne-dim text-champagne">
+          <LockKeyhole className="h-5 w-5" strokeWidth={1.6} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15.5px] font-medium">Voortgangsfoto&apos;s</span>
+          <span className="block text-[13px] text-muted">Voor en na, alleen te zien met je pincode</span>
+        </span>
+        <ChevronRight className="h-4.5 w-4.5 text-muted" strokeWidth={1.8} aria-hidden />
+      </Link>
     </div>
   );
 }
