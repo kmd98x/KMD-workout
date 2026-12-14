@@ -45,6 +45,8 @@ const HISTORY_SCAN_CAP = 300;
 const historySet = v.object({
   weight: v.optional(v.string()),
   reps: v.optional(v.string()),
+  // Seconds, for exercises done on time (e.g. a wall sit of 30 s).
+  sec: v.optional(v.string()),
   min: v.optional(v.string()),
   done: v.optional(v.boolean()),
   warmup: v.optional(v.boolean()),

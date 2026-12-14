@@ -7,12 +7,13 @@ import { useState, type ReactNode } from "react";
 import { api } from "@/convex/_generated/api";
 import type { ExerciseHistoryMatch } from "@/convex/exercises";
 import { BarChart } from "@/shared/charts/BarChart";
-import { formatFullDate, formatShortDate } from "@/shared/lib/date";
+import { formatFullDate, formatSec, formatShortDate } from "@/shared/lib/date";
 import {
   EPLEY_MAX_REPS,
   estimated1RM,
   formatKg,
   isBetter,
+  num,
   workingSets,
   type TopSet,
 } from "@/shared/lib/records";
@@ -258,6 +259,7 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
   if (matches === undefined || pref === undefined) return <div className="h-60 animate-pulse rounded-card bg-surface" />;
   const assisted = pref.assisted;
   const s = computeStats(matches, assisted);
+  const held = longestHold(matches);
   const bodyWeight = measurements?.find((m) => m.weight !== undefined)?.weight ?? null;
 
   // "Met hulpgewicht" only makes sense for exercises done with help, like
@@ -284,6 +286,14 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
   );
 
   if (s.times === 0 || !s.heaviest) {
+    if (held) {
+      return (
+        <>
+          <HoldRecords held={held} />
+          {toggle}
+        </>
+      );
+    }
     return (
       <>
         <Card className="px-6 py-10 text-center text-[14px] text-muted">
@@ -380,8 +390,47 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
 
       {!assisted && s.best1rm && <SelfComparison s={s} bodyWeight={bodyWeight} />}
 
+      {held && <HoldRecords held={held} />}
       {toggle}
     </>
+  );
+}
+
+type Held = { sec: number; weight: number; ts: number; times: number; totalSec: number };
+
+/** For exercises done on time (wall sit, plank …): the longest set ever,
+ * and how often and how long in total. Warm-ups don't count. */
+function longestHold(matches: ExerciseHistoryMatch[]): Held | null {
+  let best: Held | null = null;
+  let times = 0;
+  let totalSec = 0;
+  for (const m of matches) {
+    let any = false;
+    for (const set of m.sets) {
+      if (set.warmup) continue;
+      const sec = num(set.sec);
+      if (sec <= 0) continue;
+      any = true;
+      totalSec += sec;
+      if (!best || sec > best.sec) best = { sec, weight: num(set.weight), ts: m.ts, times: 0, totalSec: 0 };
+    }
+    if (any) times++;
+  }
+  return best && { ...best, times, totalSec };
+}
+
+function HoldRecords({ held }: { held: Held }) {
+  return (
+    <Card className="overflow-hidden">
+      <div className="px-6 pt-6 pb-4 text-[17px] font-medium tracking-tight">Persoonlijke records</div>
+      <Row
+        label="Langste tijd"
+        value={formatSec(held.sec)}
+        note={`${held.weight > 0 ? `met ${formatKg(held.weight)} kg · ` : ""}${formatShortDate(held.ts)}`}
+      />
+      <Row label="Keer gedaan" value={`${held.times}`} />
+      <Row label="Totale tijd" value={formatSec(held.totalSec)} />
+    </Card>
   );
 }
 

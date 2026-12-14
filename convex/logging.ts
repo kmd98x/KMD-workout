@@ -9,6 +9,8 @@ import { analyzeSessions, assistedNames, recentStrengthSessions } from "./lib/se
 const loggedSet = v.object({
   weight: v.optional(v.string()),
   reps: v.optional(v.string()),
+  // Seconds, for exercises done on time (e.g. a wall sit of 30 s).
+  sec: v.optional(v.string()),
   min: v.optional(v.string()),
   done: v.optional(v.boolean()),
   warmup: v.optional(v.boolean()),
@@ -17,12 +19,14 @@ const loggedSet = v.object({
 const loggedExercise = v.object({
   name: v.string(),
   cardio: v.boolean(),
+  // Sets are done on time (seconds) instead of repetitions.
+  timed: v.optional(v.boolean()),
   sets: v.array(loggedSet),
   notes: v.optional(v.string()),
 });
 
-function hasValue(s: { weight?: string; reps?: string; min?: string }) {
-  return Boolean(s.reps || s.weight || s.min);
+function hasValue(s: { weight?: string; reps?: string; sec?: string; min?: string }) {
+  return Boolean(s.reps || s.weight || s.sec || s.min);
 }
 
 /** Defense in depth: the client already strips empty sets/exercises before

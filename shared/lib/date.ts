@@ -61,6 +61,16 @@ export function formatDuration(totalSeconds: number): string {
   return m === 0 ? `${h} uur` : `${h} uur ${m} min`;
 }
 
+/** Seconds of a timed set: "30 sec", "1 min 30 sec", "2 min". */
+export function formatSec(value: string | number | undefined): string {
+  const raw = typeof value === "number" ? value : Number(String(value ?? "").replace(",", "."));
+  const n = Math.max(0, Math.round(Number.isFinite(raw) ? raw : 0));
+  if (n < 60) return `${n} sec`;
+  const m = Math.floor(n / 60);
+  const s = n % 60;
+  return s ? `${m} min ${s} sec` : `${m} min`;
+}
+
 const DAY_NAMES = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 const MONTH_NAMES = [
   "jan", "feb", "mrt", "apr", "mei", "jun",

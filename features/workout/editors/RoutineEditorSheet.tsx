@@ -11,9 +11,10 @@ import { routineDefaults } from "@/features/exercises/library/prescription";
 import { AlertDialog } from "@/shared/ui/AlertDialog";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
-import { SetBlock, type DraftExercise } from "@/shared/ui/SetBlock";
+import { SetBlock, type DraftExercise, type DraftSet } from "@/shared/ui/SetBlock";
 import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 import { folderPath, foldersInOrder } from "../lib/folders";
+import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
 
 type RoutineDraft = {
   id?: Id<"routines">;
@@ -162,18 +163,21 @@ export function RoutineEditorSheet({
       "exercise-picker",
       <ExercisePickerSheet
         onPick={({ name, cardio }) => {
-          let sets = cardio
-            ? [{ min: "" }]
-            : [{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }];
+          const timed = !cardio && timedByDefault(name);
+          let sets: DraftSet[] = cardio
+            ? [blankSet(true, false, false)]
+            : Array.from({ length: 3 }, () => blankSet(false, timed, false));
           if (goal && !cardio) {
             const d = routineDefaults(name, goal);
-            sets = Array.from({ length: d.sets }, () => ({ weight: "", reps: d.reps ?? "" }));
+            sets = Array.from({ length: d.sets }, () =>
+              timed ? { weight: "", sec: "" } : { weight: "", reps: d.reps ?? "" },
+            );
             const label = GOALS.find((g) => g.id === goal)!.label;
             setHints((h) => ({ ...h, [name]: `${label}: ${d.hint}` }));
           }
           setDraft((d) => ({
             ...d,
-            exercises: [...d.exercises, { name, cardio, sets }],
+            exercises: [...d.exercises, { name, cardio, ...(timed ? { timed } : {}), sets }],
           }));
         }}
       />

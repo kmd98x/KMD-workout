@@ -1,6 +1,6 @@
 import { exInfo, type CustomExerciseInfo } from "./exInfo";
 
-type SetLike = { weight?: string; reps?: string; min?: string; warmup?: boolean };
+type SetLike = { weight?: string; reps?: string; sec?: string; min?: string; warmup?: boolean };
 type ExerciseLike = { name: string; cardio: boolean; sets: SetLike[] };
 
 /**
@@ -20,7 +20,7 @@ export function aggregateLoad(
     const info = exInfo(ex.name, customExercisesByName);
     if (!info) continue;
     const workingSets = ex.sets.filter((x) => !x.warmup);
-    let setCount = workingSets.filter((x) => x.reps || x.weight).length;
+    let setCount = workingSets.filter((x) => x.reps || x.weight || x.sec).length;
     if (setCount === 0) setCount = workingSets.length;
     if (setCount === 0) continue;
     for (const id of info.p) eff[id] = (eff[id] ?? 0) + 1.0 * setCount;
