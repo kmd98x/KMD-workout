@@ -9,4 +9,5 @@ import "./arms.js";
 import "./core.js";
 import "./olympic.js";
 import "./cardio.js";
+import "./extra.js";
 export { EX } from "./lib.js";

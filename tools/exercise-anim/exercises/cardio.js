@@ -16,7 +16,7 @@ function rollFoot(B, sd, hx, y, z, pitch, yaw = 0) {
   else B.stand(sd, [hx + HEEL_TO_BALL * dir[0], y, z + HEEL_TO_BALL * dir[2]], dir, [1, 0, sg(sd) * 0.1], pitch, "ball");
 }
 /** Walking / running cycle, camera-follow style (feet slide back while planted). */
-function gait(B, t, o = {}) {
+export function gait(B, t, o = {}) {
   const run = !!o.run;
   const step = o.step ?? (run ? 1.05 : 0.62);
   const duty = o.duty ?? (run ? 0.36 : 0.62);

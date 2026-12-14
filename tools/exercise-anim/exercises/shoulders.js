@@ -8,7 +8,7 @@ import { lie } from "./chest.js";
 
 const OHP = "shoulders_front,shoulders_side|triceps,traps,upper_back";
 const standTall = (B, o = {}) => { B.trunk({ pos: [o.x ?? 0, STAND - 0.01, 0], pitch: o.lean ?? 0, lumbar: [o.lumbar ?? 0, 0, 0], neck: [o.neck ?? 0, 0, 0], scapL: o.scap || [0, 0], scapR: o.scap || [0, 0] }); feet(B, { x: 0.03, w: o.w ?? 0.13, out: 8 }); };
-function seat(B, o = {}) {
+export function seat(B, o = {}) {
   B.trunk({ pos: [0, 0.6, 0], pitch: o.lean ?? -4, neck: [o.neck ?? 0, 0, 0], scapL: o.scap || [0, 0], scapR: o.scap || [0, 0] });
   for (const sd of SIDES) B.stand(sd, [0.42, 0, sg(sd) * 0.2], toeDir(sd, 12), [1, 0.3, sg(sd) * 0.3]);
   if (o.noBack) return [box([0.0, 0.5, 0], [0.42, 0.08, 0.38], "pad", undefined, 0.025, 1), cyl([0, 0, 0], [0, 0.46, 0], 0.035, 0.035, "frame"), box([0, 0.02, 0], [0.5, 0.04, 0.4], "machine")];
@@ -204,7 +204,7 @@ def({
   id: "chest-supported-y-raise-dumbbell", title: "Chest Supported Y Raise (Dumbbell)", nl: "Y-raise op schuine bank", group: "Schouders", muscles: mus("shoulders_side,traps|upper_back,shoulders_rear"), equipment: "Dumbbell", cam: { az: 50, el: 14 },
   pose(t, B) { const s = repUp(t); const P = proneIncline(B); return [...P, ...yRaise(B, s)]; },
 });
-function proneIncline(B, a = 40) {
+export function proneIncline(B, a = 40) {
   // chest on a 40° incline bench, facing down
   const hinge = [0.0, 0.47, 0];
   B.trunk({ pos: [-0.22, 0.62, 0], pitch: 90 - a, neck: [-8, 0, 0] });

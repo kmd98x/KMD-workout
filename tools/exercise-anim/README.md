@@ -1,11 +1,37 @@
 # Exercise animations
 
 Generator for the looping exercise videos in `public/exercise-anim/`
-(`<id>.mp4` + `<id>.jpg` poster). Everything is drawn here: a figure made
-of simple shapes, posed by inverse kinematics and rendered with three.js in
-headless Chrome. No third-party artwork or motion data is used.
+(`<id>.mp4` + `<id>.jpg` poster). Everything is made here: the motion is
+posed by inverse kinematics and rendered with three.js in headless Chrome.
+No third-party motion data or artwork is used; the realistic body is the
+MakeHuman base mesh (see below, CC0).
 
-**Style in the app: flat line drawing** (`STYLE=line INK=fill`), chosen by
+**Style in the app: realistic** (`STYLE=real BG=dark`), chosen by Martina
+on 14 December 2026 after the line drawing: a realistic 3D woman (black
+long-sleeve crop top and leggings, white trainers, dark hair in a bun) on
+the app's bordeaux `#301420`. The muscles doing most of the work glow orange
+(`#ff5b24`, `muscles.p`), the muscles that help glow softer (`muscles.s`).
+Render at `--size 800`. One video takes about 10 s; all ~700 take about
+70 min in 2 processes.
+
+How the realistic style works (`render/render.js`, `style=real`,
+`engine/real.js`):
+- `real/body.json` is built once by `real/build_body.py` from the MakeHuman
+  data (female base mesh with its default skeleton and skin weights; the
+  macro targets for a fit woman). MakeHuman's base mesh and assets are CC0
+  (public domain): https://github.com/makehumancommunity/makehuman
+- every frame the engine's pose (trunk frames, arm and leg IK, `B.fingers`,
+  `B.toes`) is turned into bone rotations (`Rig.pose`) and the mesh is
+  skinned on the CPU;
+- clothes, hair, brows and lips are painted in the shader from the rest
+  pose; trainers are a smooth shape around the foot (`barefoot: true` on an
+  exercise shows bare feet, for toe and foot drills);
+- the muscle glow per vertex comes from the engine's muscle shapes in a
+  reference pose;
+- `focus: "fingers" | "hands" | "toes" | "feet" | "head" | "upper"` (with
+  `:L` / `:R`) frames the camera on that part, for small movements.
+
+**Earlier style: flat line drawing** (`STYLE=line INK=fill`), chosen by
 Martina in December 2026 after the shaded 3D look: a slim female figure
 with a high bun, filled mauve `#82606a`, with a thin ivory outline
 `#e6dad0`; light beige `#ead5bf` = the muscles doing most of the work
@@ -42,6 +68,14 @@ at 800 (6 in the app). The old shaded look is still `STYLE=3d` with `PAL=c`.
   naming), Dutch name `nl`, group, muscles, camera, and `pose(t, B)` which
   poses the body for time `t` (0..1, one loop) and returns the equipment.
   `exercises/hold.js` holds what the hands carry (bar on the back, dumbbells…).
+  `exercises/extra.js` has the exercises of the big library (rotator cuff,
+  hand, neck, breathing, hip, knee, ankle and foot work, carries,
+  stretches); their titles are the library's names.
+- `engine/real.js` + `real/` – the realistic body (see above).
+- `catalog_map.json` – every exercise of the app's library
+  (`features/exercises/library/catalog.json`) → its animation: its own one,
+  or the closest movement. `catalog.py` writes these into the name map, so
+  the app never has to guess.
 - `render/` – the three.js page (lights, materials, camera fit).
 - `render.py` – drives Chrome: `stills` (contact sheets to check poses) and
   `video` (mp4 + poster; skips files that exist, `FORCE=1` to redo).
@@ -56,10 +90,10 @@ cd tools/exercise-anim
 npm install                 # three.js
 pip install playwright pillow
 python3 render.py list      # out/list.json
-export STYLE=line INK=fill LW=1.4 SM=6
+export STYLE=real BG=dark   # the app's style (line style: STYLE=line INK=fill LW=1.4 SM=6)
 python3 render.py stills squat-barbell hip-thrust-barbell --at 0,0.5
 python3 render.py video squat-barbell --size 800
-OUTDIR=out-x python3 render.py video all --size 800   # all, ~2 h (2 processes)
+OUTDIR=out-x python3 render.py video all --size 800   # all, ~70 min in 2 processes
 python3 catalog.py
 ```
 
@@ -71,4 +105,5 @@ and `<outdir>/poster/*.jpg` to `public/exercise-anim/` and
 
 Add a `def({...})` in the right file under `exercises/`, render stills to
 check the pose from a few moments in the loop, then render the video. Add
-the names people use for it to `aliases` so the app finds it.
+the names people use for it to `aliases` so the app finds it. For a new
+exercise in the app's library, add its name to `catalog_map.json`.

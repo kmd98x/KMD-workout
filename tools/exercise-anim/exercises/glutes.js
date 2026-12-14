@@ -8,7 +8,7 @@ import { slug } from "./legs.js";
 const G = "glutes|hamstrings,quadriceps,adductors";
 
 /** Upper back on a bench (or the floor), hips extend. s 0 = bottom, 1 = top. */
-function bridge(B, s, o = {}) {
+export function bridge(B, s, o = {}) {
   const floor = !!o.floor;
   const T = floor ? [-0.08, 0.105, 0] : [-0.05, 0.53, 0];
   const R = 0.43;
@@ -121,7 +121,7 @@ for (const [title, nl, load, o, aliases] of BR) {
 }
 
 // ---------- all fours ----------
-function quadruped(B, o = {}) {
+export function quadruped(B, o = {}) {
   B.trunk({ pos: [0, 0.51, 0], pitch: 80 + (o.dp || 0), lumbar: o.lumbar || [0, 0, 0], thoracic: o.thoracic || [0, 0, 0], neck: [o.neck ?? -12, 0, 0] });
   for (const sd of SIDES) {
     if (o.skipLeg === sd) continue;
@@ -134,7 +134,7 @@ function quadruped(B, o = {}) {
     B.arm(sd, [sh[0] + 0.03, 0.035, sg(sd) * 0.17], [-1, 0, sg(sd) * 0.3], [0, 1, 0]);
   }
 }
-function kickLeg(B, sd, a, knee = 90) {
+export function kickLeg(B, sd, a, knee = 90) {
   // a = hip extension angle from thigh-down (0) to behind/up (deg)
   const d = [-Math.sin(rad(a)), -Math.cos(rad(a)), sg(sd) * 0.02];
   B.legFK(sd, d, knee, [-Math.cos(rad(a)), Math.sin(rad(a)), 0], null, 0);
@@ -172,7 +172,7 @@ def({
 });
 
 // ---------- side lying ----------
-function sideLying(B, o = {}) {
+export function sideLying(B, o = {}) {
   // lying on the right side, head toward +X, belly toward the camera (+Z)
   B.trunk({ pos: [0, 0.17, 0], yaw: -90, roll: -90, lumbar: [o.flex || 0, 0, 0], neck: [0, -12, 0] });
   // bottom arm as a pillow, top hand on the floor in front

@@ -23,10 +23,10 @@ export function ExerciseDemo({ name }: { name: string }) {
   return <DrawingDemo name={name} />;
 }
 
-/** Looping video of the exercise: a flat mauve figure with an ivory outline.
- * Beige = muscles doing the most work, light brown = muscles that help. The
- * tile has the video's own background colour, so the video runs seamlessly
- * into it. */
+/** Looping video of the exercise: a realistic 3D woman on the bordeaux
+ * background. Strong orange glow = muscles doing the most work, softer glow =
+ * muscles that help. The tile has the video's own background colour, so the
+ * video runs seamlessly into it. */
 function ExerciseAnimation({ id, name }: { id: string; name: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
@@ -77,8 +77,8 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
 
       {showInfo && (
         <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-[#40202d] px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
-          <span className="font-medium text-[#ead5bf]">Licht beige</span>: deze spieren doen het meeste werk.{" "}
-          <span className="font-medium text-[#c4a496]">Lichtbruin</span>: deze helpen mee. Tik op de animatie om te pauzeren.
+          <span className="font-medium text-[#ff7a45]">Fel oranje</span>: deze spieren doen het meeste werk.{" "}
+          <span className="font-medium text-[#d9906f]">Zacht oranje</span>: deze helpen mee. Tik op de animatie om te pauzeren.
         </p>
       )}
     </div>
