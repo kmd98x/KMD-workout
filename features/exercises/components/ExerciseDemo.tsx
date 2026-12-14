@@ -40,7 +40,7 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
   }, [playing, id]);
 
   return (
-    <div className="relative mb-4 overflow-hidden rounded-card bg-[#301420]">
+    <div className="relative mb-4 overflow-hidden rounded-card bg-tile">
       <button
         type="button"
         onClick={() => setPlaying((p) => !p)}
@@ -76,7 +76,7 @@ function ExerciseAnimation({ id, name }: { id: string; name: string }) {
       </button>
 
       {showInfo && (
-        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-[#40202d] px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
+        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-info px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
           <span className="font-medium text-[#ead5bf]">Licht beige</span>: deze spieren doen het meeste werk.{" "}
           <span className="font-medium text-[#c4a496]">Lichtbruin</span>: deze helpen mee. Tik op de animatie om te pauzeren.
         </p>
@@ -143,7 +143,7 @@ function DrawingDemo({ name }: { name: string }) {
       </button>
 
       {showCredit && (
-        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-[#40202d] px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
+        <p className="absolute inset-x-3 bottom-13 rounded-[6px] bg-info px-3.5 py-2.5 text-[12px] leading-snug text-muted shadow-lg">
           {DEMO_CREDIT.text}.{" "}
           <a href={DEMO_CREDIT.licenseUrl} target="_blank" rel="noreferrer" className="underline">
             {DEMO_CREDIT.license}

@@ -216,7 +216,7 @@ export function RoutineEditorSheet({
           className="w-full rounded-[6px] border border-transparent bg-surface px-3.5 py-3 text-base text-ink outline-none focus:border-blue"
         />
         {folderMenuOpen && folderMatches.length > 0 && (
-          <div className="absolute z-10 mt-1.5 max-h-48 w-full overflow-y-auto rounded-[6px] bg-[#3c1d2a] shadow-lg">
+          <div className="absolute z-10 mt-1.5 max-h-48 w-full overflow-y-auto rounded-[6px] bg-float shadow-lg">
             {folderMatches.map((f) => (
               <button
                 key={f._id}

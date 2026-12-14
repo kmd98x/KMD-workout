@@ -1,28 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  /* Bordeaux: one flat dark-cherry background, translucent panels on top,
-     warm ivory text and one beige accent (buttons, active states). */
-  --color-bg: #1e0812;
+  /* Espresso and gold: a flat, almost-black warm brown background (like the
+     app icon), translucent ivory panels on top, warm ivory text and gold
+     for buttons and active states. All solid surface colours live here, so
+     a new palette only needs this block (and themeColor in layout/manifest,
+     and the video background in tools/exercise-anim). */
+  --color-page: #17110f;
+  --color-bg: #110c0a;
   --color-surface: rgba(230, 214, 200, 0.05);
   --color-surface-2: rgba(230, 214, 200, 0.09);
   --color-line: rgba(230, 214, 200, 0.13);
-  --color-blue: #d9c5b2;
-  --color-blue-dim: rgba(217, 197, 178, 0.14);
-  --color-green: #d9c5b2;
+  /* Solid versions for things that float or overlap (never see-through). */
+  --color-tile: #211b18;
+  --color-float: #2c2420;
+  --color-dialog: #2b231f;
+  --color-dialog-2: #3a302b;
+  --color-info: #2f2622;
+  --color-chip: rgba(17, 12, 10, 0.86);
+  --color-blue: #d8bd88;
+  --color-blue-dim: rgba(216, 189, 136, 0.14);
+  --color-green: #d8bd88;
   --color-danger: #e8a08c;
   --color-orange: #e2b48f;
-  --color-gold: #d9c5b2;
+  --color-gold: #d8bd88;
   /* Champagne gold, only for records (trophy, the record set, the notice). */
   --color-champagne: #e2c48e;
   --color-champagne-dim: rgba(214, 182, 126, 0.15);
-  --color-beige: #d9c5b2;
-  --color-wine: #1e0710;
-  --color-nav: #2a1820;
+  --color-beige: #d8bd88;
+  --color-wine: #15100d;
+  --color-nav: #241b18;
+  --color-nav-ink: #a39586;
   --color-ink: #e6dad0;
-  --color-muted: #bcafad;
-  --color-muted-2: #a3918f;
-  --color-thumb: #bcafad;
+  --color-muted: #b9aca1;
+  --color-muted-2: #9d9086;
+  --color-thumb: #b9aca1;
   --radius-card: 6px;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -37,10 +49,10 @@ body {
   touch-action: manipulation;
 }
 
-/* Dark cherry (a step darker than #320D1E), flat and still. */
+/* Espresso, flat and still. */
 html,
 body {
-  background: #260a17;
+  background: var(--color-page);
 }
 
 body {

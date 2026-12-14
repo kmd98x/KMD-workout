@@ -358,7 +358,7 @@ export function MuscleLabelMap() {
             key={p.l.label}
             onClick={() => openMuscle(p.l.label, p.l.ids)}
             aria-label={`${p.l.label}, ${p.pct}%: oefeningen bekijken`}
-            className="absolute flex items-center justify-center gap-1 rounded-[4px] bg-[rgba(30,8,19,0.86)] text-[12px] whitespace-nowrap text-ink backdrop-blur-sm"
+            className="absolute flex items-center justify-center gap-1 rounded-[4px] bg-chip text-[12px] whitespace-nowrap text-ink backdrop-blur-sm"
             style={{
               top: p.y - CHIP_H / 2,
               height: CHIP_H,
