@@ -23,8 +23,8 @@ export function ExerciseDemo({ name }: { name: string }) {
   return <DrawingDemo name={name} />;
 }
 
-/** Looping video of the exercise: a realistic 3D woman on the bordeaux
- * background. Strong orange glow = muscles doing the most work, softer glow =
+/** Looping video of the exercise: a realistic 3D woman in mauve sportswear on
+ * the bordeaux background. Strong orange glow = muscles doing the most work, softer glow =
  * muscles that help. The tile has the video's own background colour, so the
  * video runs seamlessly into it. */
 function ExerciseAnimation({ id, name }: { id: string; name: string }) {

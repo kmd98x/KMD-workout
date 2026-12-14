@@ -6,11 +6,15 @@ posed by inverse kinematics and rendered with three.js in headless Chrome.
 No third-party motion data or artwork is used; the realistic body is the
 MakeHuman base mesh (see below, CC0).
 
-**Style in the app: realistic** (`STYLE=real BG=dark`), chosen by Martina
-on 14 December 2026 after the line drawing: a realistic 3D woman (black
-long-sleeve crop top and leggings, white trainers, dark hair in a bun) on
-the app's bordeaux `#301420`. The muscles doing most of the work glow orange
-(`#ff5b24`, `muscles.p`), the muscles that help glow softer (`muscles.s`).
+**Style in the app: realistic** (`STYLE=real BG=dark RPAL=app`), chosen by
+Martina on 14 December 2026 after the line drawing: a realistic 3D woman in
+the app's own colours (no black: mauve long-sleeve crop top and leggings like
+the line-drawing figure, ivory trainers, dark hair in a bun; equipment in
+plum) on the app's bordeaux `#301420`. The muscles doing most of the work
+glow orange (`#ff5b24`, `muscles.p`), the muscles that help glow softer
+(`muscles.s`). Without `RPAL=app` the clothes and equipment are black; with
+`MUSCLES=paint` the muscles are coloured in light beige / light brown like
+the line drawings instead of glowing.
 Render at `--size 800`. One video takes about 10 s; all ~700 take about
 70 min in 2 processes.
 
@@ -90,7 +94,7 @@ cd tools/exercise-anim
 npm install                 # three.js
 pip install playwright pillow
 python3 render.py list      # out/list.json
-export STYLE=real BG=dark   # the app's style (line style: STYLE=line INK=fill LW=1.4 SM=6)
+export STYLE=real BG=dark RPAL=app   # the app's style (line style: STYLE=line INK=fill LW=1.4 SM=6)
 python3 render.py stills squat-barbell hip-thrust-barbell --at 0,0.5
 python3 render.py video squat-barbell --size 800
 OUTDIR=out-x python3 render.py video all --size 800   # all, ~70 min in 2 processes

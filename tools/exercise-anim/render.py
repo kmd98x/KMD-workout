@@ -47,7 +47,7 @@ async def open_page(p, port, size, fps=24):
     ink = os.environ.get("INK", "app")
     lw = os.environ.get("LW", "1")
     sm = os.environ.get("SM", "2.2")
-    extra = "".join(f"&{k.lower()}={urllib.parse.quote(os.environ[k])}" for k in ("BG", "SKIN", "GLOW", "DEBUG", "NOSHADOW", "BASIC", "STD", "NOSHEEN") if os.environ.get(k))
+    extra = "".join(f"&{k.lower()}={urllib.parse.quote(os.environ[k])}" for k in ("BG", "SKIN", "GLOW", "RPAL", "MUSCLES", "DEBUG", "NOSHADOW", "BASIC", "STD", "NOSHEEN") if os.environ.get(k))
     await pg.goto(f"http://127.0.0.1:{port}/render/index.html?size={size}&fps={fps}&pal={pal}&style={style}&ink={ink}&lw={lw}&sm={sm}{extra}")
     for _ in range(200):
         if await pg.evaluate("window.ready === true"):

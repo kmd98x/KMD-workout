@@ -365,6 +365,24 @@ if (STYLE === "real") {
     wall: phys(REALBG === "#301420" ? "#3a1c29" : "#dcd6cf", { roughness: 0.95 }),
     towel: phys("#d8d2c8", { roughness: 0.95 }),
   });
+  // rpal=app: the app's own colours (Martina, 14 dec: "zwart komt nergens voor"):
+  // mauve clothes like the line-drawing figure, ivory trainers, plum equipment
+  const RPAL = q.get("rpal") || "";
+  if (RPAL === "app") {
+    Object.assign(MATS, {
+      steel: phys("#ddd3cb", { metalness: 0.9, roughness: 0.3 }),
+      iron: phys("#4d2b3a", { metalness: 0.45, roughness: 0.45 }),
+      rubber: phys("#42232f", { roughness: 0.78 }),
+      pad: phys("#55303f", { roughness: 0.62, sheen: 0.4, sheenColor: new THREE.Color("#8a6470") }),
+      frame: phys("#5a3546", { metalness: 0.45, roughness: 0.4 }),
+      cable: phys("#e6dad0", { roughness: 0.35 }),
+      band: phys("#c49a8c", { roughness: 0.55 }),
+      kb: phys("#4d2b3a", { metalness: 0.3, roughness: 0.45 }),
+      ball: phys("#6a4555", { roughness: 0.7 }),
+      machine: phys("#4f2d3d", { metalness: 0.25, roughness: 0.5 }),
+      wood: phys("#a3826d", { roughness: 0.7 }),
+    });
+  }
 
   const mk = (part) => {
     const g = new THREE.BufferGeometry();
@@ -463,7 +481,10 @@ if (STYLE === "real") {
   const bodyMat = q.get("std") ? new THREE.MeshStandardMaterial({ roughness: 0.6 }) : new THREE.MeshPhysicalMaterial({ roughness: 0.6, sheen: q.get("nosheen") ? 0 : 0.12, sheenRoughness: 0.6, sheenColor: new THREE.Color("#c8a896") });
   const GLOW = new THREE.Color(q.get("glow") || "#ff5b24");
   const bareU = { value: 0 };
-  const U = { uGlow: GLOW, uSkin: new THREE.Color(SKIN), uTop: new THREE.Color("#121013"), uLeg: new THREE.Color("#100e11"), uShoe: new THREE.Color("#eceae7"), uSole: new THREE.Color("#c4c0bb"), uHair: new THREE.Color("#2a1a13") };
+  // muscles: "glow" = orange light (default); "paint" = coloured in like the app's line drawings
+  // (light beige = most work, light brown = helping), with a little light of their own
+  const PAINT = q.get("muscles") === "paint";
+  const U = { uGlow: PAINT ? new THREE.Color("#ead5bf") : GLOW, uGlow2: new THREE.Color(PAINT ? "#b8978a" : GLOW), uTint: PAINT ? 1 : RPAL === "app" ? 0.5 : 0, uEmis: PAINT ? 0.3 : RPAL === "app" ? 1.9 : 0.75, uSkin: new THREE.Color(SKIN), uTop: new THREE.Color(RPAL === "app" ? "#6a4a55" : "#121013"), uLeg: new THREE.Color(RPAL === "app" ? "#563c46" : "#100e11"), uShoe: new THREE.Color(RPAL === "app" ? "#e6dad0" : "#eceae7"), uSole: new THREE.Color(RPAL === "app" ? "#c9b6a8" : "#c4c0bb"), uHair: new THREE.Color("#2a1a13") };
   bodyMat.onBeforeCompile = (sh) => {
     for (const [k, v] of Object.entries(U)) sh.uniforms[k] = { value: v };
     sh.uniforms.DEBUG = { value: q.get("debug") ? 1 : 0 };
@@ -473,7 +494,7 @@ if (STYLE === "real") {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = aRest; vArm = aArm; vHead = aHead; vFoot = aFoot; vGlow = aGlow;");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>
-        uniform vec3 uGlow, uSkin, uTop, uLeg, uShoe, uSole, uHair; uniform float DEBUG, uBare;
+        uniform vec3 uGlow, uGlow2, uSkin, uTop, uLeg, uShoe, uSole, uHair; uniform float DEBUG, uBare, uTint, uEmis;
         varying vec3 vRest; varying float vArm, vHead, vFoot, vGlow;
         // clothing drawn on the body, measured in the rest pose (metres)
         float vRough;
@@ -516,12 +537,15 @@ if (STYLE === "real") {
           c = mix(c, uSole, sole);
           c = mix(c, uHair, max(hair, brow * 0.85)); vRough = mix(vRough, 0.42, hair);
           c = mix(c, c * vec3(0.86, 0.62, 0.6), lip * 0.6);
+          float gw = max(vGlow, 0.0);
+          vec3 gc = mix(uGlow2, uGlow, smoothstep(0.62, 0.9, gw));
+          c = mix(c, gc, uTint * smoothstep(0.06, 0.32, gw) * (1.0 - hair));
           if (DEBUG > 0.5) c = vec3(min(1.0, vArm * 8.0), min(1.0, vHead * 8.0), min(1.0, vFoot * 8.0));
           return c;
         }`)
       .replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( outfit(), opacity );")
       .replace("float roughnessFactor = roughness;", "float roughnessFactor = vRough;")
-      .replace("vec3 totalEmissiveRadiance = emissive;", "vec3 totalEmissiveRadiance = emissive + uGlow * 0.75 * pow(max(vGlow, 0.0), 1.4);");
+      .replace("vec3 totalEmissiveRadiance = emissive;", "vec3 totalEmissiveRadiance = emissive + mix(uGlow2, uGlow, smoothstep(0.62, 0.9, max(vGlow, 0.0))) * uEmis * pow(max(vGlow, 0.0), 1.4);");
   };
   const bodyMesh = new THREE.Mesh(body.g, q.get("basic") ? new THREE.MeshBasicMaterial({ color: "#c05040" }) : bodyMat);
   bodyMesh.castShadow = true; bodyMesh.receiveShadow = !q.get("noshadow"); bodyMesh.frustumCulled = false;
