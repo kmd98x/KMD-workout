@@ -1,80 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  /* Zwart en goud: a flat satin-black page, slightly lighter panels on top,
-     warm white text and antique gold as the accent (buttons, active
-     states). All solid colours live here, so a new palette only needs this
-     block (and themeColor in layout/manifest, and INK in
-     tools/exercise-anim). */
-  --color-page: #0b0b0c;
-  --color-bg: #070708;
-  --color-surface: rgba(240, 232, 220, 0.045);
-  --color-surface-2: rgba(240, 232, 220, 0.08);
-  --color-line: rgba(240, 232, 220, 0.11);
+  /* Zwart en lichtgoud: a pure black page, near-black panels on top, warm
+     white text and light gold as the accent (buttons, active states). All
+     solid colours live here, so a new palette only needs this block (and
+     themeColor in layout/manifest, and INK in tools/exercise-anim). */
+  --color-page: #000000;
+  --color-bg: #0a0a0a;
+  --color-surface: rgba(255, 250, 240, 0.065);
+  --color-surface-2: rgba(255, 250, 240, 0.1);
+  --color-line: rgba(255, 250, 240, 0.12);
   /* Solid versions for things that float or overlap (never see-through).
      tile = a panel on the page. */
-  --color-tile: #171718;
-  --color-float: #222122;
-  --color-dialog: #1f1e1f;
-  --color-dialog-2: #2d2b2b;
-  --color-info: #252425;
-  --color-chip: rgba(7, 7, 8, 0.88);
-  --color-blue: #c9a55f;
-  --color-blue-dim: rgba(201, 165, 95, 0.14);
-  --color-green: #c9a55f;
+  --color-tile: #111110;
+  --color-float: #1c1b19;
+  --color-dialog: #191816;
+  --color-dialog-2: #282623;
+  --color-info: #1f1e1b;
+  --color-chip: rgba(0, 0, 0, 0.88);
+  --color-blue: #e6d3a3;
+  --color-blue-dim: rgba(230, 211, 163, 0.14);
+  --color-green: #e6d3a3;
   --color-danger: #e8a08c;
   --color-orange: #e2b48f;
-  --color-gold: #c9a55f;
+  --color-gold: #e6d3a3;
   /* Champagne gold, only for records (trophy, the record set, the notice). */
-  --color-champagne: #e6c68c;
-  --color-champagne-dim: rgba(214, 182, 126, 0.15);
+  --color-champagne: #ecc97f;
+  --color-champagne-dim: rgba(236, 201, 127, 0.16);
   /* Training-goal suitability bars: quiet green, yellow and orange. */
   --color-fit-good: #a9bf98;
   --color-fit-mid: #d8c07e;
   --color-fit-low: #d99a73;
-  --color-fit-none: rgba(240, 232, 220, 0.25);
-  --color-beige: #c9a55f;
+  --color-fit-none: rgba(255, 250, 240, 0.25);
+  --color-beige: #e6d3a3;
   /* Text on the accent colour. */
-  --color-wine: #0b0b0c;
-  --color-nav: #161617;
-  --color-nav-ink: #9d978e;
-  --color-ink: #ece7df;
-  --color-muted: #b0aba3;
-  --color-muted-2: #8c877f;
-  --color-thumb: #b0aba3;
+  --color-wine: #000000;
+  --color-nav: #121211;
+  --color-nav-ink: #a39d93;
+  --color-ink: #f2ede4;
+  --color-muted: #b6b0a6;
+  --color-muted-2: #8c877e;
+  --color-thumb: #b6b0a6;
   /* Worked muscles on the body figures, and the two muscle colours in the
      animations (tools/exercise-anim INK "noir"). */
-  --color-muscle: #d6b77c;
-  --color-anim-m1: #e6cc98;
-  --color-anim-m2: #a88d66;
+  --color-muscle: #e6d3a3;
+  --color-anim-m1: #ecd8a8;
+  --color-anim-m2: #b39b72;
   --radius-card: 6px;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-}
-
-/* PREVIEW ONLY (remove before going live): warmer black, champagne gold. */
-html[data-palette="b"] {
-  --color-page: #100e0c;
-  --color-bg: #0b0a08;
-  --color-surface: rgba(240, 225, 200, 0.05);
-  --color-tile: #1b1815;
-  --color-float: #26221e;
-  --color-dialog: #23201c;
-  --color-dialog-2: #322d28;
-  --color-info: #29251f;
-  --color-chip: rgba(11, 10, 8, 0.88);
-  --color-blue: #dcc28f;
-  --color-blue-dim: rgba(220, 194, 143, 0.14);
-  --color-green: #dcc28f;
-  --color-gold: #dcc28f;
-  --color-beige: #dcc28f;
-  --color-wine: #100e0c;
-  --color-nav: #1a1714;
-  --color-nav-ink: #a39a8e;
-  --color-ink: #eee6da;
-  --color-muted: #b7ada0;
-  --color-muted-2: #938a7e;
-  --color-thumb: #b7ada0;
 }
 
 html,
