@@ -259,32 +259,37 @@ export function ActiveStrengthScreen({
 
   return (
     <div className="p-4" onPointerDown={markActive} onKeyDown={markActive}>
-      <SheetHeader
-        title={routineName ?? "Training"}
-        onClose={end}
-        right={
-          <>
-            <button
-              type="button"
-              onClick={minimize}
-              aria-label="Training minimaliseren"
-              title="Minimaliseren"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-ink"
-            >
-              <ChevronDownIcon />
-            </button>
-            <button
-              type="button"
-              onClick={handleFinish}
-              disabled={finishing}
-              className="ml-1.5 text-[15px] font-semibold text-blue disabled:opacity-50"
-            >
-              Afronden
-            </button>
-          </>
-        }
-      />
-      <ElapsedTimer startTs={startTs} />
+      {/* Title, buttons and the running time stay pinned at the top while
+          you scroll through the exercises. */}
+      <div className="sticky top-0 z-20 -mx-4 -mt-4 bg-bg px-4 pt-4 pb-3 shadow-[0_10px_14px_-12px_rgba(0,0,0,0.7)]">
+        <SheetHeader
+          title={routineName ?? "Training"}
+          onClose={end}
+          right={
+            <>
+              <button
+                type="button"
+                onClick={minimize}
+                aria-label="Training minimaliseren"
+                title="Minimaliseren"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-ink"
+              >
+                <ChevronDownIcon />
+              </button>
+              <button
+                type="button"
+                onClick={handleFinish}
+                disabled={finishing}
+                className="ml-1.5 text-[15px] font-semibold text-blue disabled:opacity-50"
+              >
+                Afronden
+              </button>
+            </>
+          }
+        />
+        <ElapsedTimer startTs={startTs} className="-mt-1 text-center" />
+      </div>
+      <div className="h-4" />
 
       {exercises.length === 0 && (
         <div className="py-8 text-center text-[14px] text-muted-2">
