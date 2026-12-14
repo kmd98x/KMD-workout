@@ -17,7 +17,7 @@ export function OverviewTab({ day, onDayChange }: { day: string; onDayChange: (d
   const { push } = useSheet();
 
   return (
-    <div className="md:max-w-140">
+    <div>
       <DayNav day={day} onChange={onDayChange} />
 
       {entries === undefined || limits === undefined ? (

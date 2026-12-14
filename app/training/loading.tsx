@@ -23,7 +23,7 @@ export default function Loading() {
             <Skeleton className="h-3.5 w-16" />
           </div>
           <Skeleton className="mb-3 h-13.5 w-full rounded-card" />
-          <div className="lg:grid lg:grid-cols-2 lg:gap-3">
+          <div>
             <Skeleton className="mb-3 h-20 rounded-card" />
             <Skeleton className="mb-3 h-20 rounded-card" />
           </div>

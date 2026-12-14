@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { BookmarkPlus, Trash2 } from "lucide-react";
+import { BookmarkPlus, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
@@ -55,7 +55,7 @@ export function DiaryTab({
   return (
     <div>
       <DayNav day={day} onChange={onDayChange} />
-      <div className="mb-14 md:max-w-140">
+      <div className="mb-14">
         <QuickAddForm day={day} />
       </div>
       {deleteError && <p className="-mt-9 mb-8 text-sm text-danger">{deleteError}</p>}
@@ -159,15 +159,28 @@ function MomentSection({
             values: e,
             missing: !!e.valuesMissing,
             onOpen: () => onOpen(e),
+            // Pencil = change it (e.g. 40 g → 50 g); the bin = remove it.
             trailing: (
-              <button
-                type="button"
-                onClick={() => onDelete(e)}
-                aria-label={`${e.productName} verwijderen`}
-                className="ml-auto flex h-10 w-10 items-center justify-center text-muted-2 hover:text-danger"
-              >
-                <Trash2 className="h-4 w-4" strokeWidth={1.6} />
-              </button>
+              <span className="ml-auto flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={() => onOpen(e)}
+                  aria-label={`${e.productName} bewerken`}
+                  title="Bewerken"
+                  className="flex h-10 w-9 items-center justify-center text-muted hover:text-ink"
+                >
+                  <Pencil className="h-4 w-4" strokeWidth={1.6} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(e)}
+                  aria-label={`${e.productName} verwijderen`}
+                  title="Verwijderen"
+                  className="flex h-10 w-9 items-center justify-center text-muted-2 hover:text-danger"
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={1.6} />
+                </button>
+              </span>
             ),
           }))}
         />
