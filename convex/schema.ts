@@ -6,6 +6,8 @@ import { foodGroup, foodMoment, nutrientFields } from "./lib/foodValidators";
 const strengthSetTarget = v.object({
   weight: v.optional(v.string()),
   reps: v.optional(v.string()),
+  // Seconds, for exercises done on time (e.g. a wall sit of 30 s).
+  sec: v.optional(v.string()),
   min: v.optional(v.string()),
   warmup: v.optional(v.boolean()),
 });
@@ -13,12 +15,16 @@ const strengthSetTarget = v.object({
 const routineExercise = v.object({
   name: v.string(),
   cardio: v.boolean(),
+  // Sets are done on time (seconds) instead of repetitions.
+  timed: v.optional(v.boolean()),
   sets: v.array(strengthSetTarget),
 });
 
 const loggedSet = v.object({
   weight: v.optional(v.string()),
   reps: v.optional(v.string()),
+  // Seconds, for exercises done on time (e.g. a wall sit of 30 s).
+  sec: v.optional(v.string()),
   min: v.optional(v.string()),
   done: v.optional(v.boolean()),
   warmup: v.optional(v.boolean()),
@@ -27,6 +33,8 @@ const loggedSet = v.object({
 const loggedExercise = v.object({
   name: v.string(),
   cardio: v.boolean(),
+  // Sets are done on time (seconds) instead of repetitions.
+  timed: v.optional(v.boolean()),
   sets: v.array(loggedSet),
   notes: v.optional(v.string()),
 });

@@ -15,6 +15,8 @@ const RECORD_NOTICE_MS = 4200;
 export type DraftSet = {
   weight?: string;
   reps?: string;
+  /** Seconds, for an exercise done on time (e.g. a 30 s wall sit). */
+  sec?: string;
   min?: string;
   done?: boolean;
   warmup?: boolean;
@@ -22,14 +24,16 @@ export type DraftSet = {
 export type DraftExercise = {
   name: string;
   cardio: boolean;
+  /** Sets are done on time (seconds) instead of repetitions. */
+  timed?: boolean;
   sets: DraftSet[];
   notes?: string;
 };
 
 /**
  * Shared set-editing block: per-exercise thumbnail/name/remove header, an
- * optional notes field, a grid of set rows (weight+reps, or minutes for
- * cardio) each swipeable-left to delete, a done-toggle per row, and "+ Set".
+ * optional notes field, a grid of set rows (weight+reps, weight+seconds for
+ * an exercise done on time, or minutes for cardio) each swipeable-left to delete, a done-toggle per row, and "+ Set".
  * Used unmodified by both the routine editor ("routine" mode: target sets,
  * no "last time" reference or notes) and live logging ("log" mode: actual
  * sets, "last time" reference from the most recent past session with this
@@ -119,8 +123,17 @@ export const SetBlock = forwardRef<
   function addSet() {
     const blank: DraftSet = exercise.cardio
       ? { min: "", ...(mode === "log" ? { done: false } : {}) }
-      : { weight: "", reps: "", ...(mode === "log" ? { done: false } : {}) };
+      : { weight: "", ...(timed ? { sec: "" } : { reps: "" }), ...(mode === "log" ? { done: false } : {}) };
     onChange({ ...exercise, sets: [...exercise.sets, blank] });
+  }
+  /** Switch between repetitions and time; a number already typed moves
+   * along to the other column. */
+  function setTimed(next: boolean) {
+    if (next === timed) return;
+    const sets = exercise.sets.map(({ reps, sec, ...rest }) =>
+      next ? { ...rest, sec: sec || reps || "" } : { ...rest, reps: reps || sec || "" }
+    );
+    onChange({ ...exercise, timed: next, sets });
   }
   function toggleDone(i: number) {
     updateSet(i, { done: !exercise.sets[i].done });
@@ -141,6 +154,7 @@ export const SetBlock = forwardRef<
         beatsWeight(num(st.weight), record.best, record.assisted)
     );
   const assisted = record?.assisted ?? false;
+  const timed = Boolean(exercise.timed);
   const bestRecordOf = (sets: DraftSet[]) =>
     sets.filter(isRecordSet).reduce<number | null>((best, st) => {
       const w = num(st.weight);
@@ -320,7 +334,25 @@ export const SetBlock = forwardRef<
             <span className="text-center">Set</span>
             {showPrevious && <span className="text-center">Vorige</span>}
             <span className="text-center">{assisted ? "−kg" : "kg"}</span>
-            <span className="text-center">Herh.</span>
+            <span
+              role="radiogroup"
+              aria-label="Herhalingen of tijd"
+              className="mx-auto flex rounded-full bg-surface-2 p-0.5"
+            >
+              {([false, true] as const).map((t) => (
+                <button
+                  key={String(t)}
+                  type="button"
+                  role="radio"
+                  aria-checked={timed === t}
+                  aria-label={t ? "Tijd in seconden" : "Herhalingen"}
+                  onClick={() => setTimed(t)}
+                  className={`rounded-full px-2 py-0.5 ${timed === t ? "bg-beige text-wine" : "text-muted-2 hover:text-ink"}`}
+                >
+                  {t ? "Sec" : "Herh."}
+                </button>
+              ))}
+            </span>
             {mode === "log" && <span />}
           </div>
           {exercise.sets.map((s, i) => {
@@ -355,7 +387,13 @@ export const SetBlock = forwardRef<
                   </button>
                   {showPrevious && (
                     <span className="truncate text-center text-[13px] text-muted-2">
-                      {prevS ? `${prevS.weight || 0}kg × ${prevS.reps || 0}` : "–"}
+                      {!prevS
+                        ? "–"
+                        : timed
+                          ? prevS.sec
+                            ? `${prevS.weight ? `${prevS.weight}kg · ` : ""}${prevS.sec}s`
+                            : "–"
+                          : `${prevS.weight || 0}kg × ${prevS.reps || 0}`}
                     </span>
                   )}
                   <input
@@ -373,9 +411,14 @@ export const SetBlock = forwardRef<
                     type="number"
                     min={0}
                     inputMode="numeric"
-                    placeholder={prevS?.reps ?? (mode === "routine" ? "10" : "–")}
-                    value={s.reps ?? ""}
-                    onChange={(e) => updateSet(i, { reps: e.target.value })}
+                    aria-label={timed ? `Set ${i + 1}: seconden` : `Set ${i + 1}: herhalingen`}
+                    placeholder={
+                      timed
+                        ? (prevS?.sec ?? (mode === "routine" ? "30" : "–"))
+                        : (prevS?.reps ?? (mode === "routine" ? "10" : "–"))
+                    }
+                    value={(timed ? s.sec : s.reps) ?? ""}
+                    onChange={(e) => updateSet(i, timed ? { sec: e.target.value } : { reps: e.target.value })}
                     className={`w-full min-w-0 rounded-[6px] border border-transparent bg-surface-2 px-2 py-2.5 text-center text-base text-ink outline-none focus:border-beige/60 ${
                       s.done ? "font-semibold" : ""
                     }`}

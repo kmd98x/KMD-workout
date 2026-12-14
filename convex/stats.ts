@@ -58,7 +58,7 @@ function computeWeekLoad(
   const allExercises: {
     name: string;
     cardio: boolean;
-    sets: { weight?: string; reps?: string; min?: string; warmup?: boolean }[];
+    sets: { weight?: string; reps?: string; sec?: string; min?: string; warmup?: boolean }[];
   }[] = [];
 
   for (const s of sessions) {
@@ -69,7 +69,7 @@ function computeWeekLoad(
     for (const ex of s.exercises) {
       allExercises.push(ex);
       const workingSets = ex.sets.filter((x) => !x.warmup);
-      const setCount = workingSets.filter((x) => x.reps || x.weight || x.min).length;
+      const setCount = workingSets.filter((x) => x.reps || x.weight || x.sec || x.min).length;
       let repCount = 0;
       for (const x of workingSets) {
         const r = Number(x.reps) || 0;

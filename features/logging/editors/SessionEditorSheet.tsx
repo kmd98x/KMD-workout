@@ -14,10 +14,11 @@ import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { intensityLabel, INTENSITIES } from "../lib/intensity";
 import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
+import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
 
 
 function hasValue(s: DraftSet): boolean {
-  return Boolean(s.reps || s.weight || s.min);
+  return Boolean(s.reps || s.weight || s.sec || s.min);
 }
 
 /** Edits an already-saved session in place — reuses the same `SetBlock` and
@@ -53,8 +54,9 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
       "exercise-picker",
       <ExercisePickerSheet
         onPick={({ name, cardio }) => {
-          const sets: DraftSet[] = cardio ? [{ min: "" }] : [{ weight: "", reps: "" }];
-          setExercises((exs) => [...exs, { name, cardio, sets }]);
+          const timed = !cardio && timedByDefault(name);
+          const sets: DraftSet[] = [blankSet(cardio, timed, false)];
+          setExercises((exs) => [...exs, { name, cardio, ...(timed ? { timed } : {}), sets }]);
         }}
       />
     );

@@ -1,13 +1,17 @@
+import { formatSec } from "@/shared/lib/date";
+
 /** Read-only set table: target sets (routine detail) or logged sets
- * (session detail) — same rendering either way, just weight/reps or
- * minutes per row. */
+ * (session detail) — same rendering either way, just weight/reps (or
+ * weight/time for an exercise done on time) or minutes per row. */
 export function SetTable({
   sets,
   cardio,
 }: {
-  sets: { weight?: string; reps?: string; min?: string; warmup?: boolean }[];
+  sets: { weight?: string; reps?: string; sec?: string; min?: string; warmup?: boolean }[];
   cardio: boolean;
 }) {
+  // Done on time when the sets have seconds and no repetitions.
+  const timed = !cardio && sets.some((s) => s.sec) && !sets.some((s) => s.reps);
   const cols = cardio ? "grid-cols-[52px_1fr]" : "grid-cols-[52px_1fr_1fr]";
 
   // Working sets are numbered on their own — warm-ups don't take a number,
@@ -23,7 +27,7 @@ export function SetTable({
       >
         <span>Set</span>
         <span>{cardio ? "Minuten" : "kg"}</span>
-        {!cardio && <span>Reps</span>}
+        {!cardio && <span>{timed ? "Tijd" : "Reps"}</span>}
       </div>
       {sets.map((s, i) => (
         <div
@@ -40,7 +44,7 @@ export function SetTable({
           ) : (
             <>
               <span className="text-muted">{s.weight || "–"}</span>
-              <span className="text-muted">{s.reps || "–"}</span>
+              <span className="text-muted">{s.sec ? formatSec(s.sec) : s.reps || "–"}</span>
             </>
           )}
         </div>
