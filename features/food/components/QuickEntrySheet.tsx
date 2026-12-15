@@ -8,7 +8,6 @@ import { Chip } from "@/shared/ui/Chip";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import {
-  FOOD_GROUP_KEYS,
   FOOD_GROUPS,
   MOMENT_KEYS,
   MOMENT_LABEL,
@@ -22,6 +21,7 @@ import {
   type NutrientKey,
 } from "../lib/food";
 import { formatLongDay } from "../lib/days";
+import { GroupSelect } from "./GroupSelect";
 import { NutrientStrip } from "./NutritionTable";
 import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 
@@ -281,14 +281,10 @@ export function QuickEntrySheet({
         </>
       )}
 
-      <div className={labelClass}>Categorie</div>
-      <div className="mb-3 flex flex-wrap gap-2">
-        {FOOD_GROUP_KEYS.map((g) => (
-          <Chip key={g} small active={group === g} onClick={() => setGroup(g)}>
-            {FOOD_GROUPS[g].label}
-          </Chip>
-        ))}
-      </div>
+      <label htmlFor="quick-group" className={labelClass}>
+        Categorie
+      </label>
+      <GroupSelect id="quick-group" value={group} onChange={setGroup} />
       {group === "meat" && (
         <label className="mb-3 flex items-center gap-3 rounded-[6px] bg-surface px-3.5 py-3 text-[14.5px]">
           <input
