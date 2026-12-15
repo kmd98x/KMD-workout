@@ -9,7 +9,6 @@ import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import {
-  FOOD_GROUP_KEYS,
   FOOD_GROUPS,
   MOMENT_KEYS,
   MOMENT_LABEL,
@@ -21,6 +20,7 @@ import {
 } from "../lib/food";
 import { formatDay } from "../lib/days";
 import { ProductPickerSheet, type PickedProduct } from "./ProductPickerSheet";
+import { GroupSelect } from "./GroupSelect";
 import { NutrientStrip } from "./NutritionTable";
 import { QuickEntrySheet } from "./QuickEntrySheet";
 import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
@@ -182,14 +182,10 @@ export function EntrySheet({
       )}
 
 
-      <div className={labelClass}>Categorie</div>
-      <div className="mb-3 flex flex-wrap gap-2">
-        {FOOD_GROUP_KEYS.map((g) => (
-          <Chip key={g} small active={group === g} onClick={() => setGroup(g)}>
-            {FOOD_GROUPS[g].label}
-          </Chip>
-        ))}
-      </div>
+      <label htmlFor="entry-group" className={labelClass}>
+        Categorie
+      </label>
+      <GroupSelect id="entry-group" value={group} onChange={setGroup} />
 
       {group === "meat" && (
         <label className="mb-3 flex items-center gap-3 rounded-[6px] bg-surface px-3.5 py-3 text-[14.5px]">
