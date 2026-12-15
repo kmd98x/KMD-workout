@@ -86,7 +86,7 @@ export function DiaryTab({
 
           <section className="mt-16" aria-label="Per eetmoment en totaal">
             <h2 className="mb-4 px-1 text-[19px] font-medium tracking-tight">Per eetmoment en totaal</h2>
-            <div className="rounded-card bg-surface px-4.5 pt-5 pb-1.5 md:px-6">
+            <div className="-mx-5 bg-surface px-4.5 pt-5 pb-1.5 md:mx-0 md:rounded-card md:px-6">
               <NutritionTable
                 firstLabel="Moment"
                 rows={MOMENT_KEYS.map((m) => {
@@ -148,7 +148,7 @@ function MomentSection({
     <section className="mb-12" aria-label={MOMENT_LABEL[moment]}>
       <h2 className="mb-4 px-1 text-[19px] font-medium tracking-tight">{MOMENT_LABEL[moment]}</h2>
 
-      <div className="rounded-card bg-surface px-4.5 pt-5 pb-1.5 md:px-6">
+      <div className="-mx-5 bg-surface px-4.5 pt-5 pb-1.5 md:mx-0 md:rounded-card md:px-6">
         <NutritionTable
           firstLabel="Product"
           amountLabel="Hoeveel"
