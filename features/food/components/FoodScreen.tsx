@@ -16,14 +16,14 @@ import { RecipesTab } from "./RecipesTab";
 import { WeekendTab } from "./WeekendTab";
 import { AppHeader } from "@/shared/ui/AppHeader";
 
-type Tab = "diary" | "weekend" | "overview" | "groups" | "recipes" | "products";
+type Tab = "diary" | "overview" | "groups" | "recipes" | "products" | "weekend";
 const TABS: { id: Tab; label: string }[] = [
   { id: "diary", label: "Dagboek" },
-  { id: "weekend", label: "Weekend" },
   { id: "overview", label: "Overzicht" },
   { id: "groups", label: "Diëtist" },
   { id: "recipes", label: "Recepten" },
   { id: "products", label: "Producten" },
+  { id: "weekend", label: "Weekend" },
 ];
 
 /** The Food section. One selected day is shared by the Diary, Overview and

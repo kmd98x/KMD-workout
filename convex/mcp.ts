@@ -41,7 +41,8 @@ Regels bij het schatten van een weekenddag:
 7. Zoetstoffen (Pure Via, stevia, polyolen in eiwitrepen) tellen mee bij de koolhydraten, maar leveren bijna geen kcal: noem dat apart.
 8. Laat eerst de hele lijst zien (per moment, met gewicht en kcal, en wat geschat is) en vraag om bevestiging. Pas daarna toevoegen met add_food_entries (isWeekendEstimate: true), en controleer daarna met get_weekend of alles goed staat.
 9. Verpakte producten die ze vaker eet: sla ze op als product (saveAsProduct: true met per100g), zodat ze de volgende keer in haar lijst staan.
-10. Antwoord in het Nederlands, met een tabel per moment en een dagtotaal (kcal, vet, verzadigd vet, koolhydraten, suiker, eiwit).`;
+10. Antwoord in het Nederlands, met een tabel per moment en een dagtotaal (kcal, vet, verzadigd vet, koolhydraten, suiker, eiwit).
+Zelf getypte weekendregels: de gebruiker kan in de tab Weekend ook alleen intypen wat ze at ("halve pizza margherita"), zonder voedingswaarden en soms zonder hoeveelheid. Die regels hebben valuesMissing: true (en amountMissing: true als de hoeveelheid ontbreekt). Zij vult de waarden niet zelf in: dat doe jij. Vraagt ze "vul mijn weekend aan", haal ze dan op met get_weekend, schat hoeveelheid en waarden volgens de regels hierboven, laat de lijst zien en vul na bevestiging aan met update_food_entry (grams, per100g, en estimated: true als je het gewicht schatte).`;
 
 const nutrientSchema = (what: string) => ({
   type: "object",

@@ -23,6 +23,7 @@ import { saturdayOf, shiftDay, weekendDays } from "../lib/weekend";
 import { EntrySheet } from "./EntrySheet";
 import { NutritionTable } from "./NutritionTable";
 import { QuickEntrySheet } from "./QuickEntrySheet";
+import { WeekendAddSheet } from "./WeekendAddSheet";
 
 const MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const dayOfMonth = (day: string) => Number(day.slice(8, 10));
@@ -71,10 +72,15 @@ export function WeekendTab({
   for (const k of NUTRIENT_KEYS) average[k] = filledDays > 0 ? total[k] / filledDays : 0;
   const inOverview = settings?.weekendInOverview === true;
 
+  const dayName = (date: string) => (date === days[0] ? "zaterdag" : "zondag");
+  // A note without values yet: only what it was and how much. Rows that
+  // have values (from Claude or the product list) open in the full editor.
   const open = (entry: Doc<"foodEntries">) =>
     entry.productId
       ? push("food-entry", <EntrySheet day={entry.date} entry={entry} />)
-      : push("food-quick", <QuickEntrySheet day={entry.date} entry={entry} />);
+      : entry.valuesMissing
+        ? push("food-weekend-note", <WeekendAddSheet day={entry.date} dayName={dayName(entry.date)} entry={entry} />)
+        : push("food-quick", <QuickEntrySheet day={entry.date} entry={entry} />);
 
   return (
     <div>
@@ -88,7 +94,8 @@ export function WeekendTab({
           {entries.length === 0 && (
             <p className="mb-10 px-1 text-[14px] leading-relaxed text-muted">
               Hier komen de dagen die je niet weegt. Stuur in Claude je lijstje en foto&apos;s van het weekend;
-              wat Claude schat, staat daarna hier. Zelf iets toevoegen kan ook.
+              wat Claude schat, staat daarna hier. Je kunt ook alvast intypen wat je at: de voedingswaarden vult
+              Claude in.
             </p>
           )}
 
@@ -99,7 +106,7 @@ export function WeekendTab({
               name={i === 0 ? "Zaterdag" : "Zondag"}
               entries={perDay[i]}
               limits={limits}
-              onAdd={() => push("food-entry", <EntrySheet day={date} weekend initialMoment="dinner" />)}
+              onAdd={() => push("food-weekend-note", <WeekendAddSheet day={date} dayName={dayName(date)} />)}
               onOpen={open}
               onDelete={(entry) => {
                 setDeleteError(null);
@@ -283,9 +290,12 @@ function DaySection({
                       title: e.productName,
                       // "ca." = the amount was estimated, not weighed or read
                       // off the pack.
-                      amount: `${e.estimated ? "ca. " : ""}${formatAmount(e.grams, 1)} ${
-                        e.group ? FOOD_GROUPS[e.group].unit : "g"
-                      }`,
+                      amount:
+                        e.grams > 0
+                          ? `${e.estimated ? "ca. " : ""}${formatAmount(e.grams, 1)} ${
+                              e.group ? FOOD_GROUPS[e.group].unit : "g"
+                            }`
+                          : "nog schatten",
                       values: e,
                       missing: !!e.valuesMissing,
                       trailing: (
@@ -330,7 +340,7 @@ function DaySection({
           {missing > 0 && (
             <p className="mt-4 px-1 text-[13px] leading-snug text-orange">
               {missing === 1 ? "1 regel heeft" : `${missing} regels hebben`} nog geen voedingswaarden en{" "}
-              {missing === 1 ? "telt" : "tellen"} nog niet mee. Tik op het potlood om ze in te vullen.
+              {missing === 1 ? "telt" : "tellen"} nog niet mee. Zeg in Claude: &ldquo;vul mijn weekend aan&rdquo;.
             </p>
           )}
         </>

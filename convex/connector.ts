@@ -144,7 +144,12 @@ function describeDay(date: string, entries: Doc<"foodEntries">[], limits: Nutrie
           .map((e) => ({
             entryId: e._id,
             name: e.productName,
-            amount: `${e.estimated ? "ca. " : ""}${round(e.grams)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`,
+            // A weekend note typed in without an amount: still to be estimated.
+            amount:
+              e.grams > 0
+                ? `${e.estimated ? "ca. " : ""}${round(e.grams)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`
+                : "onbekend (nog schatten)",
+            amountMissing: !(e.grams > 0),
             category: e.group ? FOOD_GROUPS[e.group].label : null,
             weightEstimated: e.estimated === true,
             valuesMissing: e.valuesMissing === true,
@@ -365,6 +370,8 @@ export const toolUpdateEntry = internalMutation({
     const entry = id ? await ctx.db.get(id) : null;
     if (!entry || entry.userId !== userId) throw new Error(`No diary entry with id "${entryId}".`);
     if (isWeekendEstimate === true) requireWeekendDay(entry.date);
+    if (!(entry.grams > 0) && grams === undefined && (per100g || totals))
+      throw new Error("Geef ook grams: van deze regel is de hoeveelheid nog niet geschat.");
     const newGrams = grams ?? entry.grams;
     let values: Nutrients;
     let valuesMissing = entry.valuesMissing === true;

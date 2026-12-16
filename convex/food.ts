@@ -332,20 +332,26 @@ const customEntryArgs = {
   ...nutrientFields,
 };
 
-function customEntryFields(a: {
+function customEntryFields(
+  a: {
   date: string;
   moment: Doc<"foodEntries">["moment"];
   group: NonNullable<Doc<"foodEntries">["group"]>;
   isRedMeat: boolean;
   name: string;
   grams: number;
-  estimated: boolean;
-  valuesKnown: boolean;
-} & Nutrients) {
+    estimated: boolean;
+    valuesKnown: boolean;
+  } & Nutrients,
+  /** A weekend note ("halve pizza") whose values aren't known yet may come
+   * without an amount (0): Claude estimates both through the connector. */
+  weekendNote = false
+) {
   checkDate(a.date);
   const name = a.name.trim();
   if (!name) throw new Error("Give it a name.");
-  if (!(a.grams > 0) || a.grams > 5000) throw new Error("Enter an amount greater than 0.");
+  const noAmountYet = weekendNote && !a.valuesKnown && a.grams === 0;
+  if (!noAmountYet && (!(a.grams > 0) || a.grams > 5000)) throw new Error("Enter an amount greater than 0.");
   const values = a.valuesKnown ? cleanNutrients(a) : cleanNutrients({ kcal: 0, fat: 0, saturatedFat: 0, carbs: 0, sugar: 0, protein: 0 });
   return {
     date: a.date,
@@ -366,10 +372,11 @@ export const addCustomEntry = mutation({
   args: { ...customEntryArgs, isWeekendEstimate: v.optional(v.boolean()) },
   handler: async (ctx, { isWeekendEstimate, ...args }) => {
     const userId = await requireUserId(ctx);
+    const weekend = weekendFlag(isWeekendEstimate, args.date);
     return ctx.db.insert("foodEntries", {
       userId,
-      ...customEntryFields(args),
-      isWeekendEstimate: weekendFlag(isWeekendEstimate, args.date),
+      ...customEntryFields(args, weekend === true),
+      isWeekendEstimate: weekend,
       createdAt: Date.now(),
     });
   },
@@ -385,7 +392,7 @@ export const updateCustomEntry = mutation({
     if (!entry || entry.userId !== userId) throw new Error("Entry not found");
     await ctx.db.replace(id, {
       userId,
-      ...customEntryFields(args),
+      ...customEntryFields(args, keepWeekendFlag(entry, args.date) === true),
       isWeekendEstimate: keepWeekendFlag(entry, args.date),
       legacyId: entry.legacyId,
       createdAt: entry.createdAt,
