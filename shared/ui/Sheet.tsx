@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 /** For sheets whose content changes height while you type (search lists):
  * keeps the sheet at full height, so the search field stays put instead of
@@ -24,6 +24,29 @@ export function Sheet({
    * SheetHost one so that gets pushed on top of it. */
   zIndex?: number;
 }) {
+  // A tap next to the sheet closes it, but only a real, deliberate tap
+  // (Martina: the sheet kept vanishing while she was typing a name or
+  // changing grams, so she had to start over). On an iPhone the keyboard
+  // opening or closing moves everything, and a tap that started on the
+  // input could end up "on the backdrop"; and tapping next to the field to
+  // put the keyboard away should only do that. So: the touch must start on
+  // the backdrop, a tap while typing only closes the keyboard, and taps
+  // right after the keyboard moved are ignored.
+  const downOnBackdrop = useRef(false);
+  // Was a field in the sheet being typed in when that touch started? (By
+  // the time the click arrives the browser has already moved the focus.)
+  const typingAtDown = useRef(false);
+  const lastViewportChange = useRef(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const onChange = () => {
+      lastViewportChange.current = Date.now();
+    };
+    vv.addEventListener("resize", onChange);
+    return () => vv.removeEventListener("resize", onChange);
+  }, []);
+
   return (
     <div
       aria-hidden={!open}
@@ -31,8 +54,25 @@ export function Sheet({
       className={`fixed inset-0 transition-opacity duration-200 md:bg-black/60 md:backdrop-blur-sm ${
         open ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
+      onPointerDown={(e) => {
+        downOnBackdrop.current = e.target === e.currentTarget;
+        const active = document.activeElement;
+        typingAtDown.current =
+          active instanceof HTMLElement &&
+          e.currentTarget.contains(active) &&
+          active.matches("input, textarea, select, [contenteditable='true']");
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target !== e.currentTarget || !downOnBackdrop.current) return;
+        downOnBackdrop.current = false;
+        if (typingAtDown.current) {
+          // Only put the keyboard away; the sheet and what was typed stay.
+          typingAtDown.current = false;
+          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+          return;
+        }
+        if (Date.now() - lastViewportChange.current < 600) return;
+        onClose();
       }}
     >
       <div
