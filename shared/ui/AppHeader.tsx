@@ -14,7 +14,7 @@ import { useSheet } from "./SheetHost";
 export function AppHeader({ title, children }: { title?: string; children?: ReactNode }) {
   const { push } = useSheet();
   return (
-    <header className="flex min-h-11 items-center justify-between gap-3 pt-5 pb-6">
+    <header className="flex min-h-11 items-center justify-between gap-3 pt-1 pb-6">
       {title && <h1 className="sr-only">{title}</h1>}
       <Link href="/" aria-label="Home" className="-m-1.5 p-1.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
