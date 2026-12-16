@@ -21,6 +21,7 @@ import {
 import { HistorySheet } from "./HistorySheet";
 import { MeasurementSheet } from "./MeasurementSheet";
 import { AppHeader } from "@/shared/ui/AppHeader";
+import { saveOnEnter } from "@/shared/lib/enterSave";
 
 const SCALE_KEYS = SCALE_FIELDS.map((f) => f.key);
 const TAPE_KEYS = TAPE_FIELDS.map((f) => f.key);
@@ -303,7 +304,7 @@ function BmiCard({ entries }: { entries: Doc<"measurements">[] }) {
       </div>
 
       {editing || !height ? (
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex items-center gap-2" onKeyDown={saveOnEnter}>
           <label htmlFor="bmi-height" className="sr-only">
             Lengte in cm
           </label>
@@ -317,7 +318,7 @@ function BmiCard({ entries }: { entries: Doc<"measurements">[] }) {
             className="min-w-0 flex-1 rounded-[6px] border border-transparent bg-surface-2 px-3.5 py-2.5 text-base outline-none focus:border-blue"
           />
           <span className="text-[14px] text-muted">cm</span>
-          <button type="button" onClick={saveHeight} className="rounded-[6px] bg-beige px-4 py-2.75 text-[14px] font-medium text-bg">
+          <button type="button" onClick={saveHeight} data-enter-save className="rounded-[6px] bg-beige px-4 py-2.75 text-[14px] font-medium text-bg">
             Opslaan
           </button>
         </div>

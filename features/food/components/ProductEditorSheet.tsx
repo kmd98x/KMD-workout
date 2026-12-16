@@ -189,6 +189,7 @@ export function ProductEditorSheet({
       <button
         type="button"
         onClick={save}
+        data-enter-save
         disabled={saving}
         className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >

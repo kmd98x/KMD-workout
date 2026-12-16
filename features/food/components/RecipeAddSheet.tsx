@@ -150,6 +150,7 @@ export function RecipeAddSheet({
       <button
         type="button"
         onClick={add}
+        data-enter-save
         disabled={saving}
         className="w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >

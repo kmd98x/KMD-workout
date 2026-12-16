@@ -192,6 +192,15 @@ export default defineSchema({
     // values are still unknown (stored as 0 until filled in by the user or
     // by Claude through the connector).
     valuesMissing: v.optional(v.boolean()),
+    // True for a weekend estimate: a Saturday or Sunday that wasn't weighed
+    // and was estimated (usually by Claude through the connector). These
+    // rows show in the Weekend tab, not in the normal day view. Only ever
+    // set on a Saturday or Sunday.
+    isWeekendEstimate: v.optional(v.boolean()),
+    // Photos she took of this food or its label (a weekend note), so Claude
+    // can see through the connector what and how much it was. At most
+    // ENTRY_PHOTO_CAP (see food.ts), each a small JPEG.
+    photoIds: v.optional(v.array(v.id("_storage"))),
     legacyId: v.optional(v.number()),
     createdAt: v.number(),
   })
@@ -292,6 +301,15 @@ export default defineSchema({
   nutritionLimits: defineTable({
     userId: v.id("users"),
     ...nutrientFields,
+  }).index("by_user", ["userId"]),
+
+  // --- food: small per-user choices (one row per user; a missing row
+  // means the defaults) ---
+  foodSettings: defineTable({
+    userId: v.id("users"),
+    // Count weekend estimates in the day overview, the dietitian's day view
+    // and "Vandaag gegeten" on home. Off by default: estimates stay apart.
+    weekendInOverview: v.boolean(),
   }).index("by_user", ["userId"]),
 
   // --- progress photos (before/after). Only reachable after entering a

@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { nl } from "@/features/exercises/library/library";
+import { saveOnEnter } from "@/shared/lib/enterSave";
 
 export function TargetEditDialog({
   group,
@@ -34,7 +35,7 @@ export function TargetEditDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-85 rounded-[6px] border border-transparent bg-surface p-5.5">
+      <div onKeyDown={saveOnEnter} className="w-full max-w-85 rounded-[6px] border border-transparent bg-surface p-5.5">
         <p className="mb-4 text-base font-semibold text-ink">
           Sets per week &mdash; {nl(group)}
         </p>
@@ -75,6 +76,7 @@ export function TargetEditDialog({
           <button
             type="button"
             onClick={save}
+            data-enter-save
             className="rounded-[6px] bg-beige px-4.5 py-2.75 text-sm font-medium text-bg"
           >
             Opslaan

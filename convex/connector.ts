@@ -8,10 +8,12 @@ import {
   sumNutrients,
   type Nutrients,
 } from "../features/food/lib/food";
+import { isWeekendDay, saturdayOf, weekendDays } from "../features/food/lib/weekend";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { action, internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { foodGroup, foodMoment, nutrientFields } from "./lib/foodValidators";
+import { dropPhotos } from "./food";
 import { requireUserId } from "./lib/auth";
 
 /**
@@ -143,10 +145,18 @@ function describeDay(date: string, entries: Doc<"foodEntries">[], limits: Nutrie
           .map((e) => ({
             entryId: e._id,
             name: e.productName,
-            amount: `${e.estimated ? "ca. " : ""}${round(e.grams)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`,
+            // A weekend note typed in without an amount: still to be estimated.
+            amount:
+              e.grams > 0
+                ? `${e.estimated ? "ca. " : ""}${round(e.grams)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`
+                : "onbekend (nog schatten)",
+            amountMissing: !(e.grams > 0),
             category: e.group ? FOOD_GROUPS[e.group].label : null,
             weightEstimated: e.estimated === true,
             valuesMissing: e.valuesMissing === true,
+            isWeekendEstimate: e.isWeekendEstimate === true,
+            // Photos she added in the app: look at them with get_entry_photos.
+            ...(e.photoIds?.length ? { photoCount: e.photoIds.length } : {}),
             ...shortNutrients(e),
           })),
       }))
@@ -154,14 +164,81 @@ function describeDay(date: string, entries: Doc<"foodEntries">[], limits: Nutrie
   };
 }
 
+/** The rows of one day: the weekend estimates, or the normal (weighed)
+ * diary without them. */
+async function dayEntries(
+  ctx: { db: import("./_generated/server").QueryCtx["db"] },
+  userId: Id<"users">,
+  date: string,
+  weekend: boolean
+) {
+  const entries = await ctx.db
+    .query("foodEntries")
+    .withIndex("by_user_date", (q) => q.eq("userId", userId).eq("date", date))
+    .take(300);
+  return { all: entries, shown: entries.filter((e) => (e.isWeekendEstimate === true) === weekend) };
+}
+
+function requireWeekendDay(date: string) {
+  if (!isWeekendDay(date)) throw new Error(`isWeekendEstimate kan alleen op een zaterdag of zondag; ${date} is een doordeweekse dag.`);
+}
+
 export const toolGetDay = internalQuery({
-  args: { userId: v.id("users"), date: v.string() },
-  handler: async (ctx, { userId, date }) => {
-    const entries = await ctx.db
-      .query("foodEntries")
-      .withIndex("by_user_date", (q) => q.eq("userId", userId).eq("date", date))
-      .take(300);
-    return describeDay(date, entries, await limitsFor(ctx, userId));
+  args: { userId: v.id("users"), date: v.string(), isWeekendEstimate: v.optional(v.boolean()) },
+  handler: async (ctx, { userId, date, isWeekendEstimate }) => {
+    const weekend = isWeekendEstimate === true;
+    if (weekend) requireWeekendDay(date);
+    const { all, shown } = await dayEntries(ctx, userId, date, weekend);
+    const other = all.length - shown.length;
+    return {
+      ...describeDay(date, shown, await limitsFor(ctx, userId)),
+      isWeekendEstimate: weekend,
+      // So nothing is overlooked: rows of the other kind on this same day.
+      ...(other > 0
+        ? {
+            note: weekend
+              ? `Er staan op deze dag ook ${other} gewone dagboekregels (get_food_day zonder isWeekendEstimate).`
+              : `Er staan op deze dag ook ${other} weekendschattingen (get_food_day met isWeekendEstimate: true, of get_weekend).`,
+          }
+        : {}),
+    };
+  },
+});
+
+/** Both days of a weekend with only the weekend estimates, plus totals. */
+export const toolGetWeekend = internalQuery({
+  args: { userId: v.id("users"), saturday: v.string() },
+  handler: async (ctx, { userId, saturday }) => {
+    requireWeekendDay(saturday);
+    const [sat, sun] = weekendDays(saturdayOf(saturday));
+    const limits = await limitsFor(ctx, userId);
+    const days = [];
+    const rows: Doc<"foodEntries">[] = [];
+    for (const date of [sat, sun]) {
+      const { shown } = await dayEntries(ctx, userId, date, true);
+      rows.push(...shown);
+      const day = describeDay(date, shown, null);
+      days.push({
+        weekday: date === sat ? "zaterdag" : "zondag",
+        date,
+        entryCount: shown.length,
+        total: day.total,
+        meals: day.meals,
+      });
+    }
+    const filledDays = days.filter((d) => d.entryCount > 0).length;
+    const total = sumNutrients(rows);
+    const average = {} as Nutrients;
+    for (const k of NUTRIENT_KEYS) average[k] = filledDays > 0 ? total[k] / filledDays : 0;
+    return {
+      saturday: sat,
+      sunday: sun,
+      dailyLimits: limits ? shortNutrients(limits) : null,
+      days,
+      weekendTotal: shortNutrients(total),
+      averagePerFilledDay: shortNutrients(average),
+      filledDays,
+    };
   },
 });
 
@@ -188,6 +265,7 @@ export const toolAddEntries = internalMutation({
     userId: v.id("users"),
     date: v.string(),
     moment: foodMoment,
+    isWeekendEstimate: v.optional(v.boolean()),
     items: v.array(
       v.object({
         name: v.string(),
@@ -202,7 +280,9 @@ export const toolAddEntries = internalMutation({
       })
     ),
   },
-  handler: async (ctx, { userId, date, moment, items }) => {
+  handler: async (ctx, { userId, date, moment, items, isWeekendEstimate }) => {
+    const weekend = isWeekendEstimate === true;
+    if (weekend) requireWeekendDay(date);
     const now = Date.now();
     const added: { entryId: Id<"foodEntries">; name: string; grams: number; kcal: number; savedAsProduct: boolean }[] = [];
     for (const [i, it] of items.entries()) {
@@ -256,18 +336,19 @@ export const toolAddEntries = internalMutation({
         grams: Math.round(it.grams * 100) / 100,
         ...values,
         estimated: estimated || undefined,
+        isWeekendEstimate: weekend || undefined,
         createdAt: now + i,
       });
       added.push({ entryId, name, grams: it.grams, kcal: round(values.kcal, 2), savedAsProduct });
     }
-    const entries = await ctx.db
-      .query("foodEntries")
-      .withIndex("by_user_date", (q) => q.eq("userId", userId).eq("date", date))
-      .take(300);
+    // The day as the user now sees it in that place: the Weekend tab for
+    // estimates, the normal diary otherwise.
+    const { shown: entries } = await dayEntries(ctx, userId, date, weekend);
     return {
       added,
+      addedAs: weekend ? "weekendschatting (tab Weekend)" : "gewoon dagboek",
       addedTotal: shortNutrients(sumNutrients(entries.filter((e) => added.some((a) => a.entryId === e._id)))),
-      day: describeDay(date, entries, await limitsFor(ctx, userId)),
+      day: { ...describeDay(date, entries, await limitsFor(ctx, userId)), isWeekendEstimate: weekend },
     };
   },
 });
@@ -283,13 +364,17 @@ export const toolUpdateEntry = internalMutation({
     group: v.optional(foodGroup),
     isRedMeat: v.optional(v.boolean()),
     estimated: v.optional(v.boolean()),
+    isWeekendEstimate: v.optional(v.boolean()),
     per100g: v.optional(nutrientsArg),
     totals: v.optional(nutrientsArg),
   },
-  handler: async (ctx, { userId, entryId, name, grams, group, isRedMeat, estimated, per100g, totals }) => {
+  handler: async (ctx, { userId, entryId, name, grams, group, isRedMeat, estimated, isWeekendEstimate, per100g, totals }) => {
     const id = ctx.db.normalizeId("foodEntries", entryId);
     const entry = id ? await ctx.db.get(id) : null;
     if (!entry || entry.userId !== userId) throw new Error(`No diary entry with id "${entryId}".`);
+    if (isWeekendEstimate === true) requireWeekendDay(entry.date);
+    if (!(entry.grams > 0) && grams === undefined && (per100g || totals))
+      throw new Error("Geef ook grams: van deze regel is de hoeveelheid nog niet geschat.");
     const newGrams = grams ?? entry.grams;
     let values: Nutrients;
     let valuesMissing = entry.valuesMissing === true;
@@ -317,6 +402,7 @@ export const toolUpdateEntry = internalMutation({
       isRedMeat: newGroup === "meat" && (isRedMeat ?? entry.isRedMeat),
       ...values,
       estimated: (estimated ?? entry.estimated) || undefined,
+      isWeekendEstimate: (isWeekendEstimate ?? entry.isWeekendEstimate) || undefined,
       valuesMissing: valuesMissing || undefined,
       productId: detach ? undefined : entry.productId,
     });
@@ -327,8 +413,30 @@ export const toolUpdateEntry = internalMutation({
         name: updated.productName,
         amount: `${updated.estimated ? "ca. " : ""}${round(updated.grams)} g`,
         valuesMissing: updated.valuesMissing === true,
+        isWeekendEstimate: updated.isWeekendEstimate === true,
+        date: updated.date,
         ...shortNutrients(updated),
       },
+    };
+  },
+});
+
+/** The photos the user added to one entry in the app (the food, a label).
+ * The connector reads the files themselves; this only says which. */
+export const toolEntryPhotos = internalQuery({
+  args: { userId: v.id("users"), entryId: v.string() },
+  handler: async (ctx, { userId, entryId }) => {
+    const id = ctx.db.normalizeId("foodEntries", entryId);
+    const entry = id ? await ctx.db.get(id) : null;
+    if (!entry || entry.userId !== userId) throw new Error(`No diary entry with id "${entryId}".`);
+    return {
+      entryId,
+      name: entry.productName,
+      date: entry.date,
+      moment: entry.moment,
+      amountMissing: !(entry.grams > 0),
+      valuesMissing: entry.valuesMissing === true,
+      photoIds: entry.photoIds ?? [],
     };
   },
 });
@@ -339,6 +447,7 @@ export const toolDeleteEntry = internalMutation({
     const id = ctx.db.normalizeId("foodEntries", entryId);
     const entry = id ? await ctx.db.get(id) : null;
     if (!entry || entry.userId !== userId) throw new Error(`No diary entry with id "${entryId}".`);
+    await dropPhotos(ctx, entry.photoIds);
     await ctx.db.delete(entry._id);
     return { deleted: { entryId, name: entry.productName, date: entry.date, moment: entry.moment } };
   },

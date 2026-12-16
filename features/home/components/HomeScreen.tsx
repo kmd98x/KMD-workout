@@ -101,7 +101,7 @@ export function HomeScreen() {
   const week = useQuery(api.logging.getThisWeekSummary, { weekStartTs });
   const plan = useQuery(api.workout.listFoldersAndRoutines);
   const recent = usePaginatedQuery(api.logging.listRecentSessions, {}, { initialNumItems: 40 });
-  const entries = useQuery(api.food.getDay, { date: today });
+  const entries = useQuery(api.food.getDay, { date: today, view: "overview" });
   const limits = useQuery(api.food.getLimits);
   const load = useQuery(api.stats.getMuscleLoadRange, { fromTs: weekStartTs, toTs: weekStartTs + 7 * DAY });
   const highlights = useQuery(api.logging.getWeekHighlights, { weekStartTs });

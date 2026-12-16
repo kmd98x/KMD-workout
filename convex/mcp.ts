@@ -1,4 +1,5 @@
 import { FOOD_GROUP_KEYS, FOOD_GROUPS, MOMENT_KEYS, MOMENT_LABEL, NUTRIENT_KEYS } from "../features/food/lib/food";
+import { isWeekendDay } from "../features/food/lib/weekend";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { httpAction, type ActionCtx } from "./_generated/server";
@@ -15,7 +16,7 @@ import { RESOURCE_METADATA_PATH } from "./oauthHttp";
  */
 
 const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const SERVER_INFO = { name: "kmd-voeding", title: "KMD voedingsdagboek", version: "1.0.0" };
+const SERVER_INFO = { name: "kmd-voeding", title: "KMD voedingsdagboek", version: "1.2.0" };
 const MAX_ITEMS = 40;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -26,7 +27,30 @@ const INSTRUCTIONS = `Dit is het voedingsdagboek in de app "KMD Daily" van de ge
 - estimated gaat over het GEWICHT: true als de hoeveelheid geschat is (niet gewogen, bijv. hoeveel van een burger), false als de gebruiker het gewogen heeft of het van de verpakking komt (bijv. "250 g friet", "hele pak"). De app zet dan "ca." voor het gewicht.
 - Let op porties: deelt de gebruiker een maaltijd, reken dan alleen het eigen deel.
 - Regels met valuesMissing heeft de gebruiker zelf ingetypt met alleen naam en gewicht. Vraagt de gebruiker om die aan te vullen, schat dan de waarden en gebruik update_food_entry (per100g of totals).
-- Laat de gebruiker de lijst zien en vraag om bevestiging voordat je iets toevoegt of wijzigt. Controleer na afloop met get_food_day.`;
+- Laat de gebruiker de lijst zien en vraag om bevestiging voordat je iets toevoegt of wijzigt. Controleer na afloop met get_food_day.
+
+WEEKENDSCHATTINGEN (tab "Weekend" in de app)
+Doordeweeks weegt de gebruiker haar eten en voert ze het zelf in. In het weekend (zaterdag en zondag) weegt ze niet; die dagen schat jij. Zet die regels met isWeekendEstimate: true, dan staan ze in de tab Weekend en niet tussen de gewogen dagen. Lees ze terug met get_weekend (of get_food_day met isWeekendEstimate: true). isWeekendEstimate kan alleen op een zaterdag of zondag.
+Regels bij het schatten van een weekenddag:
+1. De gebruiker stuurt per dag een lijstje van wat ze at, met foto's van het eten en van etiketten. De foto's komen in volgorde: een etiket hoort bij het product op de foto ervoor.
+2. Zoek eerst in haar productenlijst (search_products). Staat het erin, gebruik dat product (productId).
+3. Staat het er niet in: gebruik het etiket op de foto. Zonder etiket: zoek de voedingswaarden op (AH, Jumbo, Plus, fatsecret of de site van het merk). Is er niets te vinden (restaurant, bakker, zelfgemaakt), schat dan met een vergelijkbaar product en zeg welk product je nam.
+4. Schat ruim: neem bij twijfel altijd de hogere waarde, nooit de lagere.
+5. Gewicht: gaf de gebruiker het gewicht of staat het op de verpakking ("hele zak", "250 ml"), dan is het niet geschat (estimated: false). Anders: schat de portie van de foto (let op bord, bestek, hand) en zet estimated: true.
+6. Gedeeld eten: staat er "gedeeld" of "voor 2 mensen", reken dan alleen haar deel (meestal de helft). Bij "1 hap" alleen die hap (ongeveer 20-30 g bij koek of pizza).
+7. Zoetstoffen (Pure Via, stevia, polyolen in eiwitrepen) tellen mee bij de koolhydraten, maar leveren bijna geen kcal: noem dat apart.
+8. Laat eerst de hele lijst zien (per moment, met gewicht en kcal, en wat geschat is) en vraag om bevestiging. Pas daarna toevoegen met add_food_entries (isWeekendEstimate: true), en controleer daarna met get_weekend of alles goed staat.
+9. Verpakte producten die ze vaker eet: sla ze op als product (saveAsProduct: true met per100g), zodat ze de volgende keer in haar lijst staan.
+10. Antwoord in het Nederlands, met een tabel per moment en een dagtotaal (kcal, vet, verzadigd vet, koolhydraten, suiker, eiwit).
+Zelf getypte weekendregels: de gebruiker kan in de tab Weekend ook alleen intypen wat ze at ("halve pizza margherita"), zonder voedingswaarden en soms zonder hoeveelheid. Die regels hebben valuesMissing: true (en amountMissing: true als de hoeveelheid ontbreekt). Zij vult de waarden niet zelf in: dat doe jij. Vraagt ze "vul mijn weekend aan", haal ze dan op met get_weekend, schat hoeveelheid en waarden volgens de regels hierboven, laat de lijst zien en vul na bevestiging aan met update_food_entry (grams, per100g, en estimated: true als je het gewicht schatte).
+Foto's bij een regel: in de app kan ze bij zo'n regel foto's zetten (van het eten, van het etiket, of allebei), vaak zonder er iets bij te typen. Heeft een regel photoCount, bekijk die foto's dan altijd eerst met get_entry_photos voordat je schat. Lees uit de foto zelf wat het is; zij hoeft dat niet uit te leggen:
+- Benoem alles wat je ziet: elk gerecht, product en drankje, met merk en soort als dat leesbaar is.
+- Staat er een etiket of verpakking op: lees de productnaam, de inhoud (gram of ml) en de voedingswaardetabel af en gebruik precies die waarden (per100g). Is de tabel maar half leesbaar, zoek dan de rest op.
+- Zonder etiket: herken je het product of het merk, zoek de waarden op (regel 3); anders schat je met een vergelijkbaar product.
+- Schat de portie van wat je ziet (bord, bestek, hand, verpakking) en zet estimated: true, tenzij het gewicht op de verpakking staat en ze alles at.
+- Staan er meerdere dingen op één foto (bijv. burger, friet en cola): maak er aparte regels van. Werk de bestaande regel bij voor het eerste (update_food_entry met name, grams en waarden) en voeg de andere toe met add_food_entries (zelfde datum en moment, isWeekendEstimate: true).
+- Heet de regel alleen "Foto", geef hem dan een duidelijke naam.
+Laat in je lijst zien wat je op elke foto herkende en wat je aflas of schatte. Vraag alleen iets na als je het echt niet kunt zien.`;
 
 const nutrientSchema = (what: string) => ({
   type: "object",
@@ -45,13 +69,44 @@ const nutrientSchema = (what: string) => ({
 
 const dateSchema = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Dag als JJJJ-MM-DD (lokale datum)." };
 
+const weekendFlagSchema = (what: string) => ({ type: "boolean", description: what });
+
 const TOOLS = [
   {
     name: "get_food_day",
     title: "Dag in het voedingsdagboek bekijken",
     description:
-      "Alles wat op één dag in het dagboek staat, per maaltijd, met het id van elke regel, het dagtotaal en de daglimieten.",
-    inputSchema: { type: "object", properties: { date: dateSchema }, required: ["date"], additionalProperties: false },
+      "Alles wat op één dag in het dagboek staat, per maaltijd, met het id van elke regel, het dagtotaal en de daglimieten. Standaard de gewone (gewogen) regels; met isWeekendEstimate: true de weekendschattingen van die dag.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        date: dateSchema,
+        isWeekendEstimate: weekendFlagSchema(
+          "true = de weekendschattingen van deze zaterdag of zondag (tab Weekend) in plaats van de gewone dagboekregels."
+        ),
+      },
+      required: ["date"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "get_weekend",
+    title: "Weekend bekijken (schattingen)",
+    description:
+      "De weekendschattingen van één weekend: zaterdag en zondag, per maaltijd met het id van elke regel, een totaal per dag, het weekendtotaal, het gemiddelde per ingevulde dag en de daglimieten. Gebruik dit om na het toevoegen te controleren of alles goed staat.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        saturday: {
+          type: "string",
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+          description: "De zaterdag van het weekend als JJJJ-MM-DD. Een zondag mag ook: dan is het het weekend van de dag ervoor.",
+        },
+      },
+      required: ["saturday"],
+      additionalProperties: false,
+    },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
@@ -81,6 +136,9 @@ const TOOLS = [
           enum: [...MOMENT_KEYS],
           description: MOMENT_KEYS.map((m) => `${m} = ${MOMENT_LABEL[m]}`).join(", "),
         },
+        isWeekendEstimate: weekendFlagSchema(
+          "true = weekendschatting: de regels komen in de tab Weekend en niet in de gewone dagweergave. Alleen op een zaterdag of zondag. Gebruik dit voor weekenddagen die je voor de gebruiker schat."
+        ),
         items: {
           type: "array",
           minItems: 1,
@@ -131,7 +189,7 @@ const TOOLS = [
     name: "update_food_entry",
     title: "Regel in het dagboek aanpassen",
     description:
-      "Past één regel aan met het entryId uit get_food_day: naam, gewicht, categorie, of de voedingswaarden (per100g of totals). Gebruik dit ook om regels met valuesMissing aan te vullen. Velden die je weglaat blijven zoals ze waren.",
+      "Past één regel aan met het entryId uit get_food_day of get_weekend: naam, gewicht, categorie, of de voedingswaarden (per100g of totals). Gebruik dit ook om regels met valuesMissing aan te vullen. Velden die je weglaat blijven zoals ze waren.",
     inputSchema: {
       type: "object",
       properties: {
@@ -141,6 +199,9 @@ const TOOLS = [
         group: { type: "string", enum: [...FOOD_GROUP_KEYS] },
         isRedMeat: { type: "boolean" },
         estimated: { type: "boolean", description: "true als het gewicht geschat is (niet gewogen)." },
+        isWeekendEstimate: weekendFlagSchema(
+          "true = maak er een weekendschatting van (naar de tab Weekend, alleen op zaterdag of zondag); false = zet de regel terug in het gewone dagboek."
+        ),
         per100g: nutrientSchema("Voedingswaarden per 100 g (of 100 ml)."),
         totals: nutrientSchema("Voedingswaarden voor de gegeten hoeveelheid."),
       },
@@ -150,9 +211,22 @@ const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
+    name: "get_entry_photos",
+    title: "Foto's bij een regel bekijken",
+    description:
+      "Geeft de foto's die de gebruiker in de app bij één regel heeft gezet (het eten en/of het etiket), met het entryId uit get_weekend of get_food_day. Gebruik dit voor elke regel met photoCount voordat je schat: lees uit de foto wat het is, en van een etiket de inhoud en de voedingswaarden.",
+    inputSchema: {
+      type: "object",
+      properties: { entryId: { type: "string" } },
+      required: ["entryId"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: "delete_food_entry",
     title: "Regel uit het dagboek verwijderen",
-    description: "Verwijdert één regel uit het dagboek, met het entryId uit get_food_day. Alleen doen als de gebruiker erom vraagt.",
+    description: "Verwijdert één regel uit het dagboek, met het entryId uit get_food_day of get_weekend. Alleen doen als de gebruiker erom vraagt.",
     inputSchema: {
       type: "object",
       properties: { entryId: { type: "string" } },
@@ -174,9 +248,9 @@ function str(x: unknown, field: string): string {
   return x.trim();
 }
 
-function dateArg(x: unknown): string {
-  const d = str(x, "date");
-  if (!DATE_RE.test(d) || Number.isNaN(Date.parse(d))) throw new InputError(`"date" moet JJJJ-MM-DD zijn.`);
+function dateArg(x: unknown, field = "date"): string {
+  const d = str(x, field);
+  if (!DATE_RE.test(d) || Number.isNaN(Date.parse(d))) throw new InputError(`"${field}" moet JJJJ-MM-DD zijn.`);
   return d;
 }
 
@@ -220,13 +294,34 @@ function addArgs(a: Record<string, unknown>) {
       saveAsProduct: raw.saveAsProduct === true && per100g !== undefined,
     };
   });
-  return { date, moment: moment as (typeof MOMENT_KEYS)[number], items };
+  return { date, moment: moment as (typeof MOMENT_KEYS)[number], isWeekendEstimate: weekendArg(a.isWeekendEstimate, date), items };
+}
+
+/** isWeekendEstimate as given, checked against the day it is for. */
+function weekendArg(x: unknown, date?: string): boolean | undefined {
+  if (x === undefined || x === null) return undefined;
+  if (typeof x !== "boolean") throw new InputError(`"isWeekendEstimate" moet true of false zijn.`);
+  if (x && date && !isWeekendDay(date))
+    throw new InputError(`isWeekendEstimate kan alleen op een zaterdag of zondag; ${date} is een doordeweekse dag.`);
+  return x;
 }
 
 async function callTool(ctx: ActionCtx, userId: Id<"users">, name: string, args: Record<string, unknown>) {
   switch (name) {
-    case "get_food_day":
-      return ctx.runQuery(internal.connector.toolGetDay, { userId, date: dateArg(args.date) });
+    case "get_food_day": {
+      const date = dateArg(args.date);
+      return ctx.runQuery(internal.connector.toolGetDay, {
+        userId,
+        date,
+        isWeekendEstimate: weekendArg(args.isWeekendEstimate, date),
+      });
+    }
+    case "get_weekend": {
+      const saturday = dateArg(args.saturday, "saturday");
+      if (!isWeekendDay(saturday))
+        throw new InputError(`"saturday" moet een zaterdag zijn (of een zondag); ${saturday} is een doordeweekse dag.`);
+      return ctx.runQuery(internal.connector.toolGetWeekend, { userId, saturday });
+    }
     case "search_products": {
       const query = str(args.query, "query");
       if (query.length < 2) throw new InputError(`"query" moet minstens 2 tekens hebben.`);
@@ -249,6 +344,7 @@ async function callTool(ctx: ActionCtx, userId: Id<"users">, name: string, args:
         group: group as (typeof FOOD_GROUP_KEYS)[number] | undefined,
         isRedMeat: typeof args.isRedMeat === "boolean" ? args.isRedMeat : undefined,
         estimated: typeof args.estimated === "boolean" ? args.estimated : undefined,
+        isWeekendEstimate: weekendArg(args.isWeekendEstimate),
         per100g: nutrientsArg(args.per100g, "per100g"),
         totals: nutrientsArg(args.totals, "totals"),
       });
@@ -258,6 +354,36 @@ async function callTool(ctx: ActionCtx, userId: Id<"users">, name: string, args:
     default:
       throw new InputError(`Onbekende tool "${name}".`);
   }
+}
+
+// ----------------------------------------------------------------- photos
+
+/** Base64 of a file, in chunks so a large photo doesn't overflow the stack. */
+function base64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+/** The photos of one entry as MCP content: a line of text about the entry,
+ * then each photo as an image Claude can look at. */
+async function entryPhotos(ctx: ActionCtx, userId: Id<"users">, entryId: string) {
+  const { photoIds, ...info } = await ctx.runQuery(internal.connector.toolEntryPhotos, { userId, entryId });
+  const images: { type: "image"; data: string; mimeType: string }[] = [];
+  for (const id of photoIds) {
+    const blob = await ctx.storage.get(id);
+    if (!blob) continue;
+    images.push({ type: "image", data: base64(new Uint8Array(await blob.arrayBuffer())), mimeType: "image/jpeg" });
+  }
+  const out = {
+    ...info,
+    photoCount: images.length,
+    note:
+      images.length > 0
+        ? "De foto's staan hieronder, in de volgorde waarin de gebruiker ze toevoegde."
+        : "Bij deze regel staan geen foto's.",
+  };
+  return { content: [{ type: "text" as const, text: JSON.stringify(out) }, ...images], structuredContent: out };
 }
 
 // --------------------------------------------------------------- JSON-RPC
@@ -298,6 +424,10 @@ async function handle(ctx: ActionCtx, userId: Id<"users">, req: RpcRequest) {
       const name = typeof params.name === "string" ? params.name : "";
       const args = isObj(params.arguments) ? params.arguments : {};
       try {
+        if (name === "get_entry_photos") {
+          const photos = await entryPhotos(ctx, userId, str(args.entryId, "entryId"));
+          return { jsonrpc: "2.0", id, result: { ...photos, isError: false } };
+        }
         const out = await callTool(ctx, userId, name, args);
         return {
           jsonrpc: "2.0",

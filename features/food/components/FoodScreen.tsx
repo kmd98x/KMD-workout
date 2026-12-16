@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Segmented } from "@/shared/ui/Segmented";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { todayDayKey } from "../lib/days";
+import { saturdayOf } from "../lib/weekend";
 import { ClaudeConnectSheet } from "./ClaudeConnectSheet";
 import { DiarySearchSheet } from "./DiarySearchSheet";
 import { DiaryTab } from "./DiaryTab";
@@ -12,31 +13,40 @@ import { GroupsTab } from "./GroupsTab";
 import { OverviewTab } from "./OverviewTab";
 import { ProductsTab } from "./ProductsTab";
 import { RecipesTab } from "./RecipesTab";
+import { WeekendTab } from "./WeekendTab";
 import { AppHeader } from "@/shared/ui/AppHeader";
 
-type Tab = "diary" | "overview" | "groups" | "recipes" | "products";
+type Tab = "diary" | "overview" | "groups" | "recipes" | "products" | "weekend";
 const TABS: { id: Tab; label: string }[] = [
   { id: "diary", label: "Dagboek" },
   { id: "overview", label: "Overzicht" },
   { id: "groups", label: "Diëtist" },
   { id: "recipes", label: "Recepten" },
   { id: "products", label: "Producten" },
+  { id: "weekend", label: "Weekend" },
 ];
 
 /** The Food section. One selected day is shared by the Diary, Overview and
- * Groups tabs so switching tabs never loses your place. */
+ * Groups tabs so switching tabs never loses your place; the Weekend tab
+ * (the estimated, unweighed days) keeps its own weekend. */
 export function FoodScreen() {
   const [tab, setTab] = useState<Tab>("diary");
   const [day, setDay] = useState(todayDayKey);
+  const [saturday, setSaturday] = useState(() => saturdayOf(todayDayKey()));
   const { push } = useSheet();
 
   function openSearch() {
     push(
       "food-search",
       <DiarySearchSheet
-        onOpenDay={(d) => {
-          setDay(d);
-          setTab("diary");
+        onOpenDay={(d, weekend) => {
+          if (weekend) {
+            setSaturday(saturdayOf(d));
+            setTab("weekend");
+          } else {
+            setDay(d);
+            setTab("diary");
+          }
         }}
       />
     );
@@ -68,6 +78,7 @@ export function FoodScreen() {
       </div>
 
       {tab === "diary" && <DiaryTab day={day} onDayChange={setDay} />}
+      {tab === "weekend" && <WeekendTab saturday={saturday} onSaturdayChange={setSaturday} />}
       {tab === "overview" && <OverviewTab day={day} onDayChange={setDay} />}
       {tab === "groups" && <GroupsTab day={day} onDayChange={setDay} />}
       {tab === "recipes" && <RecipesTab day={day} />}
