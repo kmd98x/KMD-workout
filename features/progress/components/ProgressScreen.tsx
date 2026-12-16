@@ -20,17 +20,19 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const DAYS = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 const MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 
-type Tab = "overview" | "strength" | "muscles";
+type Tab = "history" | "overview" | "strength" | "muscles";
+// "Historie" first: Martina wants to see her trainings first.
 const TABS: { id: Tab; label: string }[] = [
+  { id: "history", label: "Historie" },
   { id: "overview", label: "Overzicht" },
   { id: "strength", label: "Kracht" },
   { id: "muscles", label: "Spiergroepen" },
 ];
 
-/** "Prestaties": how training is going — this week at a glance, strength
- * over time, and sets per muscle group. */
+/** "Prestaties": the trainings done (first), this week at a glance,
+ * strength over time, and sets per muscle group. */
 export function ProgressScreen() {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("history");
   const [weekOffset, setWeekOffset] = useState(0);
   const weekStartTs = startOfWeek().getTime() + weekOffset * WEEK_MS;
 
@@ -41,6 +43,7 @@ export function ProgressScreen() {
         <Segmented label="Prestaties" options={TABS} value={tab} onChange={setTab} />
       </div>
 
+      {tab === "history" && <SessionHistoryList />}
       {tab === "overview" && <Overview />}
       {tab === "strength" && (
         // Phone: one column. Wider screen: the two charts side by side on top,
@@ -93,7 +96,9 @@ function Overview() {
           <StatTile value={totalSessions} label="trainingen in totaal" />
           <StatTile value={highlights?.records} label="nieuwe records deze week" accent />
         </div>
+      </div>
 
+      <div>
         <div className="mb-4 overflow-hidden rounded-card bg-surface">
           <div className="px-6 pt-6 pb-5">
             <div className="text-[17px] font-medium tracking-tight">Sterker dan de vorige keer</div>
@@ -144,11 +149,6 @@ function Overview() {
             })
           )}
         </div>
-      </div>
-
-      <div>
-        <h2 className="mt-16 mb-4 text-[19px] font-medium tracking-tight text-ink md:mt-0">Recente trainingen</h2>
-        <SessionHistoryList />
       </div>
     </div>
   );
