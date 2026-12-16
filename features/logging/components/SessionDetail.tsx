@@ -7,7 +7,7 @@ import { api } from "@/convex/_generated/api";
 import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
 import { MusclePanel } from "@/features/exercises/components/MusclePanel";
 import { SessionEditorSheet } from "@/features/logging/editors/SessionEditorSheet";
-import { formatDuration, formatFullDate } from "@/shared/lib/date";
+import { formatDuration, formatLongDate, formatTimeRange } from "@/shared/lib/date";
 import { computeSessionVolume } from "@/shared/lib/volume";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { BackIcon, TrashIcon } from "@/shared/ui/icons";
@@ -85,7 +85,8 @@ export function SessionDetail({
         </div>
       </div>
       <div className="mb-5 text-[13px] text-muted-2">
-        {formatFullDate(session.ts)}
+        {formatLongDate(session.ts)}
+        {formatTimeRange(session.ts, session.durationSec) ? ` · ${formatTimeRange(session.ts, session.durationSec)}` : ""}
         {session.durationSec ? ` · ${formatDuration(session.durationSec)}` : ""}
         {volume > 0 ? ` · ${Math.round(volume * 10) / 10} kg volume` : ""}
       </div>
