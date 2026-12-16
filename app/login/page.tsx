@@ -1,4 +1,5 @@
 import { LoginForm } from "@/features/auth/components/LoginForm";
+import { Copyright } from "@/shared/ui/Copyright";
 
 export default function LoginPage() {
   return (
@@ -8,6 +9,7 @@ export default function LoginPage() {
       <div className="w-full max-w-85 rounded-card bg-surface px-5 pt-6 pb-5">
         <LoginForm />
       </div>
+      <Copyright className="mt-12" />
     </div>
   );
 }
