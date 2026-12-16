@@ -2,29 +2,30 @@
 
 @theme {
   /* Groen (Martina's palette, 16 dec: #10221F #1D4840 #39786B #79A99A
-     #B7D3C6 #E7F0E9). Dark stays dark: the darkest green is the page,
+     #B7D3C6 #E7F0E9), one step darker everywhere (Martina 12:57: "iets
+     donkerder voor alles"). Dark stays dark: the darkest green is the page,
      panels are a step lighter, the light mints are only for text and the
      accent. All solid colours live here, so a palette only needs this
      block (and themeColor in layout/manifest). */
-  --color-page: #10221f;
-  --color-bg: #0c1b18;
-  --color-surface: rgba(29, 72, 64, 0.55);
-  --color-surface-2: rgba(57, 120, 107, 0.22);
-  --color-line: rgba(183, 211, 198, 0.12);
+  --color-page: #0a1714;
+  --color-bg: #07120f;
+  --color-surface: rgba(29, 72, 64, 0.42);
+  --color-surface-2: rgba(57, 120, 107, 0.18);
+  --color-line: rgba(183, 211, 198, 0.1);
   /* Solid versions for things that float or overlap (never see-through).
      tile = a panel on the page. */
-  --color-tile: #173731;
-  --color-float: #1d4840;
-  --color-dialog: #1a403a;
-  --color-dialog-2: #245449;
-  --color-info: #1d4840;
-  --color-chip: rgba(12, 27, 24, 0.88);
-  --color-blue: #b7d3c6;
-  --color-blue-dim: rgba(183, 211, 198, 0.14);
-  --color-green: #b7d3c6;
+  --color-tile: #122c26;
+  --color-float: #173b34;
+  --color-dialog: #15352f;
+  --color-dialog-2: #1d463e;
+  --color-info: #173b34;
+  --color-chip: rgba(7, 18, 15, 0.88);
+  --color-blue: #a3c4b6;
+  --color-blue-dim: rgba(163, 196, 182, 0.14);
+  --color-green: #a3c4b6;
   --color-danger: #e8a08c;
   --color-orange: #e2b48f;
-  --color-gold: #b7d3c6;
+  --color-gold: #a3c4b6;
   /* Champagne gold, only for records (trophy, the record set, the notice). */
   --color-champagne: #e2c48e;
   --color-champagne-dim: rgba(214, 182, 126, 0.15);
@@ -33,18 +34,18 @@
   --color-fit-mid: #d8c07e;
   --color-fit-low: #d99a73;
   --color-fit-none: rgba(183, 211, 198, 0.25);
-  --color-beige: #b7d3c6;
+  --color-beige: #a3c4b6;
   /* Text on the accent colour. */
-  --color-wine: #10221f;
-  --color-nav: #16302b;
-  --color-nav-ink: #9dbdb1;
-  --color-ink: #e7f0e9;
-  --color-muted: #b0c9be;
-  --color-muted-2: #86aa9d;
-  --color-thumb: #b0c9be;
+  --color-wine: #0a1714;
+  --color-nav: #10251f;
+  --color-nav-ink: #8fb0a4;
+  --color-ink: #e1ece5;
+  --color-muted: #a8c0b5;
+  --color-muted-2: #7e9f93;
+  --color-thumb: #a8c0b5;
   /* Worked muscles on the body figures, and the two glow colours in the
      exercise animations (legend). */
-  --color-muscle: #b7d3c6;
+  --color-muscle: #a3c4b6;
   --color-anim-m1: #ff7a45;
   --color-anim-m2: #d9906f;
   --radius-card: 6px;
@@ -69,6 +70,33 @@ body {
 
 body {
   color: var(--color-ink);
+}
+
+/* A very slight glass look on buttons (Martina 16 dec: "heeel klein beetje
+   glass effect"): a thin light edge on top and a faint inner rim, a hint of
+   depth below. No gradient (she doesn't want those). */
+:is(button, a):is(.bg-beige, .bg-blue),
+nav span.bg-beige {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -2px 5px rgba(7, 18, 15, 0.14),
+    0 8px 20px -10px rgba(0, 0, 0, 0.65);
+}
+nav span.bg-beige {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -3px 8px rgba(7, 18, 15, 0.16),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+/* Quieter buttons (e.g. "Eten toevoegen"): the same light edge, softer. */
+:is(button, a).bg-surface-2 {
+  box-shadow:
+    inset 0 1px 0 rgba(225, 236, 229, 0.07),
+    inset 0 0 0 1px rgba(225, 236, 229, 0.03);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 /* "Nieuw record": slides in, stays a moment, fades out by itself. */
