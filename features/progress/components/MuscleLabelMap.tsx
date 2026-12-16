@@ -196,8 +196,8 @@ export function MuscleLabelMap() {
   const fill = (slug: string) => {
     const v = slugShare.get(slug) ?? 0;
     return v > 0
-      ? `rgba(230, 214, 200, ${(0.14 + 0.5 * (v / maxShare)).toFixed(2)})`
-      : "rgba(230, 214, 200, 0.06)";
+      ? `color-mix(in srgb, var(--color-ink) ${Math.round(14 + 50 * (v / maxShare))}%, transparent)`
+      : "color-mix(in srgb, var(--color-ink) 6%, transparent)";
   };
 
   // Labels with at least 1 %, stacked per side so they never overlap.
@@ -311,7 +311,7 @@ export function MuscleLabelMap() {
             aria-hidden="true"
             clipPath={`url(#${clipId})`}
             fill="none"
-            stroke="rgba(230, 214, 200, 0.28)"
+            stroke="color-mix(in srgb, var(--color-ink) 28%, transparent)"
             strokeWidth={3}
           />
           {parts.filter((p) => p.slug !== "head").map((p) => {
@@ -325,7 +325,7 @@ export function MuscleLabelMap() {
                 aria-label={`${tap.label}: oefeningen bekijken`}
                 onClick={() => openMuscle(tap.label, tap.ids)}
                 onKeyDown={(e) => onKey(e, tap.label, tap.ids)}
-                className="cursor-pointer outline-none [&:focus-visible>path]:stroke-[#e6dad0] [&:focus-visible>path]:stroke-[4] [&:hover>path]:brightness-125"
+                className="cursor-pointer outline-none [&:focus-visible>path]:stroke-ink [&:focus-visible>path]:stroke-[4] [&:hover>path]:brightness-125"
               >
                 {p.d.map((d, j) => (
                   <path key={j} d={d} fill={fill(p.slug)} />
@@ -335,9 +335,9 @@ export function MuscleLabelMap() {
           })}
           <FigureHead
             side={side}
-            skin="rgba(230, 214, 200, 0.06)"
-            hair="rgba(230, 214, 200, 0.16)"
-            stroke="rgba(230, 214, 200, 0.28)"
+            skin="color-mix(in srgb, var(--color-ink) 6%, transparent)"
+            hair="color-mix(in srgb, var(--color-ink) 16%, transparent)"
+            stroke="color-mix(in srgb, var(--color-ink) 28%, transparent)"
             strokeWidth={3}
           />
         </svg>
@@ -346,8 +346,8 @@ export function MuscleLabelMap() {
             const ex = p.l.side === "L" ? p.w : BOX_W - p.w;
             return (
               <g key={p.l.label}>
-                <line x1={ex} y1={p.y} x2={p.ax} y2={p.ay} stroke="rgba(230, 214, 200, 0.5)" strokeWidth={1} />
-                <circle cx={p.ax} cy={p.ay} r={2.6} fill="#e6dad0" />
+                <line x1={ex} y1={p.y} x2={p.ax} y2={p.ay} stroke="color-mix(in srgb, var(--color-ink) 50%, transparent)" strokeWidth={1} />
+                <circle cx={p.ax} cy={p.ay} r={2.6} fill="var(--color-ink)" />
               </g>
             );
           })}
@@ -358,7 +358,7 @@ export function MuscleLabelMap() {
             key={p.l.label}
             onClick={() => openMuscle(p.l.label, p.l.ids)}
             aria-label={`${p.l.label}, ${p.pct}%: oefeningen bekijken`}
-            className="absolute flex items-center justify-center gap-1 rounded-[4px] bg-[rgba(30,8,19,0.86)] text-[12px] whitespace-nowrap text-ink backdrop-blur-sm"
+            className="absolute flex items-center justify-center gap-1 rounded-[4px] bg-chip text-[12px] whitespace-nowrap text-ink backdrop-blur-sm"
             style={{
               top: p.y - CHIP_H / 2,
               height: CHIP_H,

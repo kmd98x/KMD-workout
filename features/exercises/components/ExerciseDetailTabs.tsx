@@ -143,13 +143,13 @@ function MuscleCard({ name, customByName }: { name: string; customByName: Record
         <div className="min-w-0 flex-1 text-[13.5px] leading-normal">
           <div className="text-[13px] font-medium text-muted">Hoofdspier</div>
           {info.p.map((id) => (
-            <Legend key={id} color="#d9c5b2" label={muscleLabel(id)} />
+            <Legend key={id} color="var(--color-muscle)" label={muscleLabel(id)} />
           ))}
           {info.s.length > 0 && (
             <>
               <div className="mt-2.5 text-[13px] font-medium text-muted">Hulpspieren</div>
               {info.s.map((id) => (
-                <Legend key={id} color="rgba(217, 197, 178, 0.45)" label={muscleLabel(id)} />
+                <Legend key={id} color="color-mix(in srgb, var(--color-muscle) 45%, transparent)" label={muscleLabel(id)} />
               ))}
             </>
           )}

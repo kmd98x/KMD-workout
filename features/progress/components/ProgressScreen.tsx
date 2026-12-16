@@ -37,7 +37,7 @@ export function ProgressScreen() {
   const weekStartTs = startOfWeek().getTime() + weekOffset * WEEK_MS;
 
   return (
-    <div className="pt-2">
+    <div>
       <AppHeader title="Prestaties" />
       <div className="mb-9">
         <Segmented label="Prestaties" options={TABS} value={tab} onChange={setTab} />

@@ -1,18 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* Bordeaux: one flat dark-cherry background, translucent panels on top,
-     warm ivory text and one beige accent (buttons, active states). */
-  --color-bg: #1e0812;
-  --color-surface: rgba(230, 214, 200, 0.05);
-  --color-surface-2: rgba(230, 214, 200, 0.09);
-  --color-line: rgba(230, 214, 200, 0.13);
-  --color-blue: #d9c5b2;
-  --color-blue-dim: rgba(217, 197, 178, 0.14);
-  --color-green: #d9c5b2;
+  /* Logo-kleuren (Martina 16 dec 13:48, from the darker KMD logo): an
+     almost-black plum page (#11010C), panels a step lighter with a faint
+     champagne haze, champagne (#C9BCA9, the signature) as the accent,
+     taupe (#85766F, the silhouette) for quiet text. All solid colours
+     live here, so a palette only needs this block (and themeColor in
+     layout/manifest). */
+  --color-page: #11010c;
+  --color-bg: #0c0008;
+  --color-surface: rgba(201, 188, 169, 0.055);
+  --color-surface-2: rgba(201, 188, 169, 0.09);
+  --color-line: rgba(201, 188, 169, 0.12);
+  /* Solid versions for things that float or overlap (never see-through).
+     tile = a panel on the page. */
+  --color-tile: #1b0b15;
+  --color-float: #26121f;
+  --color-dialog: #22101c;
+  --color-dialog-2: #2f1828;
+  --color-info: #26121f;
+  --color-chip: rgba(12, 0, 8, 0.88);
+  --color-blue: #c9bca9;
+  --color-blue-dim: rgba(201, 188, 169, 0.14);
+  --color-green: #c9bca9;
   --color-danger: #e8a08c;
   --color-orange: #e2b48f;
-  --color-gold: #d9c5b2;
+  --color-gold: #c9bca9;
   /* Champagne gold, only for records (trophy, the record set, the notice). */
   --color-champagne: #e2c48e;
   --color-champagne-dim: rgba(214, 182, 126, 0.15);
@@ -20,14 +33,21 @@
   --color-fit-good: #a9bf98;
   --color-fit-mid: #d8c07e;
   --color-fit-low: #d99a73;
-  --color-fit-none: rgba(230, 214, 200, 0.3);
-  --color-beige: #d9c5b2;
-  --color-wine: #1e0710;
-  --color-nav: #2a1820;
-  --color-ink: #e6dad0;
-  --color-muted: #bcafad;
-  --color-muted-2: #a3918f;
-  --color-thumb: #bcafad;
+  --color-fit-none: rgba(201, 188, 169, 0.25);
+  --color-beige: #c9bca9;
+  /* Text on the accent colour. */
+  --color-wine: #11010c;
+  --color-nav: #180812;
+  --color-nav-ink: #9d8f8a;
+  --color-ink: #e8e0d6;
+  --color-muted: #b3a7a2;
+  --color-muted-2: #8c7e7a;
+  --color-thumb: #b3a7a2;
+  /* Worked muscles on the body figures, and the two glow colours in the
+     exercise animations (legend). */
+  --color-muscle: #c9bca9;
+  --color-anim-m1: #ff7a45;
+  --color-anim-m2: #d9906f;
   --radius-card: 6px;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -42,10 +62,10 @@ body {
   touch-action: manipulation;
 }
 
-/* Dark cherry (a step darker than #320D1E), flat and still. */
+/* The page colour, flat and still. */
 html,
 body {
-  background: #260a17;
+  background: var(--color-page);
 }
 
 body {
