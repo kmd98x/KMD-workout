@@ -106,7 +106,7 @@ export function BottomNav() {
 						<Link
 							key={href}
 							href={href}
-							className="absolute flex flex-col items-center justify-center gap-1.75 pb-2 text-[#a8968e] hover:text-ink"
+							className="absolute flex flex-col items-center justify-center gap-1.75 pb-2 text-nav-ink hover:text-ink"
 							style={{ left, width: colW, top: BAR_TOP, height: BOX_H - BAR_TOP }}
 						>
 							<Icon size={21} strokeWidth={1.4} />

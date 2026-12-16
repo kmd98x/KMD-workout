@@ -66,13 +66,13 @@ export function NutritionTable({
 }) {
   const hasTrailing = rows.some((r) => r.trailing);
   const spacer = !hasTrailing && alignWithActions;
-  const stickyCell = "sticky left-0 z-10 bg-[#301420] shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)] md:bg-transparent md:shadow-none";
+  const stickyCell = "sticky left-0 z-10 bg-tile shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)] md:bg-transparent md:shadow-none";
   const num = "px-1.5 text-right whitespace-nowrap md:px-2";
   // Headers may wrap ("Verzadigd / vet") on a phone; values never do.
   const head = "px-1.5 text-right md:px-2";
   // The actions (edit, delete) stay in view on a phone too, on the right.
   const stickyEnd =
-    "sticky right-0 z-10 w-18 bg-[#301420] shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.7)] md:static md:bg-transparent md:shadow-none";
+    "sticky right-0 z-10 w-18 bg-tile shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.7)] md:static md:bg-transparent md:shadow-none";
 
   const keyOpen = (r: NutritionTableRow) => (e: KeyboardEvent) => {
     if (r.onOpen && (e.key === "Enter" || e.key === " ")) {

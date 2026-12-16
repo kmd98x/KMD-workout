@@ -38,11 +38,11 @@ const SHAPES: Record<string, { front?: string[]; back?: string[] }> = {
   calves: { front: ["calves"], back: ["calves"] },
 };
 
-const BASE = "rgba(230, 214, 200, 0.07)";
-const PRIMARY = "#d9c5b2";
-const SECONDARY = "rgba(217, 197, 178, 0.45)";
-const LINE = "rgba(230, 214, 200, 0.28)";
-const HAIR = "rgba(230, 214, 200, 0.16)";
+const BASE = "color-mix(in srgb, var(--color-ink) 7%, transparent)";
+const PRIMARY = "var(--color-muscle)";
+const SECONDARY = "color-mix(in srgb, var(--color-muscle) 45%, transparent)";
+const LINE = "color-mix(in srgb, var(--color-ink) 28%, transparent)";
+const HAIR = "color-mix(in srgb, var(--color-ink) 16%, transparent)";
 
 /** Fill per shape (slug) for one side of the body. */
 function fills(props: BodyMapProps, side: "front" | "back"): Map<string, string> {
@@ -56,7 +56,7 @@ function fills(props: BodyMapProps, side: "front" | "back"): Map<string, string>
       for (const slug of SHAPES[id]?.[side] ?? []) level.set(slug, Math.max(level.get(slug) ?? 0, v));
     }
     for (const [slug, v] of level) {
-      if (v > 0) out.set(slug, `rgba(217,197,178,${(0.25 + 0.75 * Math.min(1, v)).toFixed(2)})`);
+      if (v > 0) out.set(slug, `color-mix(in srgb, var(--color-muscle) ${Math.round(25 + 75 * Math.min(1, v))}%, transparent)`);
     }
   }
   return out;
