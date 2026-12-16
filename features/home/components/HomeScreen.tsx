@@ -365,7 +365,6 @@ export function HomeScreen() {
           </Link>
         )}
       </div>
-
     </div>
   );
 }
