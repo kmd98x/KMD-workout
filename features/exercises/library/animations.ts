@@ -10,8 +10,9 @@ import { ANIMATION_NAMES } from "./animationData";
 
 /** Bump when the videos are rendered again, so phones don't keep showing old
  * posters (the service worker keeps images in its cache). "echt-1" = the
- * realistic 3D style on bordeaux of December 2026. */
-export const ANIM_VERSION = "echt-1";
+ * realistic 3D style on bordeaux of December 2026; "logo-1" = the same on
+ * the darker logo background #1b0b15 (16 Dec 2026). */
+export const ANIM_VERSION = "logo-1";
 
 /** URL of an animation file: the looping video or its poster (first frame). */
 export const animFile = (id: string, ext: "mp4" | "jpg") => `/exercise-anim/${id}.${ext}?v=${ANIM_VERSION}`;
