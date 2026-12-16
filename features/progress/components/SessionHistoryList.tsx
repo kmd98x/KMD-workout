@@ -5,9 +5,16 @@ import Link from "next/link";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { intensityLabel } from "@/features/logging/lib/intensity";
-import { formatDate, formatDuration, formatTimeRange } from "@/shared/lib/date";
-import { CardioIcon, StrengthIcon } from "@/shared/ui/icons";
+import { formatDuration, formatMonthTitle, formatTimeRange } from "@/shared/lib/date";
 
+const WEEKDAY = ["zo", "ma", "di", "wo", "do", "vr", "za"];
+
+/**
+ * "Recente trainingen": per month a quiet card, and per training the day
+ * of the month large on the left, then the name, when (from–to and how
+ * long) and what was done. Lots of air on purpose (Martina: luxe is
+ * belangrijk).
+ */
 export function SessionHistoryList() {
   const { results, status, loadMore } = usePaginatedQuery(
     api.logging.listRecentSessions,
@@ -27,76 +34,90 @@ export function SessionHistoryList() {
     );
   }
 
+  // Newest first, grouped by month.
+  const months: { key: string; title: string; sessions: Doc<"sessions">[] }[] = [];
+  for (const s of results) {
+    const d = new Date(s.ts);
+    const key = `${d.getFullYear()}-${d.getMonth()}`;
+    const last = months[months.length - 1];
+    if (last?.key === key) last.sessions.push(s);
+    else months.push({ key, title: formatMonthTitle(s.ts), sessions: [s] });
+  }
+
   return (
-    <div className="overflow-hidden rounded-card bg-surface">
-      {results.map((s) => (
-        <SessionRow key={s._id} session={s} />
+    <div>
+      {months.map((m, i) => (
+        <section key={m.key} className={i > 0 ? "mt-10" : ""} aria-label={m.title}>
+          <h3 className="mb-3.5 px-1 text-[13px] text-muted">{m.title}</h3>
+          <div className="rounded-card bg-surface px-6">
+            {m.sessions.map((s, j) => (
+              <SessionRow key={s._id} session={s} first={j === 0} />
+            ))}
+          </div>
+        </section>
       ))}
       {status === "CanLoadMore" && (
         <button
           type="button"
           onClick={() => loadMore(20)}
-          className="w-full py-3.5 text-[14px] font-medium text-blue"
+          className="mt-6 w-full py-3 text-[14px] text-muted hover:text-ink"
         >
           Meer laden
         </button>
       )}
-      {status === "LoadingMore" && (
-        <div className="h-12 animate-pulse bg-surface-2" />
-      )}
+      {status === "LoadingMore" && <div className="mt-6 h-24 animate-pulse rounded-card bg-surface" />}
     </div>
   );
 }
 
-function SessionRow({ session }: { session: Doc<"sessions"> }) {
+function SessionRow({ session, first }: { session: Doc<"sessions">; first: boolean }) {
   const isStrength = session.type === "strength";
   const title = isStrength
     ? (session.routineName ?? "Training")
     : (session.cardioType ?? "Cardio");
+  const d = new Date(session.ts);
 
-  // When it was: the day and from–to time ("Gisteren · 18:05–19:17").
-  const when = [formatDate(session.ts), formatTimeRange(session.ts, session.durationSec)].filter(Boolean).join(" · ");
+  const durationSec = session.durationSec || (session.duration ? session.duration * 60 : 0);
+  const when = [formatTimeRange(session.ts, durationSec), durationSec ? formatDuration(durationSec) : ""].filter(
+    Boolean,
+  );
 
-  let desc: string;
+  let what: string[];
   if (isStrength) {
     const exercises = session.exercises ?? [];
-    const setCount = exercises.reduce(
-      (sum, ex) => sum + ex.sets.filter((s) => !s.warmup).length,
-      0
-    );
-    desc = [
-      session.durationSec ? formatDuration(session.durationSec) : null,
+    const setCount = exercises.reduce((sum, ex) => sum + ex.sets.filter((s) => !s.warmup).length, 0);
+    what = [
       `${exercises.length} ${exercises.length === 1 ? "oefening" : "oefeningen"}`,
       `${setCount} ${setCount === 1 ? "set" : "sets"}`,
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    ];
   } else {
-    desc = `${session.duration} min · ${intensityLabel(session.intensity, true)}`;
+    what = [intensityLabel(session.intensity, true)];
   }
 
   return (
     <Link
       href={`/sessions/${session._id}`}
-      className="flex items-center gap-3.5 border-b border-line/70 px-5 py-3.5 last:border-b-0"
+      className={`flex items-start gap-6 py-6 ${first ? "" : "border-t border-line/60"}`}
     >
-      <div
-        className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full ${
-          isStrength ? "bg-blue-dim text-blue" : "bg-orange/[0.15] text-orange"
-        }`}
-      >
-        <span className="h-5 w-5 [&_svg]:h-5 [&_svg]:w-5">
-          {isStrength ? <StrengthIcon /> : <CardioIcon />}
-        </span>
+      <div className="w-8 shrink-0 text-center">
+        <div className="text-[24px] leading-none font-light text-ink tabular-nums">{d.getDate()}</div>
+        <div className="mt-1.5 text-[11.5px] text-muted-2">{WEEKDAY[d.getDay()]}</div>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <div className="min-w-0 truncate text-[14.5px] font-semibold text-ink">{title}</div>
-          <div className="shrink-0 text-[12px] text-muted tabular-nums">{when}</div>
-        </div>
-        <div className="truncate text-[12px] text-muted-2">{desc}</div>
+        <div className="truncate text-[16px] leading-tight font-medium tracking-tight text-ink">{title}</div>
+        {when.length > 0 && <div className="mt-2 text-[13px] text-muted tabular-nums">{dotted(when)}</div>}
+        <div className="mt-1 text-[12.5px] text-muted-2">{dotted(what)}</div>
       </div>
-      <span className="text-lg text-muted-2">&rsaquo;</span>
     </Link>
   );
+}
+
+/** Parts with a quiet, roomy dot between them. */
+function dotted(parts: string[]) {
+  return parts.map((p, i) => (
+    <span key={i}>
+      {i > 0 && <span className="mx-2 text-muted-2/70">·</span>}
+      {p}
+    </span>
+  ));
 }
