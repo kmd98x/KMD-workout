@@ -43,7 +43,7 @@ export function FoodScreen() {
   }
 
   return (
-    <div className="pt-2">
+    <div>
       <AppHeader title="Voeding">
         <button
           type="button"
