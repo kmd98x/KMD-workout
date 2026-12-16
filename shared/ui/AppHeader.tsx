@@ -27,7 +27,7 @@ export function AppHeader({ title, children }: { title?: string; children?: Reac
           onClick={() => push("account", <AccountSheet />)}
           aria-label="Account: wachtwoord wijzigen of uitloggen"
           title="Account"
-          className="-mr-2 flex h-11 w-11 items-center justify-center text-muted hover:text-ink"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-muted hover:text-ink"
         >
           <UserRound className="h-5 w-5" strokeWidth={1.8} />
         </button>
