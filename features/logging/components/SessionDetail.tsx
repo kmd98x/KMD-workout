@@ -4,7 +4,6 @@ import { useMutation, usePreloadedQuery, useQuery, type Preloaded } from "convex
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
-import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
 import { MusclePanel } from "@/features/exercises/components/MusclePanel";
 import { SessionEditorSheet } from "@/features/logging/editors/SessionEditorSheet";
 import { formatDuration, formatLongDate, formatTimeRange } from "@/shared/lib/date";
@@ -92,15 +91,15 @@ export function SessionDetail({
       </div>
 
       {session.type === "strength" ? (
-        (session.exercises ?? []).map((ex, i) => (
+        (session.exercises ?? []).map((ex, i, all) => (
           <div key={i} className="mb-6">
             <button
               type="button"
               onClick={() => router.push(`/exercises/${encodeURIComponent(ex.name)}`)}
               className="mb-2 flex items-center gap-3"
             >
-              <ExerciseThumb name={ex.name} />
-              <span className="text-[15.5px] font-semibold tracking-tight">
+              <ExerciseNumber number={exerciseNumber(all, i)} />
+              <span className="text-left text-[15.5px] font-semibold tracking-tight">
                 {ex.name}
               </span>
             </button>
@@ -119,7 +118,6 @@ export function SessionDetail({
             }
             className="mb-2 flex items-center gap-3"
           >
-            <ExerciseThumb name={session.cardioType ?? ""} />
             <span className="text-[15.5px] font-semibold tracking-tight">
               {session.cardioType}
             </span>
@@ -166,5 +164,28 @@ export function SessionDetail({
         }}
       />
     </div>
+  );
+}
+
+/** Which exercise this is, counting only real exercises: one with only
+ * warm-up sets (the first few stretches, say) gets no number, so "1" is
+ * the first exercise with a working set. Squats with warm-up sets and
+ * working sets do count. Null for a warm-up-only exercise. */
+function exerciseNumber(exercises: { sets: { warmup?: boolean }[] }[], index: number): number | null {
+  const isReal = (ex: { sets: { warmup?: boolean }[] }) => ex.sets.some((set) => !set.warmup);
+  if (!isReal(exercises[index])) return null;
+  return exercises.slice(0, index + 1).filter(isReal).length;
+}
+
+/** The number in a small square in front of the exercise name ("W" for a
+ * warm-up-only exercise, in the warm-up colour of the set rows). */
+function ExerciseNumber({ number }: { number: number | null }) {
+  return (
+    <span
+      aria-label={number === null ? "Warming-up" : `Oefening ${number}`}
+      className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-[6px] bg-surface-2 text-[15px] tabular-nums"
+    >
+      {number === null ? <span className="font-semibold text-orange opacity-70">W</span> : <span className="font-medium text-ink">{number}</span>}
+    </span>
   );
 }
