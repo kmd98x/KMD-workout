@@ -4,23 +4,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Martina's own line icons (16 dec), cut out of her pictures as a mask, so
-// they take the colour of the text around them.
+// Martina's own line icons (16 dec 13:15), cut out of her pictures as a
+// mask, so they take the colour of the text around them. The kettlebell
+// with dumbbell is wide and low, so its box is a bit wider (same height,
+// so the labels stay on one line) to look as large as the others.
 const TABS = [
-	{ href: "/food", label: "Voeding", icon: "/icons/nav-voeding.png" },
-	{ href: "/training", label: "Training", icon: "/icons/nav-training.png" },
-	{ href: "/progress", label: "Prestaties", icon: "/icons/nav-prestaties.png" },
-	{ href: "/stats", label: "Lichaam", icon: "/icons/nav-lichaam.png" },
+	{ href: "/food", label: "Voeding", icon: "/icons/nav-voeding.png", scale: 1 },
+	{ href: "/training", label: "Training", icon: "/icons/nav-training.png", scale: 1.15 },
+	{ href: "/progress", label: "Prestaties", icon: "/icons/nav-prestaties.png", scale: 1 },
+	{ href: "/stats", label: "Lichaam", icon: "/icons/nav-lichaam.png", scale: 1 },
 ] as const;
 
 /** One of the icons above in the current text colour. */
-function NavIcon({ src, size }: { src: string; size: number }) {
+function NavIcon({ src, size, scale }: { src: string; size: number; scale: number }) {
 	const mask = `url(${src}) center / contain no-repeat`;
 	return (
 		<span
 			aria-hidden
 			className="block shrink-0 bg-current"
-			style={{ width: size, height: size, mask, WebkitMask: mask }}
+			style={{ width: Math.round(size * scale), height: size, mask, WebkitMask: mask }}
 		/>
 	);
 }
@@ -99,7 +101,7 @@ export function BottomNav() {
 					className="absolute inset-x-0 bottom-0 bg-nav"
 					style={{ top: BOX_H - 1 }}
 				/>
-				{TABS.map(({ href, label, icon }, i) => {
+				{TABS.map(({ href, label, icon, scale }, i) => {
 					const active = i === activeIndex;
 					const left = PAD + i * colW;
 					return active ? (
@@ -111,7 +113,7 @@ export function BottomNav() {
 							style={{ left, width: colW, top: 0, height: BOX_H }}
 						>
 							<span className="flex h-15 w-15 items-center justify-center rounded-full bg-beige text-wine shadow-[0_10px_24px_rgba(0,0,0,0.5)]">
-								<NavIcon src={icon} size={32} />
+								<NavIcon src={icon} size={32} scale={scale} />
 							</span>
 							<span className="mt-3.5 text-[11.5px] leading-none font-semibold">{label}</span>
 						</Link>
@@ -122,7 +124,7 @@ export function BottomNav() {
 							className="absolute flex flex-col items-center justify-center gap-1.75 pb-2 text-[#a8968e] hover:text-ink"
 							style={{ left, width: colW, top: BAR_TOP, height: BOX_H - BAR_TOP }}
 						>
-							<NavIcon src={icon} size={27} />
+							<NavIcon src={icon} size={27} scale={scale} />
 							<span className="text-[11px] leading-none font-medium">{label}</span>
 						</Link>
 					);
