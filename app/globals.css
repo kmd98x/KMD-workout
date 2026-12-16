@@ -1,30 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  /* Groen (Martina's palette, 16 dec: #10221F #1D4840 #39786B #79A99A
-     #B7D3C6 #E7F0E9). Dark stays dark: the darkest green is the page,
-     panels are a step lighter, the light mints are only for text and the
-     accent. All solid colours live here, so a palette only needs this
-     block (and themeColor in layout/manifest). */
-  --color-page: #10221f;
-  --color-bg: #0c1b18;
-  --color-surface: rgba(29, 72, 64, 0.55);
-  --color-surface-2: rgba(57, 120, 107, 0.22);
-  --color-line: rgba(183, 211, 198, 0.12);
+  /* Logo-kleuren (Martina 16 dec 13:48, from the darker KMD logo): an
+     almost-black plum page (#11010C), panels a step lighter with a faint
+     champagne haze, champagne (#C9BCA9, the signature) as the accent,
+     taupe (#85766F, the silhouette) for quiet text. All solid colours
+     live here, so a palette only needs this block (and themeColor in
+     layout/manifest). */
+  --color-page: #11010c;
+  --color-bg: #0c0008;
+  --color-surface: rgba(201, 188, 169, 0.055);
+  --color-surface-2: rgba(201, 188, 169, 0.09);
+  --color-line: rgba(201, 188, 169, 0.12);
   /* Solid versions for things that float or overlap (never see-through).
      tile = a panel on the page. */
-  --color-tile: #173731;
-  --color-float: #1d4840;
-  --color-dialog: #1a403a;
-  --color-dialog-2: #245449;
-  --color-info: #1d4840;
-  --color-chip: rgba(12, 27, 24, 0.88);
-  --color-blue: #b7d3c6;
-  --color-blue-dim: rgba(183, 211, 198, 0.14);
-  --color-green: #b7d3c6;
+  --color-tile: #1b0b15;
+  --color-float: #26121f;
+  --color-dialog: #22101c;
+  --color-dialog-2: #2f1828;
+  --color-info: #26121f;
+  --color-chip: rgba(12, 0, 8, 0.88);
+  --color-blue: #c9bca9;
+  --color-blue-dim: rgba(201, 188, 169, 0.14);
+  --color-green: #c9bca9;
   --color-danger: #e8a08c;
   --color-orange: #e2b48f;
-  --color-gold: #b7d3c6;
+  --color-gold: #c9bca9;
   /* Champagne gold, only for records (trophy, the record set, the notice). */
   --color-champagne: #e2c48e;
   --color-champagne-dim: rgba(214, 182, 126, 0.15);
@@ -32,19 +33,19 @@
   --color-fit-good: #a9bf98;
   --color-fit-mid: #d8c07e;
   --color-fit-low: #d99a73;
-  --color-fit-none: rgba(183, 211, 198, 0.25);
-  --color-beige: #b7d3c6;
+  --color-fit-none: rgba(201, 188, 169, 0.25);
+  --color-beige: #c9bca9;
   /* Text on the accent colour. */
-  --color-wine: #10221f;
-  --color-nav: #16302b;
-  --color-nav-ink: #9dbdb1;
-  --color-ink: #e7f0e9;
-  --color-muted: #b0c9be;
-  --color-muted-2: #86aa9d;
-  --color-thumb: #b0c9be;
+  --color-wine: #11010c;
+  --color-nav: #180812;
+  --color-nav-ink: #9d8f8a;
+  --color-ink: #e8e0d6;
+  --color-muted: #b3a7a2;
+  --color-muted-2: #8c7e7a;
+  --color-thumb: #b3a7a2;
   /* Worked muscles on the body figures, and the two glow colours in the
      exercise animations (legend). */
-  --color-muscle: #b7d3c6;
+  --color-muscle: #c9bca9;
   --color-anim-m1: #ff7a45;
   --color-anim-m2: #d9906f;
   --radius-card: 6px;
