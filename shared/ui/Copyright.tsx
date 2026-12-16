@@ -1,5 +1,5 @@
 /** "© Martina Doekharan": a quiet line that says whose app this is
- * (login page, the bottom of home, the account sheet), in Alegreya Sans
+ * (login page and the account sheet, next to logging out), in Alegreya Sans
  * SC, the small-caps letter Martina knew from the December 11 design. */
 export function Copyright({ className = "" }: { className?: string }) {
   return (
