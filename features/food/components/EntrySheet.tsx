@@ -34,10 +34,13 @@ export function EntrySheet({
   day,
   entry,
   initialMoment,
+  weekend = false,
 }: {
   day: string;
   entry?: Doc<"foodEntries">;
   initialMoment?: MomentKey;
+  /** Add as a weekend estimate (Weekend tab) instead of to the normal day. */
+  weekend?: boolean;
 }) {
   const { push, pop, replace } = useSheet();
   const products = useQuery(api.food.listProducts);
@@ -109,7 +112,15 @@ export function EntrySheet({
         });
       } else {
         if (!product) throw new Error("Kies eerst een product.");
-        await addEntry({ date: day, moment, group, isRedMeat, productId: product._id, grams: amount });
+        await addEntry({
+          date: day,
+          moment,
+          group,
+          isRedMeat,
+          productId: product._id,
+          grams: amount,
+          isWeekendEstimate: weekend || undefined,
+        });
       }
       pop();
     } catch {
@@ -123,6 +134,7 @@ export function EntrySheet({
       <SheetHeader title={entry ? "Eten bewerken" : "Eten toevoegen"} onClose={pop} />
       <p className="mb-4 text-center text-[12.5px] text-muted-2">
         {formatDay(entry?.date ?? day)}
+        {weekend || entry?.isWeekendEstimate ? " · weekendschatting" : ""}
       </p>
 
       <div className={labelClass}>Moment</div>
@@ -148,7 +160,7 @@ export function EntrySheet({
       {!entry && !picked && (
         <button
           type="button"
-          onClick={() => replace("food-quick", <QuickEntrySheet day={day} initialMoment={moment} />)}
+          onClick={() => replace("food-quick", <QuickEntrySheet day={day} initialMoment={moment} weekend={weekend} />)}
           className="-mt-2.5 mb-4 px-0.5 text-[13px] font-medium text-blue"
         >
           Staat het niet in je lijst? Vul het zelf in
@@ -207,7 +219,7 @@ export function EntrySheet({
         disabled={saving}
         className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg disabled:opacity-50"
       >
-        {saving ? "Opslaan…" : entry ? "Wijzigingen opslaan" : "Toevoegen aan dagboek"}
+        {saving ? "Opslaan…" : entry ? "Wijzigingen opslaan" : weekend ? "Toevoegen aan weekend" : "Toevoegen aan dagboek"}
       </button>
 
       {entry && (

@@ -6,8 +6,9 @@ import {
   scaleNutrients,
   type Nutrients,
 } from "../features/food/lib/food";
+import { isWeekendDay, weekendDays } from "../features/food/lib/weekend";
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type MutationCtx } from "./_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { foodGroup, foodMoment, nutrientFields } from "./lib/foodValidators";
 import { requireUserId } from "./lib/auth";
 
@@ -34,6 +35,29 @@ function cleanNutrients(n: Nutrients): Nutrients {
 
 function checkDate(date: string) {
   if (!DATE_RE.test(date)) throw new Error("Invalid date.");
+}
+
+/** `true` for a new weekend estimate (only allowed on a Saturday or Sunday),
+ * otherwise undefined so the field isn't stored at all. */
+function weekendFlag(want: boolean | undefined, date: string): true | undefined {
+  if (!want) return undefined;
+  if (!isWeekendDay(date)) throw new Error("A weekend estimate must be on a Saturday or Sunday.");
+  return true;
+}
+
+/** An edited entry stays a weekend estimate as long as it stays in a
+ * weekend; moved to a weekday it becomes a normal diary entry. */
+function keepWeekendFlag(entry: Doc<"foodEntries">, date: string): true | undefined {
+  return entry.isWeekendEstimate && isWeekendDay(date) ? true : undefined;
+}
+
+/** Does this user count weekend estimates in the overviews? Off by default. */
+async function weekendInOverview(ctx: QueryCtx, userId: Id<"users">): Promise<boolean> {
+  const row = await ctx.db
+    .query("foodSettings")
+    .withIndex("by_user", (q) => q.eq("userId", userId))
+    .unique();
+  return row?.weekendInOverview === true;
 }
 
 async function ownProduct(ctx: MutationCtx, userId: Id<"users">, id: Id<"foodProducts">) {
@@ -168,15 +192,37 @@ export const deleteProduct = mutation({
 
 // ------------------------------------------------------------------ diary
 
+/** One day of the diary, without the weekend estimates (those live in the
+ * Weekend tab, see getWeekend). With view "overview" (the day totals, home)
+ * the estimates are counted too if the user chose that. */
 export const getDay = query({
-  args: { date: v.string() },
-  handler: async (ctx, { date }) => {
+  args: { date: v.string(), view: v.optional(v.union(v.literal("diary"), v.literal("overview"))) },
+  handler: async (ctx, { date, view }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
-    return ctx.db
+    const entries = await ctx.db
       .query("foodEntries")
       .withIndex("by_user_date", (q) => q.eq("userId", userId).eq("date", date))
       .take(DAY_ENTRY_CAP);
+    if (view === "overview" && (await weekendInOverview(ctx, userId))) return entries;
+    return entries.filter((e) => !e.isWeekendEstimate);
+  },
+});
+
+/** The weekend estimates of one weekend: the Saturday given and the Sunday
+ * after it. */
+export const getWeekend = query({
+  args: { saturday: v.string() },
+  handler: async (ctx, { saturday }) => {
+    checkDate(saturday);
+    const [sat, sun] = weekendDays(saturday);
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return { saturday: sat, sunday: sun, entries: [] };
+    const entries = await ctx.db
+      .query("foodEntries")
+      .withIndex("by_user_date", (q) => q.eq("userId", userId).gte("date", sat).lte("date", sun))
+      .take(DAY_ENTRY_CAP * 2);
+    return { saturday: sat, sunday: sun, entries: entries.filter((e) => e.isWeekendEstimate) };
   },
 });
 
@@ -192,7 +238,9 @@ export const getGroupTotals = query({
       .query("foodEntries")
       .withIndex("by_user_date", (q) => q.eq("userId", userId).gte("date", from).lte("date", to))
       .take(DAY_ENTRY_CAP * 7);
+    const withWeekend = await weekendInOverview(ctx, userId);
     for (const e of entries) {
+      if (e.isWeekendEstimate && !withWeekend) continue;
       const day = (days[e.date] ??= { groups: {}, redMeat: 0 });
       if (e.group) day.groups[e.group] = (day.groups[e.group] ?? 0) + e.grams;
       if (e.isRedMeat) day.redMeat += e.grams;
@@ -211,8 +259,8 @@ const entryArgs = {
 };
 
 export const addEntry = mutation({
-  args: entryArgs,
-  handler: async (ctx, { date, moment, group, isRedMeat, productId, grams }) => {
+  args: { ...entryArgs, isWeekendEstimate: v.optional(v.boolean()) },
+  handler: async (ctx, { date, moment, group, isRedMeat, productId, grams, isWeekendEstimate }) => {
     const userId = await requireUserId(ctx);
     checkDate(date);
     if (!(grams > 0)) throw new Error("Enter an amount greater than 0.");
@@ -227,6 +275,7 @@ export const addEntry = mutation({
       productName: product.name,
       grams,
       ...scaleNutrients(nutrientsOf(product), grams),
+      isWeekendEstimate: weekendFlag(isWeekendEstimate, date),
       createdAt: Date.now(),
     });
   },
@@ -264,6 +313,7 @@ export const updateEntry = mutation({
       productName,
       grams,
       ...nutrients,
+      isWeekendEstimate: keepWeekendFlag(entry, date),
     });
   },
 });
@@ -313,10 +363,15 @@ function customEntryFields(a: {
 /** Something that isn't in the product list (e.g. a burger on the weekend):
  * name and amount, plus the values if they're known. */
 export const addCustomEntry = mutation({
-  args: customEntryArgs,
-  handler: async (ctx, args) => {
+  args: { ...customEntryArgs, isWeekendEstimate: v.optional(v.boolean()) },
+  handler: async (ctx, { isWeekendEstimate, ...args }) => {
     const userId = await requireUserId(ctx);
-    return ctx.db.insert("foodEntries", { userId, ...customEntryFields(args), createdAt: Date.now() });
+    return ctx.db.insert("foodEntries", {
+      userId,
+      ...customEntryFields(args),
+      isWeekendEstimate: weekendFlag(isWeekendEstimate, args.date),
+      createdAt: Date.now(),
+    });
   },
 });
 
@@ -331,6 +386,7 @@ export const updateCustomEntry = mutation({
     await ctx.db.replace(id, {
       userId,
       ...customEntryFields(args),
+      isWeekendEstimate: keepWeekendFlag(entry, args.date),
       legacyId: entry.legacyId,
       createdAt: entry.createdAt,
     });
@@ -373,6 +429,31 @@ export const setLimits = mutation({
       .unique();
     if (existing) await ctx.db.patch(existing._id, clean);
     else await ctx.db.insert("nutritionLimits", { userId, ...clean });
+  },
+});
+
+// --------------------------------------------------------------- settings
+
+export const getSettings = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    return { weekendInOverview: userId ? await weekendInOverview(ctx, userId) : false };
+  },
+});
+
+/** Count the weekend estimates in the day overview, the dietitian's day
+ * view and "Vandaag gegeten" on home, or keep them apart. */
+export const setWeekendInOverview = mutation({
+  args: { value: v.boolean() },
+  handler: async (ctx, { value }) => {
+    const userId = await requireUserId(ctx);
+    const existing = await ctx.db
+      .query("foodSettings")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .unique();
+    if (existing) await ctx.db.patch(existing._id, { weekendInOverview: value });
+    else await ctx.db.insert("foodSettings", { userId, weekendInOverview: value });
   },
 });
 
@@ -593,10 +674,17 @@ export const deleteRecipe = mutation({
  * recipe's own copy if the product was deleted. Unknown categories count
  * as "other" so they still show up for the dietitian. */
 export const addRecipeToDiary = mutation({
-  args: { id: v.id("recipes"), date: v.string(), moment: foodMoment, factor: v.number() },
-  handler: async (ctx, { id, date, moment, factor }) => {
+  args: {
+    id: v.id("recipes"),
+    date: v.string(),
+    moment: foodMoment,
+    factor: v.number(),
+    isWeekendEstimate: v.optional(v.boolean()),
+  },
+  handler: async (ctx, { id, date, moment, factor, isWeekendEstimate }) => {
     const userId = await requireUserId(ctx);
     checkDate(date);
+    const weekend = weekendFlag(isWeekendEstimate, date);
     if (!(factor > 0) || factor > 20) throw new Error("Invalid amount.");
     const recipe = await ownRecipe(ctx, userId, id);
     const now = Date.now();
@@ -617,6 +705,7 @@ export const addRecipeToDiary = mutation({
         productName: live?.name ?? it.productName,
         grams,
         ...scaleNutrients(nutrientsOf(live ?? it), grams),
+        isWeekendEstimate: weekend,
         createdAt: now + added,
       });
       added++;

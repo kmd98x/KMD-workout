@@ -51,8 +51,11 @@ export function QuickEntrySheet({
   initialName,
   initialGrams,
   entry,
+  weekend = false,
 }: {
   day: string;
+  /** Add as a weekend estimate (Weekend tab) instead of to the normal day. */
+  weekend?: boolean;
   initialMoment?: MomentKey;
   /** Prefill from the quick add form ("oliebol", "80"). */
   initialName?: string;
@@ -79,8 +82,9 @@ export function QuickEntrySheet({
   );
   const [group, setGroup] = useState<FoodGroupKey | null>(entry?.group ?? null);
   const [isRedMeat, setIsRedMeat] = useState(entry?.isRedMeat ?? false);
-  // Off unless ticked: Martina weighs what she eats.
-  const [estimated, setEstimated] = useState(entry?.estimated === true);
+  // Off unless ticked: Martina weighs what she eats. A new weekend estimate
+  // starts ticked, since those days aren't weighed.
+  const [estimated, setEstimated] = useState(entry ? entry.estimated === true : weekend);
   // A new entry starts on "per 100 g" (labels and websites list that); an
   // existing one already holds the values for what was eaten.
   const [basis, setBasis] = useState<Basis>(entry ? "total" : "per100");
@@ -130,7 +134,7 @@ export function QuickEntrySheet({
     };
     try {
       if (entry) await updateCustomEntry({ id: entry._id, ...args });
-      else await addCustomEntry(args);
+      else await addCustomEntry({ ...args, isWeekendEstimate: weekend || undefined });
       pop();
     } catch {
       setError(
@@ -148,6 +152,7 @@ export function QuickEntrySheet({
       />
       <p className="-mt-2 mb-4 text-center text-[12.5px] text-muted">
         {formatLongDay(entry?.date ?? day)}
+        {weekend || entry?.isWeekendEstimate ? " · weekendschatting" : ""}
       </p>
 
       <div className={labelClass}>Moment</div>
