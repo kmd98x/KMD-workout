@@ -36,7 +36,7 @@ export function BodyScreen() {
   const openNew = () => push("measure-new", <MeasurementSheet entries={entries ?? []} />);
 
   return (
-    <div className="pt-2">
+    <div>
       <AppHeader title="Lichaam">
         <button
           type="button"

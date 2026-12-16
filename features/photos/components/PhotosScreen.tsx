@@ -115,7 +115,7 @@ export function PhotosScreen() {
   const waiting = lockedUntil && lockedUntil > now ? lockedUntil : null;
 
   return (
-    <div className="pt-2">
+    <div>
       <AppHeader title="Voortgangsfoto's" />
       <Link
         href="/stats"
