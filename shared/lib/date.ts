@@ -99,6 +99,22 @@ export function formatFullDate(ts: number): string {
   return `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}, ${d.getHours()}:${pad(d.getMinutes())}`;
 }
 
+/** "di 15 dec 2026", without the time. */
+export function formatLongDate(ts: number): string {
+  const d = new Date(ts);
+  return `${DAY_NAMES[d.getDay()]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** When a training started and ended, "18:05–19:17" (only "18:05" without a
+ * duration). Empty for a session logged without a time (exactly midnight). */
+export function formatTimeRange(startTs: number, durationSec?: number): string {
+  const s = new Date(startTs);
+  if (s.getHours() === 0 && s.getMinutes() === 0) return "";
+  const clock = (d: Date) => `${d.getHours()}:${pad(d.getMinutes())}`;
+  if (!durationSec || durationSec < 60) return clock(s);
+  return `${clock(s)}–${clock(new Date(startTs + durationSec * 1000))}`;
+}
+
 /** "12 jul – 18 jul" for the Statistics tab's week nav (Monday–Sunday). */
 export function formatWeekRange(weekStartTs: number): string {
   const start = new Date(weekStartTs);
