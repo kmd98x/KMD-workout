@@ -1,17 +1,18 @@
 "use client";
 
-import { useAuthActions } from "@convex-dev/auth/react";
-import { LogOut } from "lucide-react";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AccountSheet } from "@/features/account/AccountSheet";
+import { useSheet } from "./SheetHost";
 
 /**
  * Top of every page: the KMD signature on the left (tap = home), the page's own buttons
- * and "log out" on the right. The page name is only there for screen
+ * and the account button (new password, log out) on the right. The page name is only there for screen
  * readers; the menu at the bottom already shows where you are.
  */
 export function AppHeader({ title, children }: { title?: string; children?: ReactNode }) {
-  const { signOut } = useAuthActions();
+  const { push } = useSheet();
   return (
     <header className="flex min-h-11 items-center justify-between gap-3 pt-5 pb-6">
       {title && <h1 className="sr-only">{title}</h1>}
@@ -23,12 +24,12 @@ export function AppHeader({ title, children }: { title?: string; children?: Reac
         {children}
         <button
           type="button"
-          onClick={() => void signOut()}
-          aria-label="Uitloggen"
-          title="Uitloggen"
+          onClick={() => push("account", <AccountSheet />)}
+          aria-label="Account: wachtwoord wijzigen of uitloggen"
+          title="Account"
           className="-mr-2 flex h-11 w-11 items-center justify-center text-muted hover:text-ink"
         >
-          <LogOut className="h-5 w-5" strokeWidth={1.8} />
+          <UserRound className="h-5 w-5" strokeWidth={1.8} />
         </button>
       </div>
     </header>
