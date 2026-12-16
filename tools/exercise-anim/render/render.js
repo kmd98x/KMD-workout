@@ -329,9 +329,9 @@ function idMaterial(id, cls) {
 // A real woman's figure (MakeHuman base mesh, CC0: real/body.json), posed by
 // the same engine, in black sportswear and white trainers. The working
 // muscles glow warm through skin and clothes.
-const REALBG = { light: "#ebe7e3", dark: "#301420", groen: "#122c26" }[q.get("bg") || "light"] || q.get("bg");
+const REALBG = { light: "#ebe7e3", dark: "#301420", groen: "#0f2520" }[q.get("bg") || "light"] || q.get("bg");
 // a dark background (bordeaux or green) gets a dark mat, wall and shadow
-const DARKBG = REALBG === "#301420" || REALBG === "#122c26";
+const DARKBG = REALBG === "#301420" || REALBG === "#0f2520";
 const SKIN = q.get("skin") || "#b98262";
 let REAL = null;
 if (STYLE === "real") {
@@ -361,10 +361,10 @@ if (STYLE === "real") {
     band: phys("#b85c52", { roughness: 0.55 }),
     wood: phys("#8b6a4c", { roughness: 0.7 }),
     kb: phys("#26262a", { metalness: 0.35, roughness: 0.45 }),
-    mat: phys(REALBG === "#122c26" ? "#183d36" : DARKBG ? "#3d2230" : "#57545a", { roughness: 0.92 }),
+    mat: phys(REALBG === "#0f2520" ? "#14332c" : DARKBG ? "#3d2230" : "#57545a", { roughness: 0.92 }),
     ball: phys("#3f3f44", { roughness: 0.7 }),
     machine: phys("#28282c", { metalness: 0.3, roughness: 0.5 }),
-    wall: phys(REALBG === "#122c26" ? "#14352f" : DARKBG ? "#3a1c29" : "#dcd6cf", { roughness: 0.95 }),
+    wall: phys(REALBG === "#0f2520" ? "#11302a" : DARKBG ? "#3a1c29" : "#dcd6cf", { roughness: 0.95 }),
     towel: phys("#d8d2c8", { roughness: 0.95 }),
   });
   // rpal=app: the app's own colours (Martina, 14 dec: "zwart komt nergens voor"):
