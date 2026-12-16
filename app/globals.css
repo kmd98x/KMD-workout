@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Cormorant Garamond SemiBold (SIL Open Font License, public/fonts),
+   self-hosted so it needs no font service. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");
+}
+
 @theme {
   /* Logo-kleuren (Martina 16 dec 13:48, from the darker KMD logo): an
      almost-black plum page (#11010C), panels a step lighter with a faint
@@ -51,6 +61,8 @@
   --radius-card: 6px;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Cormorant Garamond, only for the "© Martina Doekharan" line. */
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
 }
 
 html,
