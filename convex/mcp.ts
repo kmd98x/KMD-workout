@@ -16,7 +16,7 @@ import { RESOURCE_METADATA_PATH } from "./oauthHttp";
  */
 
 const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const SERVER_INFO = { name: "kmd-voeding", title: "KMD voedingsdagboek", version: "1.1.0" };
+const SERVER_INFO = { name: "kmd-voeding", title: "KMD voedingsdagboek", version: "1.2.0" };
 const MAX_ITEMS = 40;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -42,7 +42,8 @@ Regels bij het schatten van een weekenddag:
 8. Laat eerst de hele lijst zien (per moment, met gewicht en kcal, en wat geschat is) en vraag om bevestiging. Pas daarna toevoegen met add_food_entries (isWeekendEstimate: true), en controleer daarna met get_weekend of alles goed staat.
 9. Verpakte producten die ze vaker eet: sla ze op als product (saveAsProduct: true met per100g), zodat ze de volgende keer in haar lijst staan.
 10. Antwoord in het Nederlands, met een tabel per moment en een dagtotaal (kcal, vet, verzadigd vet, koolhydraten, suiker, eiwit).
-Zelf getypte weekendregels: de gebruiker kan in de tab Weekend ook alleen intypen wat ze at ("halve pizza margherita"), zonder voedingswaarden en soms zonder hoeveelheid. Die regels hebben valuesMissing: true (en amountMissing: true als de hoeveelheid ontbreekt). Zij vult de waarden niet zelf in: dat doe jij. Vraagt ze "vul mijn weekend aan", haal ze dan op met get_weekend, schat hoeveelheid en waarden volgens de regels hierboven, laat de lijst zien en vul na bevestiging aan met update_food_entry (grams, per100g, en estimated: true als je het gewicht schatte).`;
+Zelf getypte weekendregels: de gebruiker kan in de tab Weekend ook alleen intypen wat ze at ("halve pizza margherita"), zonder voedingswaarden en soms zonder hoeveelheid. Die regels hebben valuesMissing: true (en amountMissing: true als de hoeveelheid ontbreekt). Zij vult de waarden niet zelf in: dat doe jij. Vraagt ze "vul mijn weekend aan", haal ze dan op met get_weekend, schat hoeveelheid en waarden volgens de regels hierboven, laat de lijst zien en vul na bevestiging aan met update_food_entry (grams, per100g, en estimated: true als je het gewicht schatte).
+Foto's bij een regel: in de app kan ze bij zo'n regel foto's zetten (van het eten, van het etiket, of allebei). Heeft een regel photoCount, bekijk die foto's dan altijd eerst met get_entry_photos voordat je schat. Staat er een etiket op: lees de waarden en de inhoud van de verpakking af. Herken je het product of het merk: zoek de waarden op (regel 3). Schat de portie van wat je ziet (bord, bestek, hand, verpakking). Heet de regel alleen "Foto", geef hem dan met update_food_entry ook een duidelijke naam. Zeg erbij wat je op de foto zag.`;
 
 const nutrientSchema = (what: string) => ({
   type: "object",
@@ -203,6 +204,19 @@ const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
+    name: "get_entry_photos",
+    title: "Foto's bij een regel bekijken",
+    description:
+      "Geeft de foto's die de gebruiker in de app bij één regel heeft gezet (het eten en/of het etiket), met het entryId uit get_weekend of get_food_day. Gebruik dit voor elke regel met photoCount voordat je de hoeveelheid en de voedingswaarden schat.",
+    inputSchema: {
+      type: "object",
+      properties: { entryId: { type: "string" } },
+      required: ["entryId"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
     name: "delete_food_entry",
     title: "Regel uit het dagboek verwijderen",
     description: "Verwijdert één regel uit het dagboek, met het entryId uit get_food_day of get_weekend. Alleen doen als de gebruiker erom vraagt.",
@@ -335,6 +349,36 @@ async function callTool(ctx: ActionCtx, userId: Id<"users">, name: string, args:
   }
 }
 
+// ----------------------------------------------------------------- photos
+
+/** Base64 of a file, in chunks so a large photo doesn't overflow the stack. */
+function base64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+/** The photos of one entry as MCP content: a line of text about the entry,
+ * then each photo as an image Claude can look at. */
+async function entryPhotos(ctx: ActionCtx, userId: Id<"users">, entryId: string) {
+  const { photoIds, ...info } = await ctx.runQuery(internal.connector.toolEntryPhotos, { userId, entryId });
+  const images: { type: "image"; data: string; mimeType: string }[] = [];
+  for (const id of photoIds) {
+    const blob = await ctx.storage.get(id);
+    if (!blob) continue;
+    images.push({ type: "image", data: base64(new Uint8Array(await blob.arrayBuffer())), mimeType: "image/jpeg" });
+  }
+  const out = {
+    ...info,
+    photoCount: images.length,
+    note:
+      images.length > 0
+        ? "De foto's staan hieronder, in de volgorde waarin de gebruiker ze toevoegde."
+        : "Bij deze regel staan geen foto's.",
+  };
+  return { content: [{ type: "text" as const, text: JSON.stringify(out) }, ...images], structuredContent: out };
+}
+
 // --------------------------------------------------------------- JSON-RPC
 
 type RpcRequest = { jsonrpc?: string; id?: string | number | null; method?: string; params?: unknown };
@@ -373,6 +417,10 @@ async function handle(ctx: ActionCtx, userId: Id<"users">, req: RpcRequest) {
       const name = typeof params.name === "string" ? params.name : "";
       const args = isObj(params.arguments) ? params.arguments : {};
       try {
+        if (name === "get_entry_photos") {
+          const photos = await entryPhotos(ctx, userId, str(args.entryId, "entryId"));
+          return { jsonrpc: "2.0", id, result: { ...photos, isError: false } };
+        }
         const out = await callTool(ctx, userId, name, args);
         return {
           jsonrpc: "2.0",

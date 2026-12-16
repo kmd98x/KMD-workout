@@ -52,6 +52,39 @@ function keepWeekendFlag(entry: Doc<"foodEntries">, date: string): true | undefi
 }
 
 /** Does this user count weekend estimates in the overviews? Off by default. */
+/** Photos on one weekend note: the food, and maybe its label. */
+export const ENTRY_PHOTO_CAP = 3;
+/** The app shrinks a photo to about 0.2 MB; this is only a ceiling. */
+const ENTRY_PHOTO_MAX_BYTES = 1_500_000;
+
+/** The photos an entry gets: at most three small JPEGs, on a weekend
+ * estimate only. `had` are the ones already on the entry (not re-checked). */
+async function checkedPhotos(
+  ctx: MutationCtx,
+  ids: Id<"_storage">[] | undefined,
+  weekend: boolean,
+  had: Id<"_storage">[] = []
+): Promise<Id<"_storage">[] | undefined> {
+  const unique = [...new Set(ids ?? [])];
+  if (unique.length === 0) return undefined;
+  if (unique.length > ENTRY_PHOTO_CAP) throw new Error(`At most ${ENTRY_PHOTO_CAP} photos.`);
+  for (const id of unique) {
+    if (had.includes(id)) continue;
+    if (!weekend) throw new Error("Photos go with a weekend estimate.");
+    const file = await ctx.db.system.get("_storage", id);
+    if (!file) throw new Error("Photo not found.");
+    if (file.contentType !== "image/jpeg" || file.size > ENTRY_PHOTO_MAX_BYTES) throw new Error("Not a usable photo.");
+  }
+  return unique;
+}
+
+/** Removes photos from storage (ones that are already gone are skipped). */
+export async function dropPhotos(ctx: MutationCtx, ids: Id<"_storage">[] | undefined) {
+  for (const id of ids ?? []) {
+    if (await ctx.db.system.get("_storage", id)) await ctx.storage.delete(id);
+  }
+}
+
 async function weekendInOverview(ctx: QueryCtx, userId: Id<"users">): Promise<boolean> {
   const row = await ctx.db
     .query("foodSettings")
@@ -222,7 +255,29 @@ export const getWeekend = query({
       .query("foodEntries")
       .withIndex("by_user_date", (q) => q.eq("userId", userId).gte("date", sat).lte("date", sun))
       .take(DAY_ENTRY_CAP * 2);
-    return { saturday: sat, sunday: sun, entries: entries.filter((e) => e.isWeekendEstimate) };
+    const shown = entries.filter((e) => e.isWeekendEstimate);
+    return {
+      saturday: sat,
+      sunday: sun,
+      // With a link to each photo she added, to show them in the app.
+      entries: await Promise.all(
+        shown.map(async (e) => ({
+          ...e,
+          photos: await Promise.all(
+            (e.photoIds ?? []).map(async (id) => ({ id, url: await ctx.storage.getUrl(id) }))
+          ),
+        }))
+      ),
+    };
+  },
+});
+
+/** Where the app may upload one photo for a weekend note. */
+export const generatePhotoUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    await requireUserId(ctx);
+    return ctx.storage.generateUploadUrl();
   },
 });
 
@@ -369,14 +424,19 @@ function customEntryFields(
 /** Something that isn't in the product list (e.g. a burger on the weekend):
  * name and amount, plus the values if they're known. */
 export const addCustomEntry = mutation({
-  args: { ...customEntryArgs, isWeekendEstimate: v.optional(v.boolean()) },
-  handler: async (ctx, { isWeekendEstimate, ...args }) => {
+  args: {
+    ...customEntryArgs,
+    isWeekendEstimate: v.optional(v.boolean()),
+    photoIds: v.optional(v.array(v.id("_storage"))),
+  },
+  handler: async (ctx, { isWeekendEstimate, photoIds, ...args }) => {
     const userId = await requireUserId(ctx);
     const weekend = weekendFlag(isWeekendEstimate, args.date);
     return ctx.db.insert("foodEntries", {
       userId,
       ...customEntryFields(args, weekend === true),
       isWeekendEstimate: weekend,
+      photoIds: await checkedPhotos(ctx, photoIds, weekend === true),
       createdAt: Date.now(),
     });
   },
@@ -385,15 +445,24 @@ export const addCustomEntry = mutation({
 /** Edit a typed-in entry, e.g. to fill in values that were missing. The
  * entry is detached from any product, since its values are now its own. */
 export const updateCustomEntry = mutation({
-  args: { id: v.id("foodEntries"), ...customEntryArgs },
-  handler: async (ctx, { id, ...args }) => {
+  // photoIds left out = the photos stay as they are.
+  args: { id: v.id("foodEntries"), ...customEntryArgs, photoIds: v.optional(v.array(v.id("_storage"))) },
+  handler: async (ctx, { id, photoIds, ...args }) => {
     const userId = await requireUserId(ctx);
     const entry = await ctx.db.get(id);
     if (!entry || entry.userId !== userId) throw new Error("Entry not found");
+    const weekend = keepWeekendFlag(entry, args.date);
+    const had = entry.photoIds ?? [];
+    const photos = photoIds === undefined ? entry.photoIds : await checkedPhotos(ctx, photoIds, weekend === true, had);
+    await dropPhotos(
+      ctx,
+      had.filter((p) => !(photos ?? []).includes(p))
+    );
     await ctx.db.replace(id, {
       userId,
-      ...customEntryFields(args, keepWeekendFlag(entry, args.date) === true),
-      isWeekendEstimate: keepWeekendFlag(entry, args.date),
+      ...customEntryFields(args, weekend === true),
+      isWeekendEstimate: weekend,
+      photoIds: photos,
       legacyId: entry.legacyId,
       createdAt: entry.createdAt,
     });
@@ -406,6 +475,7 @@ export const deleteEntry = mutation({
     const userId = await requireUserId(ctx);
     const entry = await ctx.db.get(id);
     if (!entry || entry.userId !== userId) throw new Error("Entry not found");
+    await dropPhotos(ctx, entry.photoIds);
     await ctx.db.delete(id);
   },
 });

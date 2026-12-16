@@ -23,7 +23,7 @@ import { saturdayOf, shiftDay, weekendDays } from "../lib/weekend";
 import { EntrySheet } from "./EntrySheet";
 import { NutritionTable } from "./NutritionTable";
 import { QuickEntrySheet } from "./QuickEntrySheet";
-import { WeekendAddSheet } from "./WeekendAddSheet";
+import { WeekendAddSheet, type WeekendEntry } from "./WeekendAddSheet";
 
 const MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const dayOfMonth = (day: string) => Number(day.slice(8, 10));
@@ -75,7 +75,7 @@ export function WeekendTab({
   const dayName = (date: string) => (date === days[0] ? "zaterdag" : "zondag");
   // A note without values yet: only what it was and how much. Rows that
   // have values (from Claude or the product list) open in the full editor.
-  const open = (entry: Doc<"foodEntries">) =>
+  const open = (entry: WeekendEntry) =>
     entry.productId
       ? push("food-entry", <EntrySheet day={entry.date} entry={entry} />)
       : entry.valuesMissing
@@ -243,10 +243,10 @@ function DaySection({
 }: {
   date: string;
   name: string;
-  entries: Doc<"foodEntries">[];
+  entries: WeekendEntry[];
   limits: Nutrients;
   onAdd: () => void;
-  onOpen: (entry: Doc<"foodEntries">) => void;
+  onOpen: (entry: WeekendEntry) => void;
   onDelete: (entry: Doc<"foodEntries">) => void;
 }) {
   const moments = MOMENT_KEYS.filter((m) => entries.some((e) => e.moment === m));
@@ -295,7 +295,9 @@ function DaySection({
                           ? `${e.estimated ? "ca. " : ""}${formatAmount(e.grams, 1)} ${
                               e.group ? FOOD_GROUPS[e.group].unit : "g"
                             }`
-                          : "nog schatten",
+                          : e.photoIds?.length
+                            ? `schatten van ${e.photoIds.length === 1 ? "foto" : "foto's"}`
+                            : "nog schatten",
                       values: e,
                       missing: !!e.valuesMissing,
                       trailing: (

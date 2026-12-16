@@ -197,6 +197,10 @@ export default defineSchema({
     // rows show in the Weekend tab, not in the normal day view. Only ever
     // set on a Saturday or Sunday.
     isWeekendEstimate: v.optional(v.boolean()),
+    // Photos she took of this food or its label (a weekend note), so Claude
+    // can see through the connector what and how much it was. At most
+    // ENTRY_PHOTO_CAP (see food.ts), each a small JPEG.
+    photoIds: v.optional(v.array(v.id("_storage"))),
     legacyId: v.optional(v.number()),
     createdAt: v.number(),
   })

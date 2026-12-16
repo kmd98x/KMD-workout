@@ -13,6 +13,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { action, internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { foodGroup, foodMoment, nutrientFields } from "./lib/foodValidators";
+import { dropPhotos } from "./food";
 import { requireUserId } from "./lib/auth";
 
 /**
@@ -154,6 +155,8 @@ function describeDay(date: string, entries: Doc<"foodEntries">[], limits: Nutrie
             weightEstimated: e.estimated === true,
             valuesMissing: e.valuesMissing === true,
             isWeekendEstimate: e.isWeekendEstimate === true,
+            // Photos she added in the app: look at them with get_entry_photos.
+            ...(e.photoIds?.length ? { photoCount: e.photoIds.length } : {}),
             ...shortNutrients(e),
           })),
       }))
@@ -418,12 +421,33 @@ export const toolUpdateEntry = internalMutation({
   },
 });
 
+/** The photos the user added to one entry in the app (the food, a label).
+ * The connector reads the files themselves; this only says which. */
+export const toolEntryPhotos = internalQuery({
+  args: { userId: v.id("users"), entryId: v.string() },
+  handler: async (ctx, { userId, entryId }) => {
+    const id = ctx.db.normalizeId("foodEntries", entryId);
+    const entry = id ? await ctx.db.get(id) : null;
+    if (!entry || entry.userId !== userId) throw new Error(`No diary entry with id "${entryId}".`);
+    return {
+      entryId,
+      name: entry.productName,
+      date: entry.date,
+      moment: entry.moment,
+      amountMissing: !(entry.grams > 0),
+      valuesMissing: entry.valuesMissing === true,
+      photoIds: entry.photoIds ?? [],
+    };
+  },
+});
+
 export const toolDeleteEntry = internalMutation({
   args: { userId: v.id("users"), entryId: v.string() },
   handler: async (ctx, { userId, entryId }) => {
     const id = ctx.db.normalizeId("foodEntries", entryId);
     const entry = id ? await ctx.db.get(id) : null;
     if (!entry || entry.userId !== userId) throw new Error(`No diary entry with id "${entryId}".`);
+    await dropPhotos(ctx, entry.photoIds);
     await ctx.db.delete(entry._id);
     return { deleted: { entryId, name: entry.productName, date: entry.date, moment: entry.moment } };
   },
