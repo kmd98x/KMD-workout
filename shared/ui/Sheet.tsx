@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
+import { saveOnEnter } from "@/shared/lib/enterSave";
 
 /** For sheets whose content changes height while you type (search lists):
  * keeps the sheet at full height, so the search field stays put instead of
@@ -76,6 +77,7 @@ export function Sheet({
       }}
     >
       <div
+        onKeyDown={saveOnEnter}
         className={`fixed inset-x-0 bottom-0 max-h-[92dvh] overflow-hidden rounded-t-[22px] border-t border-line bg-bg transition-transform duration-300 ease-[cubic-bezier(.32,.72,0,1)] ${
           open ? "translate-y-0" : "translate-y-full"
         } md:static md:mx-auto md:my-[6dvh] md:max-h-[88dvh] md:max-w-140 md:rounded-[22px] md:border`}

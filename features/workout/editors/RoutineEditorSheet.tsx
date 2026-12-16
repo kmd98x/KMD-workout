@@ -329,6 +329,7 @@ export function RoutineEditorSheet({
       <button
         type="button"
         onClick={save}
+        data-enter-save
         className="mt-4 w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg"
       >
         Schema opslaan

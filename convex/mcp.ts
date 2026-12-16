@@ -43,7 +43,14 @@ Regels bij het schatten van een weekenddag:
 9. Verpakte producten die ze vaker eet: sla ze op als product (saveAsProduct: true met per100g), zodat ze de volgende keer in haar lijst staan.
 10. Antwoord in het Nederlands, met een tabel per moment en een dagtotaal (kcal, vet, verzadigd vet, koolhydraten, suiker, eiwit).
 Zelf getypte weekendregels: de gebruiker kan in de tab Weekend ook alleen intypen wat ze at ("halve pizza margherita"), zonder voedingswaarden en soms zonder hoeveelheid. Die regels hebben valuesMissing: true (en amountMissing: true als de hoeveelheid ontbreekt). Zij vult de waarden niet zelf in: dat doe jij. Vraagt ze "vul mijn weekend aan", haal ze dan op met get_weekend, schat hoeveelheid en waarden volgens de regels hierboven, laat de lijst zien en vul na bevestiging aan met update_food_entry (grams, per100g, en estimated: true als je het gewicht schatte).
-Foto's bij een regel: in de app kan ze bij zo'n regel foto's zetten (van het eten, van het etiket, of allebei). Heeft een regel photoCount, bekijk die foto's dan altijd eerst met get_entry_photos voordat je schat. Staat er een etiket op: lees de waarden en de inhoud van de verpakking af. Herken je het product of het merk: zoek de waarden op (regel 3). Schat de portie van wat je ziet (bord, bestek, hand, verpakking). Heet de regel alleen "Foto", geef hem dan met update_food_entry ook een duidelijke naam. Zeg erbij wat je op de foto zag.`;
+Foto's bij een regel: in de app kan ze bij zo'n regel foto's zetten (van het eten, van het etiket, of allebei), vaak zonder er iets bij te typen. Heeft een regel photoCount, bekijk die foto's dan altijd eerst met get_entry_photos voordat je schat. Lees uit de foto zelf wat het is; zij hoeft dat niet uit te leggen:
+- Benoem alles wat je ziet: elk gerecht, product en drankje, met merk en soort als dat leesbaar is.
+- Staat er een etiket of verpakking op: lees de productnaam, de inhoud (gram of ml) en de voedingswaardetabel af en gebruik precies die waarden (per100g). Is de tabel maar half leesbaar, zoek dan de rest op.
+- Zonder etiket: herken je het product of het merk, zoek de waarden op (regel 3); anders schat je met een vergelijkbaar product.
+- Schat de portie van wat je ziet (bord, bestek, hand, verpakking) en zet estimated: true, tenzij het gewicht op de verpakking staat en ze alles at.
+- Staan er meerdere dingen op één foto (bijv. burger, friet en cola): maak er aparte regels van. Werk de bestaande regel bij voor het eerste (update_food_entry met name, grams en waarden) en voeg de andere toe met add_food_entries (zelfde datum en moment, isWeekendEstimate: true).
+- Heet de regel alleen "Foto", geef hem dan een duidelijke naam.
+Laat in je lijst zien wat je op elke foto herkende en wat je aflas of schatte. Vraag alleen iets na als je het echt niet kunt zien.`;
 
 const nutrientSchema = (what: string) => ({
   type: "object",
@@ -207,7 +214,7 @@ const TOOLS = [
     name: "get_entry_photos",
     title: "Foto's bij een regel bekijken",
     description:
-      "Geeft de foto's die de gebruiker in de app bij één regel heeft gezet (het eten en/of het etiket), met het entryId uit get_weekend of get_food_day. Gebruik dit voor elke regel met photoCount voordat je de hoeveelheid en de voedingswaarden schat.",
+      "Geeft de foto's die de gebruiker in de app bij één regel heeft gezet (het eten en/of het etiket), met het entryId uit get_weekend of get_food_day. Gebruik dit voor elke regel met photoCount voordat je schat: lees uit de foto wat het is, en van een etiket de inhoud en de voedingswaarden.",
     inputSchema: {
       type: "object",
       properties: { entryId: { type: "string" } },

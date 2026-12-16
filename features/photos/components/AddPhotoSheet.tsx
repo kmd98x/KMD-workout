@@ -201,6 +201,7 @@ export function AddPhotoSheet({
           <button
             type="button"
             onClick={() => void save()}
+            data-enter-save
             disabled={busy || !canvas || !day}
             className="h-12 w-full rounded-[6px] bg-beige text-[15px] font-medium text-bg disabled:opacity-50"
           >

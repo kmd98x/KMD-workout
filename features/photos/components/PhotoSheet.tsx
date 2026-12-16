@@ -85,6 +85,7 @@ export function PhotoSheet({ photo, photoKey, vault }: { photo: Photo; photoKey:
             <button
               type="button"
               onClick={() => void save()}
+              data-enter-save
               disabled={busy || !day}
               className="h-12 w-full rounded-[6px] bg-beige text-[15px] font-medium text-bg disabled:opacity-50"
             >

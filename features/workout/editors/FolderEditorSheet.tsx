@@ -95,6 +95,7 @@ export function FolderEditorSheet({
       <button
         type="button"
         onClick={save}
+        data-enter-save
         className="w-full rounded-[6px] bg-beige py-4 text-[15px] font-medium text-bg"
       >
         Map opslaan
