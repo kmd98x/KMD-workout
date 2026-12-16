@@ -89,6 +89,7 @@ export function DiaryTab({
             <div className="-mx-5 bg-surface px-4.5 pt-5 pb-1.5 md:mx-0 md:rounded-card md:px-6">
               <NutritionTable
                 firstLabel="Moment"
+                alignWithActions
                 rows={MOMENT_KEYS.map((m) => {
                   const rows = entries.filter((e) => e.moment === m);
                   return { key: m, title: MOMENT_LABEL[m], values: sumNutrients(rows), quiet: rows.length === 0 };
@@ -151,7 +152,6 @@ function MomentSection({
       <div className="-mx-5 bg-surface px-4.5 pt-5 pb-1.5 md:mx-0 md:rounded-card md:px-6">
         <NutritionTable
           firstLabel="Product"
-          amountLabel="Hoeveel"
           rows={entries.map((e) => ({
             key: e._id,
             title: e.productName,
