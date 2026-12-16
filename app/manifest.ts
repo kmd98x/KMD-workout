@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "KMD's Workout",
-    short_name: "Workout",
+    name: "KMD Daily",
+    short_name: "KMD Daily",
     description: "Een simpele tracker voor je training en voeding.",
     start_url: "/",
     display: "standalone",

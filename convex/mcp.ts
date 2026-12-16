@@ -19,7 +19,7 @@ const SERVER_INFO = { name: "kmd-voeding", title: "KMD voedingsdagboek", version
 const MAX_ITEMS = 40;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const INSTRUCTIONS = `Dit is het voedingsdagboek in de app "KMD's Workout" van de gebruiker (Nederlands, tijdzone Europe/Amsterdam).
+const INSTRUCTIONS = `Dit is het voedingsdagboek in de app "KMD Daily" van de gebruiker (Nederlands, tijdzone Europe/Amsterdam).
 - Gebruik search_products eerst: producten die de gebruiker vaak eet staan er al in, met de waarden van het etiket. Voeg die toe met productId.
 - Staan voedingswaarden op een etiket of website, geef per100g. Zet saveAsProduct op true als het een verpakt product is dat vaker gegeten kan worden.
 - Zonder etiket (foto, restaurant, oliebol): geef per100g of totals voor de gegeten hoeveelheid.
