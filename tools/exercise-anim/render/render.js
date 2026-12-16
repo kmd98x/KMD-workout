@@ -329,7 +329,9 @@ function idMaterial(id, cls) {
 // A real woman's figure (MakeHuman base mesh, CC0: real/body.json), posed by
 // the same engine, in black sportswear and white trainers. The working
 // muscles glow warm through skin and clothes.
-const REALBG = { light: "#ebe7e3", dark: "#301420" }[q.get("bg") || "light"] || q.get("bg");
+const REALBG = { light: "#ebe7e3", dark: "#301420", groen: "#173731" }[q.get("bg") || "light"] || q.get("bg");
+// a dark background (bordeaux or green) gets a dark mat, wall and shadow
+const DARKBG = REALBG === "#301420" || REALBG === "#173731";
 const SKIN = q.get("skin") || "#b98262";
 let REAL = null;
 if (STYLE === "real") {
@@ -339,7 +341,7 @@ if (STYLE === "real") {
   const rig = new Rig(data);
   scene.background = new THREE.Color(REALBG);
   scene.remove(glow);
-  shadowFloor.material.opacity = REALBG === "#301420" ? 0.45 : 0.22;
+  shadowFloor.material.opacity = DARKBG ? 0.45 : 0.22;
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
@@ -359,10 +361,10 @@ if (STYLE === "real") {
     band: phys("#b85c52", { roughness: 0.55 }),
     wood: phys("#8b6a4c", { roughness: 0.7 }),
     kb: phys("#26262a", { metalness: 0.35, roughness: 0.45 }),
-    mat: phys(REALBG === "#301420" ? "#3d2230" : "#57545a", { roughness: 0.92 }),
+    mat: phys(REALBG === "#173731" ? "#1f4a42" : DARKBG ? "#3d2230" : "#57545a", { roughness: 0.92 }),
     ball: phys("#3f3f44", { roughness: 0.7 }),
     machine: phys("#28282c", { metalness: 0.3, roughness: 0.5 }),
-    wall: phys(REALBG === "#301420" ? "#3a1c29" : "#dcd6cf", { roughness: 0.95 }),
+    wall: phys(REALBG === "#173731" ? "#1a3f38" : DARKBG ? "#3a1c29" : "#dcd6cf", { roughness: 0.95 }),
     towel: phys("#d8d2c8", { roughness: 0.95 }),
   });
   // rpal=app: the app's own colours (Martina, 14 dec: "zwart komt nergens voor"):
@@ -380,6 +382,23 @@ if (STYLE === "real") {
       kb: phys("#4d2b3a", { metalness: 0.3, roughness: 0.45 }),
       ball: phys("#6a4555", { roughness: 0.7 }),
       machine: phys("#4f2d3d", { metalness: 0.25, roughness: 0.5 }),
+      wood: phys("#a3826d", { roughness: 0.7 }),
+    });
+  }
+  // rpal=groen: Martina's green palette proposal (16 dec): teal clothes,
+  // mint-white trainers, deep green equipment, mint-silver steel
+  if (RPAL === "groen") {
+    Object.assign(MATS, {
+      steel: phys("#d3e2da", { metalness: 0.9, roughness: 0.3 }),
+      iron: phys("#1d4840", { metalness: 0.45, roughness: 0.45 }),
+      rubber: phys("#163a33", { roughness: 0.78 }),
+      pad: phys("#245449", { roughness: 0.62, sheen: 0.4, sheenColor: new THREE.Color("#5f8f82") }),
+      frame: phys("#2a5d52", { metalness: 0.45, roughness: 0.4 }),
+      cable: phys("#e7f0e9", { roughness: 0.35 }),
+      band: phys("#79a99a", { roughness: 0.55 }),
+      kb: phys("#1d4840", { metalness: 0.3, roughness: 0.45 }),
+      ball: phys("#39786b", { roughness: 0.7 }),
+      machine: phys("#22504a", { metalness: 0.25, roughness: 0.5 }),
       wood: phys("#a3826d", { roughness: 0.7 }),
     });
   }
@@ -484,7 +503,7 @@ if (STYLE === "real") {
   // muscles: "glow" = orange light (default); "paint" = coloured in like the app's line drawings
   // (light beige = most work, light brown = helping), with a little light of their own
   const PAINT = q.get("muscles") === "paint";
-  const U = { uGlow: PAINT ? new THREE.Color("#ead5bf") : GLOW, uGlow2: new THREE.Color(PAINT ? "#b8978a" : GLOW), uTint: PAINT ? 1 : RPAL === "app" ? 0.5 : 0, uEmis: PAINT ? 0.3 : RPAL === "app" ? 1.9 : 0.75, uSkin: new THREE.Color(SKIN), uTop: new THREE.Color(RPAL === "app" ? "#6a4a55" : "#121013"), uLeg: new THREE.Color(RPAL === "app" ? "#563c46" : "#100e11"), uShoe: new THREE.Color(RPAL === "app" ? "#e6dad0" : "#eceae7"), uSole: new THREE.Color(RPAL === "app" ? "#c9b6a8" : "#c4c0bb"), uHair: new THREE.Color("#2a1a13") };
+  const U = { uGlow: PAINT ? new THREE.Color("#ead5bf") : GLOW, uGlow2: new THREE.Color(PAINT ? "#b8978a" : GLOW), uTint: PAINT ? 1 : RPAL ? 0.5 : 0, uEmis: PAINT ? 0.3 : RPAL ? 1.9 : 0.75, uSkin: new THREE.Color(SKIN), uTop: new THREE.Color(RPAL === "groen" ? "#3c7366" : RPAL === "app" ? "#6a4a55" : "#121013"), uLeg: new THREE.Color(RPAL === "groen" ? "#2c5c51" : RPAL === "app" ? "#563c46" : "#100e11"), uShoe: new THREE.Color(RPAL === "groen" ? "#e7f0e9" : RPAL === "app" ? "#e6dad0" : "#eceae7"), uSole: new THREE.Color(RPAL === "groen" ? "#b7d3c6" : RPAL === "app" ? "#c9b6a8" : "#c4c0bb"), uHair: new THREE.Color("#2a1a13") };
   bodyMat.onBeforeCompile = (sh) => {
     for (const [k, v] of Object.entries(U)) sh.uniforms[k] = { value: v };
     sh.uniforms.DEBUG = { value: q.get("debug") ? 1 : 0 };

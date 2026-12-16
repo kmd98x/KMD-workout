@@ -19,7 +19,7 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className={`flex overflow-x-auto shadow-[inset_0_-1px_0_rgba(230,214,200,0.16)] [scrollbar-width:none] md:justify-start md:gap-9 ${
+      className={`flex overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)] [scrollbar-width:none] md:justify-start md:gap-9 ${
         options.length > 4 ? "justify-between gap-3" : "gap-8"
       }`}
     >
