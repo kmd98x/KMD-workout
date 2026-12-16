@@ -6,6 +6,7 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
+import { Copyright } from "@/shared/ui/Copyright";
 
 const field =
   "h-12 w-full rounded-[6px] border border-transparent bg-surface-2 px-3.5 text-[15.5px] text-ink outline-none focus:border-beige/60";
@@ -113,6 +114,7 @@ export function AccountSheet() {
       >
         Uitloggen
       </button>
+      <Copyright className="mb-6" />
     </div>
   );
 }

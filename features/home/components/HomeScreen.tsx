@@ -16,6 +16,7 @@ import { formatDuration, greeting, startOfWeek } from "@/shared/lib/date";
 import { AppHeader } from "@/shared/ui/AppHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { Copyright } from "@/shared/ui/Copyright";
 
 const DAY = 24 * 60 * 60 * 1000;
 const DAY_LABELS = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"];
@@ -365,6 +366,8 @@ export function HomeScreen() {
           </Link>
         )}
       </div>
+
+      <Copyright className="mt-14 mb-2" />
     </div>
   );
 }
