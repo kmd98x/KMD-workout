@@ -5,10 +5,7 @@ import {
 } from "@convex-dev/auth/nextjs/server";
 
 const isLoginRoute = createRouteMatcher(["/login"]);
-// The page where Claude's sign-in lands: it shows its own login form, so a
-// logged-out visitor must not be redirected away (that would lose the
-// sign-in request in the URL).
-const isPublicRoute = createRouteMatcher(["/login", "/koppelen"]);
+const isPublicRoute = createRouteMatcher(["/login"]);
 
 export const proxy = convexAuthNextjsMiddleware(
   async (request, { convexAuth }) => {

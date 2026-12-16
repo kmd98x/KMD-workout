@@ -12,7 +12,7 @@ import { LimitsSheet } from "./LimitsSheet";
 /** The day against the daily limits. What was eaten, and the table per
  * eetmoment, live in the Dagboek tab. */
 export function OverviewTab({ day, onDayChange }: { day: string; onDayChange: (d: string) => void }) {
-  const entries = useQuery(api.food.getDay, { date: day, view: "overview" });
+  const entries = useQuery(api.food.getDay, { date: day });
   const limits = useQuery(api.food.getLimits);
   const { push } = useSheet();
 

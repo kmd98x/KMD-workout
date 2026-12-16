@@ -31,12 +31,7 @@ export function Segmented<T extends string>({
             type="button"
             role="tab"
             aria-selected={active}
-            onClick={(e) => {
-              // With many tabs the row scrolls on a phone: keep the chosen
-              // one fully in view.
-              e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-              onChange(o.id);
-            }}
+            onClick={() => onChange(o.id)}
             className={`shrink-0 border-b-2 pt-1 pb-3 whitespace-nowrap transition-colors md:text-[14.5px] ${
               options.length > 4 ? "text-[13.5px]" : "text-[14.5px]"
             } ${

@@ -55,15 +55,11 @@ export function NutritionTable({
   firstLabel,
   rows,
   total,
-  extra,
   alignWithActions = false,
 }: {
   firstLabel: string;
   rows: NutritionTableRow[];
-  /** The sum row. With `limits`, a value above its daily limit turns red. */
-  total?: { label: string; values: Nutrients; limits?: Nutrients };
-  /** Quiet rows under the total, e.g. the daily limits or an average. */
-  extra?: { key: string; label: string; values: Nutrients; quiet?: boolean }[];
+  total?: { label: string; values: Nutrients };
   /** No actions here, but keep their room on a laptop, so the columns line
    * up with the tables above that do have the pencil and the bin. */
   alignWithActions?: boolean;
@@ -155,44 +151,20 @@ export function NutritionTable({
             </tr>
           ))}
         </tbody>
-        {(total || (extra && extra.length > 0)) && (
+        {total && (
           <tfoot>
-            {total && (
-              <tr className="border-t border-line">
-                <th scope="row" className={`${stickyCell} py-4 pr-3 text-left font-medium`}>
-                  {total.label}
-                </th>
-                {NUTRITION_COLUMNS.map(([k]) => (
-                  <td
-                    key={k}
-                    className={`${num} py-4 font-medium ${
-                      total.limits && total.values[k] > total.limits[k] ? "text-danger" : ""
-                    }`}
-                  >
-                    {formatNutrient(total.values[k])}
-                  </td>
-                ))}
-                {hasTrailing && <td />}
-                {spacer && <td aria-hidden />}
-              </tr>
-            )}
-            {extra?.map((x) => (
-              <tr key={x.key} className="border-t border-line/70">
-                <th
-                  scope="row"
-                  className={`${stickyCell} py-4 pr-3 text-left font-normal ${x.quiet ? "text-muted" : "text-ink"}`}
-                >
-                  {x.label}
-                </th>
-                {NUTRITION_COLUMNS.map(([k]) => (
-                  <td key={k} className={`${num} py-4 ${x.quiet ? "text-muted-2" : "text-ink"}`}>
-                    {formatNutrient(x.values[k])}
-                  </td>
-                ))}
-                {hasTrailing && <td />}
-                {spacer && <td aria-hidden />}
-              </tr>
-            ))}
+            <tr className="border-t border-line">
+              <th scope="row" className={`${stickyCell} py-4 pr-3 text-left font-medium`}>
+                {total.label}
+              </th>
+              {NUTRITION_COLUMNS.map(([k]) => (
+                <td key={k} className={`${num} py-4 font-medium`}>
+                  {formatNutrient(total.values[k])}
+                </td>
+              ))}
+              {hasTrailing && <td />}
+              {spacer && <td aria-hidden />}
+            </tr>
           </tfoot>
         )}
       </table>

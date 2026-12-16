@@ -41,8 +41,7 @@ const MONTHS = [
 export function DiarySearchSheet({
   onOpenDay,
 }: {
-  /** `weekend`: the hit is a weekend estimate, which lives in the Weekend tab. */
-  onOpenDay: (day: string, weekend: boolean) => void;
+  onOpenDay: (day: string) => void;
 }) {
   const { pop } = useSheet();
   const [text, setText] = useState("");
@@ -86,8 +85,8 @@ export function DiarySearchSheet({
     return { times: days.size, last: results[0].date, usual };
   }, [results]);
 
-  function open(day: string, weekend: boolean) {
-    onOpenDay(day, weekend);
+  function open(day: string) {
+    onOpenDay(day);
     pop();
   }
 
@@ -184,7 +183,7 @@ export function DiarySearchSheet({
                     <button
                       key={e._id}
                       type="button"
-                      onClick={() => open(e.date, e.isWeekendEstimate === true)}
+                      onClick={() => open(e.date)}
                       className="flex w-full items-center gap-3 border-b border-line px-3 py-2.75 text-left last:border-b-0"
                     >
                       <div className="w-12 shrink-0 text-center">
