@@ -10,8 +10,8 @@ import { formatDuration, formatMonthTitle, formatTimeRange } from "@/shared/lib/
 const WEEKDAY = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 
 /**
- * "Recente trainingen": per month a quiet card, and per training the day
- * of the month large on the left, then the name, when (from–to and how
+ * "Recente trainingen": per month a quiet card, and per training a square
+ * date tile on the left (weekday above the day of the month), then the name, when (from–to and how
  * long) and what was done. Lots of air on purpose (Martina: luxe is
  * belangrijk).
  */
@@ -97,11 +97,11 @@ function SessionRow({ session, first }: { session: Doc<"sessions">; first: boole
   return (
     <Link
       href={`/sessions/${session._id}`}
-      className={`flex items-start gap-6 py-6 ${first ? "" : "border-t border-line/60"}`}
+      className={`flex items-center gap-5 py-6 ${first ? "" : "border-t border-line/60"}`}
     >
-      <div className="w-8 shrink-0 text-center">
-        <div className="text-[24px] leading-none font-light text-ink tabular-nums">{d.getDate()}</div>
-        <div className="mt-1.5 text-[11.5px] text-muted-2">{WEEKDAY[d.getDay()]}</div>
+      <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-[14px] bg-surface-2">
+        <div className="text-[11.5px] leading-none text-muted">{WEEKDAY[d.getDay()]}</div>
+        <div className="mt-1.5 text-[21px] leading-none font-light text-ink tabular-nums">{d.getDate()}</div>
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-[16px] leading-tight font-medium tracking-tight text-ink">{title}</div>
