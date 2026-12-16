@@ -79,9 +79,8 @@ export function QuickEntrySheet({
   );
   const [group, setGroup] = useState<FoodGroupKey | null>(entry?.group ?? null);
   const [isRedMeat, setIsRedMeat] = useState(entry?.isRedMeat ?? false);
-  const [estimated, setEstimated] = useState(
-    entry ? entry.estimated === true : true,
-  );
+  // Off unless ticked: Martina weighs what she eats.
+  const [estimated, setEstimated] = useState(entry?.estimated === true);
   // A new entry starts on "per 100 g" (labels and websites list that); an
   // existing one already holds the values for what was eaten.
   const [basis, setBasis] = useState<Basis>(entry ? "total" : "per100");
@@ -199,8 +198,8 @@ export function QuickEntrySheet({
         <span>
           Gewicht geschat
           <span className="block text-[12px] text-muted">
-            Niet gewogen, bijv. hoeveel je van een burger at. In je dagboek
-            staat dan &ldquo;ca.&rdquo; voor het gewicht.
+            Alleen als je het niet hebt gewogen, bijv. hoeveel je van een
+            burger at.
           </span>
         </span>
       </label>

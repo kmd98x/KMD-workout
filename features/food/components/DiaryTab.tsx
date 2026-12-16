@@ -100,7 +100,7 @@ export function DiaryTab({
             {missing > 0 && (
               <p className="mt-4 px-1 text-[13px] leading-snug text-orange">
                 {missing === 1 ? "1 regel heeft" : `${missing} regels hebben`} nog geen voedingswaarden en{" "}
-                {missing === 1 ? "telt" : "tellen"} nog niet mee. Tik erop om ze in te vullen.
+                {missing === 1 ? "telt" : "tellen"} nog niet mee. Tik op het potlood om ze in te vullen.
               </p>
             )}
           </section>
@@ -155,10 +155,12 @@ function MomentSection({
           rows={entries.map((e) => ({
             key: e._id,
             title: e.productName,
-            amount: `${e.estimated ? "ca. " : ""}${formatAmount(e.grams, 1)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`,
+            // Just the grams, as weighed (Martina weighs everything).
+            amount: `${formatAmount(e.grams, 1)} ${e.group ? FOOD_GROUPS[e.group].unit : "g"}`,
             values: e,
             missing: !!e.valuesMissing,
-            onOpen: () => onOpen(e),
+            // The row itself is not a button: only the pencil opens it
+            // (Martina: a tap on the row opened the editor by accident).
             // Pencil = change it (e.g. 40 g → 50 g); the bin = remove it.
             trailing: (
               <span className="ml-auto flex items-center justify-end">
