@@ -22,10 +22,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "KMD's Workout",
+	title: "KMD Daily",
 	description: "Een simpele tracker voor je training en voeding.",
 	appleWebApp: {
-		title: "Workout",
+		title: "KMD Daily",
 		statusBarStyle: "black-translucent",
 	},
 };
