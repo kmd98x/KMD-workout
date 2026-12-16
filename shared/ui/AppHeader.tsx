@@ -18,7 +18,7 @@ export function AppHeader({ title, children }: { title?: string; children?: Reac
       {title && <h1 className="sr-only">{title}</h1>}
       <Link href="/" aria-label="Home" className="-m-1.5 p-1.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-        <img src="/kmd-logo-2.png" alt="KMD" width={58} height={68} className="h-17 w-auto" />
+        <img src="/kmd-logo-2.png" alt="KMD" width={68} height={80} className="h-20 w-auto" />
       </Link>
       <div className="flex items-center gap-2">
         {children}
