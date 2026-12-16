@@ -6,9 +6,8 @@ import {
   scaleNutrients,
   type Nutrients,
 } from "../features/food/lib/food";
-import { isWeekendDay, weekendDays } from "../features/food/lib/weekend";
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { mutation, query, type MutationCtx } from "./_generated/server";
 import { foodGroup, foodMoment, nutrientFields } from "./lib/foodValidators";
 import { requireUserId } from "./lib/auth";
 
@@ -35,62 +34,6 @@ function cleanNutrients(n: Nutrients): Nutrients {
 
 function checkDate(date: string) {
   if (!DATE_RE.test(date)) throw new Error("Invalid date.");
-}
-
-/** `true` for a new weekend estimate (only allowed on a Saturday or Sunday),
- * otherwise undefined so the field isn't stored at all. */
-function weekendFlag(want: boolean | undefined, date: string): true | undefined {
-  if (!want) return undefined;
-  if (!isWeekendDay(date)) throw new Error("A weekend estimate must be on a Saturday or Sunday.");
-  return true;
-}
-
-/** An edited entry stays a weekend estimate as long as it stays in a
- * weekend; moved to a weekday it becomes a normal diary entry. */
-function keepWeekendFlag(entry: Doc<"foodEntries">, date: string): true | undefined {
-  return entry.isWeekendEstimate && isWeekendDay(date) ? true : undefined;
-}
-
-/** Does this user count weekend estimates in the overviews? Off by default. */
-/** Photos on one weekend note: the food, and maybe its label. */
-export const ENTRY_PHOTO_CAP = 3;
-/** The app shrinks a photo to about 0.2 MB; this is only a ceiling. */
-const ENTRY_PHOTO_MAX_BYTES = 1_500_000;
-
-/** The photos an entry gets: at most three small JPEGs, on a weekend
- * estimate only. `had` are the ones already on the entry (not re-checked). */
-async function checkedPhotos(
-  ctx: MutationCtx,
-  ids: Id<"_storage">[] | undefined,
-  weekend: boolean,
-  had: Id<"_storage">[] = []
-): Promise<Id<"_storage">[] | undefined> {
-  const unique = [...new Set(ids ?? [])];
-  if (unique.length === 0) return undefined;
-  if (unique.length > ENTRY_PHOTO_CAP) throw new Error(`At most ${ENTRY_PHOTO_CAP} photos.`);
-  for (const id of unique) {
-    if (had.includes(id)) continue;
-    if (!weekend) throw new Error("Photos go with a weekend estimate.");
-    const file = await ctx.db.system.get("_storage", id);
-    if (!file) throw new Error("Photo not found.");
-    if (file.contentType !== "image/jpeg" || file.size > ENTRY_PHOTO_MAX_BYTES) throw new Error("Not a usable photo.");
-  }
-  return unique;
-}
-
-/** Removes photos from storage (ones that are already gone are skipped). */
-export async function dropPhotos(ctx: MutationCtx, ids: Id<"_storage">[] | undefined) {
-  for (const id of ids ?? []) {
-    if (await ctx.db.system.get("_storage", id)) await ctx.storage.delete(id);
-  }
-}
-
-async function weekendInOverview(ctx: QueryCtx, userId: Id<"users">): Promise<boolean> {
-  const row = await ctx.db
-    .query("foodSettings")
-    .withIndex("by_user", (q) => q.eq("userId", userId))
-    .unique();
-  return row?.weekendInOverview === true;
 }
 
 async function ownProduct(ctx: MutationCtx, userId: Id<"users">, id: Id<"foodProducts">) {
@@ -225,59 +168,17 @@ export const deleteProduct = mutation({
 
 // ------------------------------------------------------------------ diary
 
-/** One day of the diary, without the weekend estimates (those live in the
- * Weekend tab, see getWeekend). With view "overview" (the day totals, home)
- * the estimates are counted too if the user chose that. */
 export const getDay = query({
-  args: { date: v.string(), view: v.optional(v.union(v.literal("diary"), v.literal("overview"))) },
-  handler: async (ctx, { date, view }) => {
+  // `view` does nothing any more; an app version still open from before
+  // the Weekend tab was removed may send it.
+  args: { date: v.string(), view: v.optional(v.string()) },
+  handler: async (ctx, { date }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) return [];
-    const entries = await ctx.db
+    return ctx.db
       .query("foodEntries")
       .withIndex("by_user_date", (q) => q.eq("userId", userId).eq("date", date))
       .take(DAY_ENTRY_CAP);
-    if (view === "overview" && (await weekendInOverview(ctx, userId))) return entries;
-    return entries.filter((e) => !e.isWeekendEstimate);
-  },
-});
-
-/** The weekend estimates of one weekend: the Saturday given and the Sunday
- * after it. */
-export const getWeekend = query({
-  args: { saturday: v.string() },
-  handler: async (ctx, { saturday }) => {
-    checkDate(saturday);
-    const [sat, sun] = weekendDays(saturday);
-    const userId = await getAuthUserId(ctx);
-    if (!userId) return { saturday: sat, sunday: sun, entries: [] };
-    const entries = await ctx.db
-      .query("foodEntries")
-      .withIndex("by_user_date", (q) => q.eq("userId", userId).gte("date", sat).lte("date", sun))
-      .take(DAY_ENTRY_CAP * 2);
-    const shown = entries.filter((e) => e.isWeekendEstimate);
-    return {
-      saturday: sat,
-      sunday: sun,
-      // With a link to each photo she added, to show them in the app.
-      entries: await Promise.all(
-        shown.map(async (e) => ({
-          ...e,
-          photos: await Promise.all(
-            (e.photoIds ?? []).map(async (id) => ({ id, url: await ctx.storage.getUrl(id) }))
-          ),
-        }))
-      ),
-    };
-  },
-});
-
-/** Where the app may upload one photo for a weekend note. */
-export const generatePhotoUploadUrl = mutation({
-  args: {},
-  handler: async (ctx) => {
-    await requireUserId(ctx);
-    return ctx.storage.generateUploadUrl();
   },
 });
 
@@ -293,9 +194,7 @@ export const getGroupTotals = query({
       .query("foodEntries")
       .withIndex("by_user_date", (q) => q.eq("userId", userId).gte("date", from).lte("date", to))
       .take(DAY_ENTRY_CAP * 7);
-    const withWeekend = await weekendInOverview(ctx, userId);
     for (const e of entries) {
-      if (e.isWeekendEstimate && !withWeekend) continue;
       const day = (days[e.date] ??= { groups: {}, redMeat: 0 });
       if (e.group) day.groups[e.group] = (day.groups[e.group] ?? 0) + e.grams;
       if (e.isRedMeat) day.redMeat += e.grams;
@@ -314,8 +213,8 @@ const entryArgs = {
 };
 
 export const addEntry = mutation({
-  args: { ...entryArgs, isWeekendEstimate: v.optional(v.boolean()) },
-  handler: async (ctx, { date, moment, group, isRedMeat, productId, grams, isWeekendEstimate }) => {
+  args: entryArgs,
+  handler: async (ctx, { date, moment, group, isRedMeat, productId, grams }) => {
     const userId = await requireUserId(ctx);
     checkDate(date);
     if (!(grams > 0)) throw new Error("Enter an amount greater than 0.");
@@ -330,7 +229,6 @@ export const addEntry = mutation({
       productName: product.name,
       grams,
       ...scaleNutrients(nutrientsOf(product), grams),
-      isWeekendEstimate: weekendFlag(isWeekendEstimate, date),
       createdAt: Date.now(),
     });
   },
@@ -368,7 +266,6 @@ export const updateEntry = mutation({
       productName,
       grams,
       ...nutrients,
-      isWeekendEstimate: keepWeekendFlag(entry, date),
     });
   },
 });
@@ -387,26 +284,20 @@ const customEntryArgs = {
   ...nutrientFields,
 };
 
-function customEntryFields(
-  a: {
+function customEntryFields(a: {
   date: string;
   moment: Doc<"foodEntries">["moment"];
   group: NonNullable<Doc<"foodEntries">["group"]>;
   isRedMeat: boolean;
   name: string;
   grams: number;
-    estimated: boolean;
-    valuesKnown: boolean;
-  } & Nutrients,
-  /** A weekend note ("halve pizza") whose values aren't known yet may come
-   * without an amount (0): Claude estimates both through the connector. */
-  weekendNote = false
-) {
+  estimated: boolean;
+  valuesKnown: boolean;
+} & Nutrients) {
   checkDate(a.date);
   const name = a.name.trim();
   if (!name) throw new Error("Give it a name.");
-  const noAmountYet = weekendNote && !a.valuesKnown && a.grams === 0;
-  if (!noAmountYet && (!(a.grams > 0) || a.grams > 5000)) throw new Error("Enter an amount greater than 0.");
+  if (!(a.grams > 0) || a.grams > 5000) throw new Error("Enter an amount greater than 0.");
   const values = a.valuesKnown ? cleanNutrients(a) : cleanNutrients({ kcal: 0, fat: 0, saturatedFat: 0, carbs: 0, sugar: 0, protein: 0 });
   return {
     date: a.date,
@@ -424,45 +315,27 @@ function customEntryFields(
 /** Something that isn't in the product list (e.g. a burger on the weekend):
  * name and amount, plus the values if they're known. */
 export const addCustomEntry = mutation({
-  args: {
-    ...customEntryArgs,
-    isWeekendEstimate: v.optional(v.boolean()),
-    photoIds: v.optional(v.array(v.id("_storage"))),
-  },
-  handler: async (ctx, { isWeekendEstimate, photoIds, ...args }) => {
+  args: customEntryArgs,
+  handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
-    const weekend = weekendFlag(isWeekendEstimate, args.date);
-    return ctx.db.insert("foodEntries", {
-      userId,
-      ...customEntryFields(args, weekend === true),
-      isWeekendEstimate: weekend,
-      photoIds: await checkedPhotos(ctx, photoIds, weekend === true),
-      createdAt: Date.now(),
-    });
+    return ctx.db.insert("foodEntries", { userId, ...customEntryFields(args), createdAt: Date.now() });
   },
 });
 
 /** Edit a typed-in entry, e.g. to fill in values that were missing. The
  * entry is detached from any product, since its values are now its own. */
 export const updateCustomEntry = mutation({
-  // photoIds left out = the photos stay as they are.
-  args: { id: v.id("foodEntries"), ...customEntryArgs, photoIds: v.optional(v.array(v.id("_storage"))) },
-  handler: async (ctx, { id, photoIds, ...args }) => {
+  args: { id: v.id("foodEntries"), ...customEntryArgs },
+  handler: async (ctx, { id, ...args }) => {
     const userId = await requireUserId(ctx);
     const entry = await ctx.db.get(id);
     if (!entry || entry.userId !== userId) throw new Error("Entry not found");
-    const weekend = keepWeekendFlag(entry, args.date);
-    const had = entry.photoIds ?? [];
-    const photos = photoIds === undefined ? entry.photoIds : await checkedPhotos(ctx, photoIds, weekend === true, had);
-    await dropPhotos(
-      ctx,
-      had.filter((p) => !(photos ?? []).includes(p))
-    );
     await ctx.db.replace(id, {
       userId,
-      ...customEntryFields(args, weekend === true),
-      isWeekendEstimate: weekend,
-      photoIds: photos,
+      ...customEntryFields(args),
+      // A row from the short-lived Weekend tab keeps its photos until it is
+      // deleted (see deleteEntry).
+      photoIds: entry.photoIds,
       legacyId: entry.legacyId,
       createdAt: entry.createdAt,
     });
@@ -475,7 +348,10 @@ export const deleteEntry = mutation({
     const userId = await requireUserId(ctx);
     const entry = await ctx.db.get(id);
     if (!entry || entry.userId !== userId) throw new Error("Entry not found");
-    await dropPhotos(ctx, entry.photoIds);
+    // A row from the short-lived Weekend tab may have photos: remove those too.
+    for (const photo of entry.photoIds ?? []) {
+      if (await ctx.db.system.get("_storage", photo)) await ctx.storage.delete(photo);
+    }
     await ctx.db.delete(id);
   },
 });
@@ -506,31 +382,6 @@ export const setLimits = mutation({
       .unique();
     if (existing) await ctx.db.patch(existing._id, clean);
     else await ctx.db.insert("nutritionLimits", { userId, ...clean });
-  },
-});
-
-// --------------------------------------------------------------- settings
-
-export const getSettings = query({
-  args: {},
-  handler: async (ctx) => {
-    const userId = await getAuthUserId(ctx);
-    return { weekendInOverview: userId ? await weekendInOverview(ctx, userId) : false };
-  },
-});
-
-/** Count the weekend estimates in the day overview, the dietitian's day
- * view and "Vandaag gegeten" on home, or keep them apart. */
-export const setWeekendInOverview = mutation({
-  args: { value: v.boolean() },
-  handler: async (ctx, { value }) => {
-    const userId = await requireUserId(ctx);
-    const existing = await ctx.db
-      .query("foodSettings")
-      .withIndex("by_user", (q) => q.eq("userId", userId))
-      .unique();
-    if (existing) await ctx.db.patch(existing._id, { weekendInOverview: value });
-    else await ctx.db.insert("foodSettings", { userId, weekendInOverview: value });
   },
 });
 
@@ -751,17 +602,10 @@ export const deleteRecipe = mutation({
  * recipe's own copy if the product was deleted. Unknown categories count
  * as "other" so they still show up for the dietitian. */
 export const addRecipeToDiary = mutation({
-  args: {
-    id: v.id("recipes"),
-    date: v.string(),
-    moment: foodMoment,
-    factor: v.number(),
-    isWeekendEstimate: v.optional(v.boolean()),
-  },
-  handler: async (ctx, { id, date, moment, factor, isWeekendEstimate }) => {
+  args: { id: v.id("recipes"), date: v.string(), moment: foodMoment, factor: v.number() },
+  handler: async (ctx, { id, date, moment, factor }) => {
     const userId = await requireUserId(ctx);
     checkDate(date);
-    const weekend = weekendFlag(isWeekendEstimate, date);
     if (!(factor > 0) || factor > 20) throw new Error("Invalid amount.");
     const recipe = await ownRecipe(ctx, userId, id);
     const now = Date.now();
@@ -782,7 +626,6 @@ export const addRecipeToDiary = mutation({
         productName: live?.name ?? it.productName,
         grams,
         ...scaleNutrients(nutrientsOf(live ?? it), grams),
-        isWeekendEstimate: weekend,
         createdAt: now + added,
       });
       added++;

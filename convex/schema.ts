@@ -189,17 +189,12 @@ export default defineSchema({
     // much of a burger was eaten. Shown as "ca. 150 g" in the diary.
     estimated: v.optional(v.boolean()),
     // True when only the name and amount were typed in and the nutrition
-    // values are still unknown (stored as 0 until filled in by the user or
-    // by Claude through the connector).
+    // values are still unknown (stored as 0 until the user fills them in).
     valuesMissing: v.optional(v.boolean()),
-    // True for a weekend estimate: a Saturday or Sunday that wasn't weighed
-    // and was estimated (usually by Claude through the connector). These
-    // rows show in the Weekend tab, not in the normal day view. Only ever
-    // set on a Saturday or Sunday.
+    // Not used any more: the Weekend tab and its photos were removed again
+    // (16 Dec 2026). The fields stay because a row made that evening may
+    // still carry them; photos are cleaned up when such a row is deleted.
     isWeekendEstimate: v.optional(v.boolean()),
-    // Photos she took of this food or its label (a weekend note), so Claude
-    // can see through the connector what and how much it was. At most
-    // ENTRY_PHOTO_CAP (see food.ts), each a small JPEG.
     photoIds: v.optional(v.array(v.id("_storage"))),
     legacyId: v.optional(v.number()),
     createdAt: v.number(),
@@ -236,80 +231,11 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index("by_user_nameLower", ["userId", "nameLower"]),
 
-  // --- connector: the key Claude uses to write to this user's food diary
-  // (a custom connector in the Claude app). Only a SHA-256 hash is stored;
-  // the key itself is shown to the user once. One key per user. ---
-  connectorTokens: defineTable({
-    userId: v.id("users"),
-    tokenHash: v.string(),
-    createdAt: v.number(),
-    lastUsedAt: v.optional(v.number()),
-  })
-    .index("by_tokenHash", ["tokenHash"])
-    .index("by_user", ["userId"]),
-
-  // --- connector sign-in (OAuth 2.1 with PKCE), so the Claude app can
-  // connect by letting the user log in and approve, instead of a key.
-  // Codes and tokens are stored as SHA-256 hashes only. ---
-  oauthClients: defineTable({
-    clientId: v.string(),
-    clientName: v.optional(v.string()),
-    redirectUris: v.array(v.string()),
-    createdAt: v.number(),
-  }).index("by_clientId", ["clientId"]),
-
-  oauthRequests: defineTable({
-    requestId: v.string(),
-    clientId: v.string(),
-    clientName: v.string(),
-    redirectUri: v.string(),
-    codeChallenge: v.string(),
-    state: v.optional(v.string()),
-    scope: v.optional(v.string()),
-    expiresAt: v.number(),
-  }).index("by_requestId", ["requestId"]),
-
-  oauthCodes: defineTable({
-    codeHash: v.string(),
-    userId: v.id("users"),
-    clientId: v.string(),
-    clientName: v.string(),
-    redirectUri: v.string(),
-    codeChallenge: v.string(),
-    scope: v.optional(v.string()),
-    expiresAt: v.number(),
-  }).index("by_codeHash", ["codeHash"]),
-
-  oauthTokens: defineTable({
-    userId: v.id("users"),
-    clientId: v.string(),
-    clientName: v.string(),
-    accessHash: v.string(),
-    accessExpiresAt: v.number(),
-    refreshHash: v.string(),
-    refreshExpiresAt: v.number(),
-    scope: v.optional(v.string()),
-    createdAt: v.number(),
-    lastUsedAt: v.optional(v.number()),
-  })
-    .index("by_accessHash", ["accessHash"])
-    .index("by_refreshHash", ["refreshHash"])
-    .index("by_user", ["userId"]),
-
   // --- food: daily nutrient limits (one row per user; missing row falls
   // back to DEFAULT_LIMITS) ---
   nutritionLimits: defineTable({
     userId: v.id("users"),
     ...nutrientFields,
-  }).index("by_user", ["userId"]),
-
-  // --- food: small per-user choices (one row per user; a missing row
-  // means the defaults) ---
-  foodSettings: defineTable({
-    userId: v.id("users"),
-    // Count weekend estimates in the day overview, the dietitian's day view
-    // and "Vandaag gegeten" on home. Off by default: estimates stay apart.
-    weekendInOverview: v.boolean(),
   }).index("by_user", ["userId"]),
 
   // --- progress photos (before/after). Only reachable after entering a
