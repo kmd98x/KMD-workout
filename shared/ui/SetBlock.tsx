@@ -19,6 +19,10 @@ export type DraftSet = {
   sec?: string;
   min?: string;
   done?: boolean;
+  /** When the set was ticked during a running workout (ms). Only kept in
+   * the workout itself, to tell warm-up time from training time; it is
+   * not saved with the session. */
+  doneAt?: number;
   warmup?: boolean;
 };
 export type DraftExercise = {
@@ -75,6 +79,9 @@ export const SetBlock = forwardRef<
      * a checked-off set that beats it is shown as a new record right away.
      * `assisted`: less weight is stronger (e.g. assisted chin-ups). */
     record?: { best: number | null; assisted: boolean };
+    /** Running workout only: note when each set is ticked (`doneAt`), for
+     * the warm-up and training time. */
+    tickTimes?: boolean;
   }
 >(function SetBlock(
   {
@@ -90,6 +97,7 @@ export const SetBlock = forwardRef<
     dragging,
     dragOffsetY,
     record,
+    tickTimes = false,
   },
   ref
 ) {
@@ -136,7 +144,17 @@ export const SetBlock = forwardRef<
     onChange({ ...exercise, timed: next, sets });
   }
   function toggleDone(i: number) {
-    updateSet(i, { done: !exercise.sets[i].done });
+    const done = !exercise.sets[i].done;
+    if (!tickTimes) return updateSet(i, { done });
+    if (done) return updateSet(i, { done, doneAt: Date.now() });
+    // Unticked: forget the time, so ticking it again counts from then.
+    const sets = exercise.sets.map((s, idx) => {
+      if (idx !== i) return s;
+      const open = { ...s, done: false };
+      delete open.doneAt;
+      return open;
+    });
+    onChange({ ...exercise, sets });
   }
   function toggleWarmup(i: number) {
     updateSet(i, { warmup: !exercise.sets[i].warmup });

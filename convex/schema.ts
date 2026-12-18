@@ -70,6 +70,10 @@ export default defineSchema({
     type: v.union(v.literal("strength"), v.literal("cardio")),
     ts: v.number(),
     durationSec: v.number(),
+    // How much of durationSec was warm-up: from the start until the last
+    // warm-up set of the opening block was ticked. The rest is training.
+    // Only on strength sessions logged live with warm-up sets (Dec 2026+).
+    warmupSec: v.optional(v.number()),
     notes: v.optional(v.string()),
     // The routine this session was logged from, by id — the source of
     // truth for "which routine's history is this" so two different
