@@ -8,6 +8,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { formatKg, type TopSet } from "@/shared/lib/records";
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { formatDuration } from "@/shared/lib/date";
+import { TimeSplit } from "./TimeSplit";
 
 const WEEKDAYS = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
 const MONTHS = [
@@ -27,6 +28,7 @@ export function WorkoutSummaryScreen({
   title,
   startTs,
   durationSec,
+  warmupSec,
   volume,
   workingSets,
   notes,
@@ -38,6 +40,8 @@ export function WorkoutSummaryScreen({
   title: string;
   startTs: number;
   durationSec: number;
+  /** Seconds of warm-up at the start, when the workout had warm-up sets. */
+  warmupSec?: number;
   volume: number;
   workingSets: number;
   notes: string;
@@ -60,6 +64,10 @@ export function WorkoutSummaryScreen({
         <Tile value={`${Math.round(volume).toLocaleString("nl-NL")} kg`} label="volume" />
         <Tile value={String(workingSets)} label="werksets" />
       </div>
+
+      {warmupSec !== undefined && warmupSec < durationSec && (
+        <TimeSplit startTs={startTs} durationSec={durationSec} warmupSec={warmupSec} className="mb-4" />
+      )}
 
       {report === undefined && sessionId ? (
         <div className="mb-4 h-40 animate-pulse rounded-card bg-surface" />

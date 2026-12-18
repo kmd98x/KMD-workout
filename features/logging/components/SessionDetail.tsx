@@ -14,6 +14,7 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import { SetTable } from "@/shared/ui/SetTable";
 import { intensityLabel } from "../lib/intensity";
 import { AppHeader } from "@/shared/ui/AppHeader";
+import { TimeSplit } from "./TimeSplit";
 
 export function SessionDetail({
   preloaded,
@@ -89,6 +90,15 @@ export function SessionDetail({
         {session.durationSec ? ` · ${formatDuration(session.durationSec)}` : ""}
         {volume > 0 ? ` · ${Math.round(volume * 10) / 10} kg volume` : ""}
       </div>
+
+      {session.warmupSec !== undefined && session.warmupSec < session.durationSec && (
+        <TimeSplit
+          startTs={session.ts}
+          durationSec={session.durationSec}
+          warmupSec={session.warmupSec}
+          className="-mt-1 mb-6"
+        />
+      )}
 
       {session.type === "strength" ? (
         (session.exercises ?? []).map((ex, i, all) => (

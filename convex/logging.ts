@@ -61,10 +61,12 @@ export const finishStrengthSession = mutation({
     routineName: v.optional(v.string()),
     exercises: v.array(loggedExercise),
     durationSec: v.number(),
+    /** Seconds of warm-up at the start (see sessions.warmupSec). */
+    warmupSec: v.optional(v.number()),
     notes: v.optional(v.string()),
     ts: v.number(),
   },
-  handler: async (ctx, { routineId, routineName, exercises, durationSec, notes, ts }) => {
+  handler: async (ctx, { routineId, routineName, exercises, durationSec, warmupSec, notes, ts }) => {
     const userId = await requireUserId(ctx);
     const cleaned = stripEmpty(exercises);
     if (cleaned.length === 0) throw new Error("Nothing to save.");
@@ -73,6 +75,9 @@ export const finishStrengthSession = mutation({
       type: "strength",
       ts,
       durationSec,
+      // Only a real split: some warm-up, and some training after it.
+      warmupSec:
+        warmupSec !== undefined && warmupSec > 0 && warmupSec < durationSec ? Math.round(warmupSec) : undefined,
       notes: notes?.trim() || undefined,
       routineId,
       routineName,

@@ -17,7 +17,8 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import { useActiveWorkout } from "../context/ActiveWorkoutContext";
 import { IDLE_LIMIT_MS, clearWorkoutDraft, saveWorkoutDraft } from "../lib/workoutDraft";
 import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
-import { ElapsedTimer } from "./ElapsedTimer";
+import { warmupSecOf, withoutTickTimes } from "../lib/warmup";
+import { WorkoutClock } from "./WorkoutClock";
 import { WorkoutSummaryScreen } from "./WorkoutSummaryScreen";
 
 function hasValue(s: DraftSet): boolean {
@@ -71,6 +72,7 @@ export function ActiveStrengthScreen({
   // Snapshotted once at "Finish" so the summary's displayed duration and the
   // saved duration always match, instead of drifting if the user lingers.
   const [finishedDurationSec, setFinishedDurationSec] = useState(0);
+  const [finishedWarmupSec, setFinishedWarmupSec] = useState<number | undefined>(undefined);
 
   // Back up the in-progress workout to localStorage as it changes, so a
   // full reload/relaunch (e.g. the PWA getting killed mid-workout) doesn't
@@ -123,8 +125,9 @@ export function ActiveStrengthScreen({
         const id = await finishStrengthSession({
           routineId,
           routineName,
-          exercises: done,
+          exercises: withoutTickTimes(done),
           durationSec: Math.max(60, (lastActive.current - startTs) / 1000),
+          warmupSec: warmupSecOf(exercises, startTs, lastActive.current),
           ts: startTs,
         });
         if (notes.trim()) await updateSessionNotes({ id, notes });
@@ -186,18 +189,24 @@ export function ActiveStrengthScreen({
       end();
       return;
     }
-    const durationSec = (Date.now() - startTs) / 1000;
+    const endTs = Date.now();
+    const durationSec = (endTs - startTs) / 1000;
+    // From the whole list (unticked rows included), so the warm-up block is
+    // the same one the clock at the top used.
+    const warmupSec = warmupSecOf(current, startTs, endTs);
     setFinishing(true);
     const id = await finishStrengthSession({
       routineId,
       routineName,
-      exercises: cleaned,
+      exercises: withoutTickTimes(cleaned),
       durationSec,
+      warmupSec,
       ts: startTs,
     });
     clearWorkoutDraft();
     setExercises(cleaned);
     setFinishedDurationSec(durationSec);
+    setFinishedWarmupSec(warmupSec);
     setSessionId(id);
     setFinishing(false);
     setPhase("summary");
@@ -249,6 +258,7 @@ export function ActiveStrengthScreen({
         title={routineName ?? "Training"}
         startTs={startTs}
         durationSec={finishedDurationSec}
+        warmupSec={finishedWarmupSec}
         volume={volume}
         workingSets={setCount}
         notes={notes}
@@ -289,7 +299,7 @@ export function ActiveStrengthScreen({
             </>
           }
         />
-        <ElapsedTimer startTs={startTs} className="-mt-1 text-center" />
+        <WorkoutClock startTs={startTs} exercises={exercises} />
       </div>
       <div className="h-4" />
 
@@ -367,6 +377,7 @@ function LoggingSetBlock({
       onChange={onChange}
       onRemove={onRemove}
       onOpenDetail={onOpenDetail}
+      tickTimes
     />
   );
 }
