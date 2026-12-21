@@ -169,7 +169,7 @@ function MomentSection({
                   onClick={() => onOpen(e)}
                   aria-label={`${e.productName} bewerken`}
                   title="Bewerken"
-                  className="flex h-10 w-8.5 items-center justify-center text-muted hover:text-ink md:w-9"
+                  className="flex h-10 w-9 items-center justify-center text-muted hover:text-ink"
                 >
                   <Pencil className="h-4 w-4" strokeWidth={1.6} />
                 </button>
@@ -178,7 +178,7 @@ function MomentSection({
                   onClick={() => onDelete(e)}
                   aria-label={`${e.productName} verwijderen`}
                   title="Verwijderen"
-                  className="flex h-10 w-8.5 items-center justify-center text-muted-2 hover:text-danger md:w-9"
+                  className="flex h-10 w-9 items-center justify-center text-muted-2 hover:text-danger"
                 >
                   <Trash2 className="h-4 w-4" strokeWidth={1.6} />
                 </button>
