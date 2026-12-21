@@ -5,12 +5,9 @@ import { ChevronRight, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 import { api } from "@/convex/_generated/api";
-import type { Doc } from "@/convex/_generated/dataModel";
 import { DEFAULT_LIMITS, formatAmount, sumNutrients } from "@/features/food/lib/food";
 import { formatNutrient } from "@/features/food/components/NutritionTable";
 import { todayDayKey } from "@/features/food/lib/days";
-import { ActiveStrengthScreen } from "@/features/logging/components/ActiveStrengthScreen";
-import { useActiveWorkout } from "@/features/logging/context/ActiveWorkoutContext";
 import { MuscleExercisesSheet } from "@/features/progress/components/MuscleExercisesSheet";
 import { formatDuration, greeting, startOfWeek } from "@/shared/lib/date";
 import { AppHeader } from "@/shared/ui/AppHeader";
@@ -72,34 +69,17 @@ function longToday(): string {
   return new Date().toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
 }
 
-/** The routine that is "up next": the one done longest ago among the
- * routines you use; never-done routines only when nothing has been done. */
-function nextRoutine(routines: Doc<"routines">[], sessions: Doc<"sessions">[]) {
-  if (routines.length === 0) return null;
-  const last = new Map<string, number>();
-  for (const s of sessions) {
-    if (!s.routineId) continue;
-    if (!last.has(s.routineId)) last.set(s.routineId, s.ts);
-  }
-  const used = routines.filter((r) => last.has(r._id));
-  if (used.length === 0) return { routine: routines[0], lastTs: null as number | null };
-  const pick = used.reduce((a, b) => ((last.get(a._id) ?? 0) <= (last.get(b._id) ?? 0) ? a : b));
-  return { routine: pick, lastTs: last.get(pick._id) ?? null };
-}
-
 /**
  * Home: what matters today at a glance, opened from the logo. This week's
- * trainings, the routine that is up next, today's food against the limits,
+ * trainings, today's food against the limits,
  * what got stronger, which muscles had little work, and the latest weight.
  */
 export function HomeScreen() {
   const weekStartTs = useMemo(() => startOfWeek().getTime(), []);
   const today = useMemo(() => todayDayKey(), []);
   const { push } = useSheet();
-  const { start, isActive } = useActiveWorkout();
 
   const week = useQuery(api.logging.getThisWeekSummary, { weekStartTs });
-  const plan = useQuery(api.workout.listFoldersAndRoutines);
   const recent = usePaginatedQuery(api.logging.listRecentSessions, {}, { initialNumItems: 40 });
   const entries = useQuery(api.food.getDay, { date: today });
   const limits = useQuery(api.food.getLimits);
@@ -117,7 +97,6 @@ export function HomeScreen() {
 
   const sessions = recent.results;
   const lastSession = sessions[0];
-  const next = plan && recent.status !== "LoadingFirstPage" ? nextRoutine(plan.routines, sessions) : undefined;
 
   const totals = entries ? sumNutrients(entries.filter((e) => !e.valuesMissing)) : null;
   const lim = limits ?? DEFAULT_LIMITS;
@@ -133,22 +112,6 @@ export function HomeScreen() {
           .sort((a, b) => a.v - b.v)
           .slice(0, 3)
       : [];
-
-  const startRoutine = (routine: Doc<"routines">) => {
-    const startTs = Date.now();
-    start(
-      { title: routine.name, startTs },
-      <ActiveStrengthScreen
-        routineId={routine._id}
-        routineName={routine.name}
-        startTs={startTs}
-        initialExercises={routine.exercises.map((ex) => ({
-          ...ex,
-          sets: ex.sets.map((s) => ({ ...s, done: false })),
-        }))}
-      />
-    );
-  };
 
   return (
     <div className="pb-6">
@@ -186,30 +149,6 @@ export function HomeScreen() {
               }`
             )}
           </div>
-        </Card>
-
-        <Card title="Aan de beurt" href={next ? `/routines/${next.routine._id}` : "/training"}>
-          {next === undefined ? (
-            <Skeleton className="h-20 w-full" />
-          ) : next === null ? (
-            <p className="text-[14px] text-muted">Maak een schema bij Training, dan zie je hier wat je volgende training is.</p>
-          ) : (
-            <>
-              <div className="text-[20px] leading-tight font-medium tracking-tight">{next.routine.name}</div>
-              <div className="mt-1 text-[13.5px] text-muted">
-                {next.routine.exercises.length} oefeningen ·{" "}
-                {next.lastTs ? `laatst ${daysAgo(next.lastTs)}` : "nog niet gedaan"}
-              </div>
-              <button
-                type="button"
-                disabled={isActive}
-                onClick={() => startRoutine(next.routine)}
-                className="mt-4.5 w-full rounded-[6px] bg-beige py-3.5 text-[15px] font-medium text-bg disabled:opacity-50"
-              >
-                {isActive ? "Je bent al aan het trainen" : "Workout starten"}
-              </button>
-            </>
-          )}
         </Card>
 
         <Card title="Vandaag gegeten" href="/food">
