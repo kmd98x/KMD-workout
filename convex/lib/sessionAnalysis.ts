@@ -1,16 +1,19 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
+import { assistedCheck, type AssistedCheck } from "../../shared/lib/assisted";
 import { isBetter, topSet, type TopSet } from "../../shared/lib/records";
 
 /** How many of the user's most recent sessions record checks look at. */
 export const ANALYSIS_SCAN_CAP = 300;
 
-export async function assistedNames(ctx: QueryCtx, userId: Id<"users">): Promise<Set<string>> {
+/** Which of the user's exercises are done with help: her own switches,
+ * plus assisted chin-ups, pull-ups and dips by default. */
+export async function assistedNames(ctx: QueryCtx, userId: Id<"users">): Promise<AssistedCheck> {
   const prefs = await ctx.db
     .query("exercisePrefs")
     .withIndex("by_user_name", (q) => q.eq("userId", userId))
     .take(1000);
-  return new Set(prefs.filter((p) => p.assisted).map((p) => p.name));
+  return assistedCheck(prefs);
 }
 
 /** The user's most recent strength sessions, oldest first. */
@@ -46,7 +49,7 @@ const routineKey = (s: Doc<"sessions">) => s.routineId ?? s.routineName ?? null;
 
 /** Walks the sessions oldest → newest, tracking each exercise's best set
  * so far and its previous top set, and returns a result per session. */
-export function analyzeSessions(sessionsAsc: Doc<"sessions">[], assisted: Set<string>): SessionResult[] {
+export function analyzeSessions(sessionsAsc: Doc<"sessions">[], assisted: AssistedCheck): SessionResult[] {
   const bestSoFar = new Map<string, TopSet>();
   const lastByExercise = new Map<string, { top: TopSet; ts: number }>();
   const lastByRoutine = new Map<string, Doc<"sessions">>();

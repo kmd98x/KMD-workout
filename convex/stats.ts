@@ -6,6 +6,9 @@ import { BROAD, GROUP_ORDER } from "../features/exercises/library/library";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { requireUserId } from "./lib/auth";
+import { assistedNames } from "./lib/sessionAnalysis";
+import type { AssistedCheck } from "../shared/lib/assisted";
+import { bodyWeightAt, computeSessionVolume } from "../shared/lib/volume";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -46,7 +49,9 @@ type WeekLoad = {
  */
 function computeWeekLoad(
   sessions: Doc<"sessions">[],
-  customByName: Record<string, CustomExerciseInfo>
+  customByName: Record<string, CustomExerciseInfo>,
+  // For the volume: which exercises are assisted, and her weighings.
+  volumeInfo?: { assisted: AssistedCheck; weighings: { ts: number; weight?: number }[] }
 ): WeekLoad {
   const groups: Record<string, number> = {};
   const reps: Record<string, number> = {};
@@ -66,6 +71,11 @@ function computeWeekLoad(
     workouts++;
     totalDurationSec += s.durationSec ?? 0;
 
+    totalVolume += computeSessionVolume(s.exercises, {
+      assisted: volumeInfo?.assisted,
+      bodyWeight: volumeInfo ? bodyWeightAt(volumeInfo.weighings, s.ts) : null,
+    });
+
     for (const ex of s.exercises) {
       allExercises.push(ex);
       const workingSets = ex.sets.filter((x) => !x.warmup);
@@ -74,7 +84,6 @@ function computeWeekLoad(
       for (const x of workingSets) {
         const r = Number(x.reps) || 0;
         repCount += r;
-        totalVolume += (Number(x.weight) || 0) * r;
       }
       totalSets += setCount;
       totalReps += repCount;
@@ -217,8 +226,16 @@ export const getWeekTrends = query({
     );
 
     const customByName = await customExercisesByName(ctx, userId);
-    const cur = computeWeekLoad(currentSessions, customByName);
-    const prev = computeWeekLoad(previousSessions, customByName);
+    const volumeInfo = {
+      assisted: await assistedNames(ctx, userId),
+      weighings: await ctx.db
+        .query("measurements")
+        .withIndex("by_user_ts", (q) => q.eq("userId", userId))
+        .order("desc")
+        .take(365),
+    };
+    const cur = computeWeekLoad(currentSessions, customByName, volumeInfo);
+    const prev = computeWeekLoad(previousSessions, customByName, volumeInfo);
 
     const radarVals = (l: WeekLoad): Record<string, number> => ({
       Back: l.groups.Back ?? 0,
