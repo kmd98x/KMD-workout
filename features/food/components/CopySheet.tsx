@@ -47,7 +47,8 @@ export function CopySheet({
 
   const toDay = target === "today" ? today : target === "tomorrow" ? addDays(today, 1) : otherDay;
   const what = moment ? MOMENT_LABEL[moment] : "Hele dag";
-  const dayLabel = formatDay(toDay).toLowerCase();
+  // "vandaag", "morgen" or "ma 28 dec".
+  const dayLabel = toDay === today ? "vandaag" : toDay === addDays(today, 1) ? "morgen" : formatDay(toDay).toLowerCase();
 
   async function copy() {
     if (busy || !toDay) return;
