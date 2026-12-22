@@ -17,6 +17,8 @@ import { AppHeader } from "@/shared/ui/AppHeader";
 import { TimeSplit } from "./TimeSplit";
 import { useVolumeOptions } from "../lib/useVolumeOptions";
 import { BackBar } from "@/shared/ui/BackBar";
+import { exerciseNumbers } from "@/shared/lib/exerciseNumber";
+import { ExerciseNumber } from "@/shared/ui/ExerciseNumber";
 
 export function SessionDetail({
   preloaded,
@@ -50,6 +52,7 @@ export function SessionDetail({
   const hasMuscleData =
     session.type === "strength" &&
     (session.exercises ?? []).some((ex) => !ex.cardio);
+  const numbers = exerciseNumbers(session.exercises ?? []);
   const volume =
     session.type === "strength"
       ? computeSessionVolume(session.exercises ?? [], volumeOptions.at(session.ts))
@@ -97,14 +100,14 @@ export function SessionDetail({
       )}
 
       {session.type === "strength" ? (
-        (session.exercises ?? []).map((ex, i, all) => (
+        (session.exercises ?? []).map((ex, i) => (
           <div key={i} className="mb-6">
             <button
               type="button"
               onClick={() => router.push(`/exercises/${encodeURIComponent(ex.name)}`)}
               className="mb-2 flex items-center gap-3"
             >
-              <ExerciseNumber number={exerciseNumber(all, i)} />
+              <ExerciseNumber number={numbers[i]} />
               <span className="text-left text-[15.5px] font-semibold tracking-tight">
                 {ex.name}
               </span>
@@ -173,25 +176,3 @@ export function SessionDetail({
   );
 }
 
-/** Which exercise this is, counting only real exercises: one with only
- * warm-up sets (the first few stretches, say) gets no number, so "1" is
- * the first exercise with a working set. Squats with warm-up sets and
- * working sets do count. Null for a warm-up-only exercise. */
-function exerciseNumber(exercises: { sets: { warmup?: boolean }[] }[], index: number): number | null {
-  const isReal = (ex: { sets: { warmup?: boolean }[] }) => ex.sets.some((set) => !set.warmup);
-  if (!isReal(exercises[index])) return null;
-  return exercises.slice(0, index + 1).filter(isReal).length;
-}
-
-/** The number in a small square in front of the exercise name ("W" for a
- * warm-up-only exercise, in the warm-up colour of the set rows). */
-function ExerciseNumber({ number }: { number: number | null }) {
-  return (
-    <span
-      aria-label={number === null ? "Warming-up" : `Oefening ${number}`}
-      className="flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-[6px] bg-surface-2 text-[15px] tabular-nums"
-    >
-      {number === null ? <span className="font-semibold text-orange opacity-70">W</span> : <span className="font-medium text-ink">{number}</span>}
-    </span>
-  );
-}

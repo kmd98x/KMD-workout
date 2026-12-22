@@ -15,6 +15,7 @@ import { SetBlock, type DraftExercise, type DraftSet } from "@/shared/ui/SetBloc
 import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 import { folderPath, foldersInOrder } from "../lib/folders";
 import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
+import { exerciseNumbers } from "@/shared/lib/exerciseNumber";
 
 type RoutineDraft = {
   id?: Id<"routines">;
@@ -212,6 +213,8 @@ export function RoutineEditorSheet({
     pop();
   }
 
+  const numbers = exerciseNumbers(draft.exercises);
+
   return (
     <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader title={draft.id ? "Schema" : "Nieuw schema"} onClose={pop} />
@@ -304,7 +307,7 @@ export function RoutineEditorSheet({
             }}
             exercise={ex}
             mode="routine"
-            position={{ index: i }}
+            number={numbers[i]}
             onChange={(next) => updateExercise(i, next)}
             onRemove={() => removeExercise(i)}
             onOpenDetail={() =>

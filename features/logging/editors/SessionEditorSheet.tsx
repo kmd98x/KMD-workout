@@ -15,6 +15,7 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import { intensityLabel, INTENSITIES } from "../lib/intensity";
 import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
+import { exerciseNumbers } from "@/shared/lib/exerciseNumber";
 
 
 function hasValue(s: DraftSet): boolean {
@@ -90,6 +91,8 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
     }
   }
 
+  const numbers = exerciseNumbers(exercises);
+
   return (
     <div className={`p-4 ${FULL_HEIGHT_SHEET}`}>
       <SheetHeader title="Training bewerken" onClose={pop} />
@@ -109,6 +112,7 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
             <SetBlock
               key={i}
               exercise={ex}
+              number={numbers[i]}
               mode="log"
               onChange={(next) => updateExercise(i, next)}
               onRemove={() => removeExercise(i)}

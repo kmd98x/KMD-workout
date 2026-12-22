@@ -22,6 +22,7 @@ import { WorkoutClock } from "./WorkoutClock";
 import { WorkoutSummaryScreen } from "./WorkoutSummaryScreen";
 import { computeSessionVolume } from "@/shared/lib/volume";
 import { useVolumeOptions } from "../lib/useVolumeOptions";
+import { exerciseNumbers } from "@/shared/lib/exerciseNumber";
 
 function hasValue(s: DraftSet): boolean {
   return Boolean(s.reps || s.weight || s.sec || s.min);
@@ -269,6 +270,9 @@ export function ActiveStrengthScreen({
     );
   }
 
+  // Real exercises 1, 2, 3 …; warm-up-only ones get "W".
+  const numbers = exerciseNumbers(exercises);
+
   return (
     <div className="p-4" onPointerDown={markActive} onKeyDown={markActive}>
       {/* Title, buttons and the running time stay pinned at the top while
@@ -315,6 +319,7 @@ export function ActiveStrengthScreen({
       {exercises.map((ex, i) => (
         <LoggingSetBlock
           key={i}
+          number={numbers[i]}
           exercise={ex}
           onChange={(next) => updateExercise(i, next)}
           onRemove={() => removeExercise(i)}
@@ -349,11 +354,13 @@ export function ActiveStrengthScreen({
  * "last time" data loads per exercise without breaking rules-of-hooks when
  * exercises are added/removed from the list above. */
 function LoggingSetBlock({
+  number,
   exercise,
   onChange,
   onRemove,
   onOpenDetail,
 }: {
+  number: number | null;
   exercise: DraftExercise;
   onChange: (next: DraftExercise) => void;
   onRemove: () => void;
@@ -371,6 +378,7 @@ function LoggingSetBlock({
   return (
     <SetBlock
       exercise={exercise}
+      number={number}
       mode="log"
       previousSets={previousSets}
       record={record}

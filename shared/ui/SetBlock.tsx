@@ -4,7 +4,7 @@ import { GripVertical, Trophy } from "lucide-react";
 import { beatsWeight, formatKg, num } from "@/shared/lib/records";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
+import { ExerciseNumber } from "./ExerciseNumber";
 import { CheckIcon, ClockIcon } from "./icons";
 import { Confetti } from "./Confetti";
 import { SwipeToDelete } from "./SwipeToDelete";
@@ -53,10 +53,10 @@ export const SetBlock = forwardRef<
      * reference line and input placeholders. `null` = checked, no history
      * yet. `undefined` = not applicable (e.g. routine editor). */
     previousSets?: DraftSet[] | null;
-    /** This exercise's 1-based position among its siblings — shown as a
-     * small number badge. Only meaningful where exercises have a stable,
-     * user-visible order (the routine editor); omitted elsewhere. */
-    position?: { index: number };
+    /** The exercise's number in front of its name (see
+     * shared/lib/exerciseNumber): a number, null for a warm-up-only one
+     * ("W"), or left out for none. */
+    number?: number | null;
     onChange: (next: DraftExercise) => void;
     onRemove: () => void;
     onOpenDetail?: () => void;
@@ -88,7 +88,7 @@ export const SetBlock = forwardRef<
     exercise,
     mode,
     previousSets,
-    position,
+    number,
     onChange,
     onRemove,
     onOpenDetail,
@@ -229,18 +229,13 @@ export const SetBlock = forwardRef<
             <GripVertical className="h-4.5 w-4.5" strokeWidth={2} />
           </button>
         )}
-        {position && (
-          <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-semibold text-muted-2">
-            {position.index + 1}
-          </span>
-        )}
+        {number !== undefined && <ExerciseNumber number={number} />}
         <button
           type="button"
           onClick={onOpenDetail}
           disabled={!onOpenDetail}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <ExerciseThumb name={exercise.name} />
           <span className="truncate text-[15.5px] font-semibold tracking-tight">
             {exercise.name}
           </span>

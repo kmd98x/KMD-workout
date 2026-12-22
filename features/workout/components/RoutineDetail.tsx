@@ -4,7 +4,6 @@ import { useMutation, usePreloadedQuery, useQuery, type Preloaded } from "convex
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
-import { ExerciseThumb } from "@/features/exercises/components/ExerciseThumb";
 import { MusclePanel } from "@/features/exercises/components/MusclePanel";
 import { ActiveStrengthScreen } from "@/features/logging/components/ActiveStrengthScreen";
 import { useActiveWorkout } from "@/features/logging/context/ActiveWorkoutContext";
@@ -15,6 +14,8 @@ import { RoutineEditorSheet } from "../editors/RoutineEditorSheet";
 import { RoutineTrendChart } from "./RoutineTrendChart";
 import { AppHeader } from "@/shared/ui/AppHeader";
 import { BackBar } from "@/shared/ui/BackBar";
+import { exerciseNumbers } from "@/shared/lib/exerciseNumber";
+import { ExerciseNumber } from "@/shared/ui/ExerciseNumber";
 
 export function RoutineDetail({
   preloaded,
@@ -41,6 +42,8 @@ export function RoutineDetail({
   const customByName = Object.fromEntries(
     customExercises.map((c) => [c.name, { primaryMuscle: c.primaryMuscle }])
   );
+
+  const numbers = exerciseNumbers(routine.exercises);
 
   return (
     <div className="pt-2">
@@ -95,11 +98,8 @@ export function RoutineDetail({
             onClick={() => router.push(`/exercises/${encodeURIComponent(ex.name)}`)}
             className="mb-2 flex items-center gap-3"
           >
-            <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-surface-2 text-[11px] font-semibold text-muted-2">
-              {i + 1}
-            </span>
-            <ExerciseThumb name={ex.name} />
-            <span className="text-[16.5px] font-semibold tracking-tight text-blue">
+            <ExerciseNumber number={numbers[i]} />
+            <span className="text-left text-[16.5px] font-semibold tracking-tight text-blue">
               {ex.name}
             </span>
           </button>
