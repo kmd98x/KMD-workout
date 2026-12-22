@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { intensityLabel } from "@/features/logging/lib/intensity";
 import { formatDuration, formatMonthTitle, formatTimeRange } from "@/shared/lib/date";
+import { realExerciseCount } from "@/shared/lib/exerciseNumber";
 
 const WEEKDAY = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 
@@ -86,8 +87,11 @@ function SessionRow({ session, first }: { session: Doc<"sessions">; first: boole
   if (isStrength) {
     const exercises = session.exercises ?? [];
     const setCount = exercises.reduce((sum, ex) => sum + ex.sets.filter((s) => !s.warmup).length, 0);
+    // Warm-up-only exercises don't count (Martina: 8 exercises with 3
+    // warm-ups are 5 exercises).
+    const exerciseCount = realExerciseCount(exercises);
     what = [
-      `${exercises.length} ${exercises.length === 1 ? "oefening" : "oefeningen"}`,
+      `${exerciseCount} ${exerciseCount === 1 ? "oefening" : "oefeningen"}`,
       `${setCount} ${setCount === 1 ? "set" : "sets"}`,
     ];
   } else {
