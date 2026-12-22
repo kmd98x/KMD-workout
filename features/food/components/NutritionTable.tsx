@@ -18,9 +18,9 @@ export const NUTRITION_COLUMNS = [
  * has its columns in exactly the same place, whatever the numbers are. */
 const COLUMN_WIDTH: Record<(typeof NUTRITION_COLUMNS)[number][0], string> = {
   kcal: "w-[4.5rem] md:w-[5rem]",
-  fat: "w-[3.75rem] md:w-[4.5rem]",
-  saturatedFat: "w-[5rem] md:w-[6.5rem]",
-  carbs: "w-[5.75rem] md:w-[7rem]",
+  fat: "w-[3.5rem] md:w-[4.5rem]",
+  saturatedFat: "w-[4rem] md:w-[6.5rem]",
+  carbs: "w-[4.25rem] md:w-[7rem]",
   sugar: "w-[3.75rem] md:w-[4.75rem]",
   protein: "w-[3.75rem] md:w-[4.75rem]",
 };
@@ -70,9 +70,10 @@ export function NutritionTable({
   const num = "px-1.5 text-right whitespace-nowrap md:px-2";
   // Headers may wrap ("Verzadigd / vet") on a phone; values never do.
   const head = "px-1.5 text-right md:px-2";
-  // The actions (edit, delete) stay in view on a phone too, on the right.
-  const stickyEnd =
-    "sticky right-0 z-10 w-18 bg-tile shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.7)] md:static md:bg-transparent md:shadow-none";
+  // The actions (edit, delete) at the end of the row. On a phone they
+  // scroll along with the values (Martina: "potlood en prullenbak hoeven
+  // niet fixed te zijn"), so the values get all the room.
+  const stickyEnd = "w-18";
 
   const keyOpen = (r: NutritionTableRow) => (e: KeyboardEvent) => {
     if (r.onOpen && (e.key === "Enter" || e.key === " ")) {
@@ -85,11 +86,14 @@ export function NutritionTable({
     <div className="overflow-x-auto [scrollbar-width:none]">
       <table
         className={`w-full table-fixed border-collapse text-[13.5px] tabular-nums md:min-w-0 md:text-[14px] ${
-          hasTrailing ? "min-w-[38.75rem]" : "min-w-[34.25rem]"
+          hasTrailing ? "min-w-[33.5rem]" : "min-w-[29rem]"
         }`}
       >
         <colgroup>
-          <col />
+          {/* On the phone the name column is narrow (Martina: "die linker
+              balk iets minder lang"), so more values fit next to it; long
+              names take a third line. On a laptop it takes what's left. */}
+          <col className="w-[5.25rem] md:w-auto" />
           {NUTRITION_COLUMNS.map(([k]) => (
             <col key={k} className={COLUMN_WIDTH[k]} />
           ))}
@@ -103,7 +107,17 @@ export function NutritionTable({
             </th>
             {NUTRITION_COLUMNS.map(([k, label]) => (
               <th key={k} scope="col" className={`${head} pb-3 font-medium`}>
-                {label}
+                {k === "carbs" ? (
+                  // May break as "Koolhy- / draten" in the narrow phone column.
+                  label.replace("Koolhydraten", "Koolhy\u00addraten")
+                ) : k === "saturatedFat" ? (
+                  <>
+                    <span className="md:hidden">Verz. vet</span>
+                    <span className="hidden md:inline">{label}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </th>
             ))}
             {hasTrailing && <th className={`${stickyEnd} pb-3`} aria-label="Acties" />}
@@ -121,8 +135,10 @@ export function NutritionTable({
                 r.onOpen ? "cursor-pointer focus-visible:outline-2 focus-visible:outline-blue" : ""
               }`}
             >
-              <th scope="row" className={`${stickyCell} py-4 pr-3 text-left font-normal`}>
-                <span className={`line-clamp-2 text-[14px] leading-snug ${r.quiet ? "text-muted" : "text-ink"}`}>
+              <th scope="row" className={`${stickyCell} py-4 pr-2 text-left font-normal md:pr-3`}>
+                <span
+                  className={`line-clamp-3 text-[14px] leading-snug hyphens-auto [overflow-wrap:anywhere] md:line-clamp-2 ${r.quiet ? "text-muted" : "text-ink"}`}
+                >
                   {r.title}
                 </span>
                 {r.amount && (
@@ -154,7 +170,7 @@ export function NutritionTable({
         {total && (
           <tfoot>
             <tr className="border-t border-line">
-              <th scope="row" className={`${stickyCell} py-4 pr-3 text-left font-medium`}>
+              <th scope="row" className={`${stickyCell} py-4 pr-2 text-left font-medium md:pr-3`}>
                 {total.label}
               </th>
               {NUTRITION_COLUMNS.map(([k]) => (
