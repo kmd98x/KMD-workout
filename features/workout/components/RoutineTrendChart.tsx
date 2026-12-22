@@ -5,6 +5,8 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { LineChart } from "@/shared/charts/LineChart";
+import { useVolumeOptions } from "@/features/logging/lib/useVolumeOptions";
+import { computeSessionVolume, type VolumeOptions } from "@/shared/lib/volume";
 import { Chip } from "@/shared/ui/Chip";
 
 type Metric = "volume" | "reps" | "duration";
@@ -19,20 +21,6 @@ type TargetSets = {
   cardio: boolean;
   sets: { weight?: string; reps?: string; warmup?: boolean }[];
 }[];
-
-function totalVolume(exercises: TargetSets) {
-  let v = 0;
-  for (const ex of exercises) {
-    if (ex.cardio) continue;
-    for (const s of ex.sets) {
-      if (s.warmup) continue;
-      const reps = Number(s.reps) || 0;
-      const weight = Number(s.weight) || 0;
-      if (reps > 0) v += weight * reps;
-    }
-  }
-  return v;
-}
 
 function totalReps(exercises: TargetSets) {
   let r = 0;
@@ -54,10 +42,10 @@ function formatValue(metric: Metric, v: number) {
   return `${rounded}`;
 }
 
-function valueOf(metric: Metric, session: Doc<"sessions">) {
+function valueOf(metric: Metric, session: Doc<"sessions">, volume: (ts: number) => VolumeOptions) {
   if (metric === "duration") return session.durationSec / 60;
   const exercises = session.exercises ?? [];
-  return metric === "reps" ? totalReps(exercises) : totalVolume(exercises);
+  return metric === "reps" ? totalReps(exercises) : computeSessionVolume(exercises, volume(session.ts));
 }
 
 /** Routine detail's "at a glance" trend: metric switcher + headline stat +
@@ -65,6 +53,7 @@ function valueOf(metric: Metric, session: Doc<"sessions">) {
  * target sets as a "planned" headline if it's never been logged yet). */
 export function RoutineTrendChart({ routine }: { routine: Doc<"routines"> }) {
   const [metric, setMetric] = useState<Metric>("volume");
+  const volumeOptions = useVolumeOptions();
   const sessions = useQuery(api.logging.getRoutineSessions, {
     routineId: routine._id,
   });
@@ -75,14 +64,14 @@ export function RoutineTrendChart({ routine }: { routine: Doc<"routines"> }) {
 
   // Query returns newest-first; the chart reads left-to-right chronologically.
   const chronological = [...sessions].reverse();
-  const points = chronological.map((s) => ({ ts: s.ts, value: valueOf(metric, s) }));
+  const points = chronological.map((s) => ({ ts: s.ts, value: valueOf(metric, s, volumeOptions.at) }));
 
   const headline =
     sessions.length > 0
       ? formatValue(metric, points[points.length - 1].value)
       : metric === "duration"
         ? "–"
-        : `${formatValue(metric, metric === "reps" ? totalReps(routine.exercises) : totalVolume(routine.exercises))} gepland`;
+        : `${formatValue(metric, metric === "reps" ? totalReps(routine.exercises) : computeSessionVolume(routine.exercises, volumeOptions.at(Number.MAX_SAFE_INTEGER)))} gepland`;
 
   return (
     <div className="mb-6">

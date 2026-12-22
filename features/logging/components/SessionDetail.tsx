@@ -9,18 +9,21 @@ import { SessionEditorSheet } from "@/features/logging/editors/SessionEditorShee
 import { formatDuration, formatLongDate, formatTimeRange } from "@/shared/lib/date";
 import { computeSessionVolume } from "@/shared/lib/volume";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
-import { BackIcon, TrashIcon } from "@/shared/ui/icons";
+import { TrashIcon } from "@/shared/ui/icons";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { SetTable } from "@/shared/ui/SetTable";
 import { intensityLabel } from "../lib/intensity";
 import { AppHeader } from "@/shared/ui/AppHeader";
 import { TimeSplit } from "./TimeSplit";
+import { useVolumeOptions } from "../lib/useVolumeOptions";
+import { BackBar } from "@/shared/ui/BackBar";
 
 export function SessionDetail({
   preloaded,
 }: {
   preloaded: Preloaded<typeof api.logging.getSession>;
 }) {
+  const volumeOptions = useVolumeOptions();
   const session = usePreloadedQuery(preloaded);
   const customExercises = useQuery(api.exercises.listCustomExercises) ?? [];
   const deleteSession = useMutation(api.logging.deleteSession);
@@ -49,20 +52,13 @@ export function SessionDetail({
     (session.exercises ?? []).some((ex) => !ex.cardio);
   const volume =
     session.type === "strength"
-      ? computeSessionVolume(session.exercises ?? [])
+      ? computeSessionVolume(session.exercises ?? [], volumeOptions.at(session.ts))
       : 0;
 
   return (
     <div className="pt-2">
       <AppHeader />
-      <button
-        type="button"
-        onClick={() => router.back()}
-        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-[6px] px-1.5 py-2 text-[15px] font-medium text-muted"
-      >
-        <BackIcon />
-        Terug
-      </button>
+      <BackBar onBack={() => router.back()} />
 
       <div className="mb-1 flex items-center justify-between gap-3">
         <h1 className="text-[26px] leading-tight font-medium tracking-[-0.03em]">{title}</h1>

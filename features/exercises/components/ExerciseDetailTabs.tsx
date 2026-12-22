@@ -18,7 +18,6 @@ import {
   type TopSet,
 } from "@/shared/lib/records";
 import { Segmented } from "@/shared/ui/Segmented";
-import { BackIcon } from "@/shared/ui/icons";
 import { SetTable } from "@/shared/ui/SetTable";
 import { exInfo } from "../library/exInfo";
 import { CARDIO, muscleLabel, nl } from "../library/library";
@@ -28,6 +27,8 @@ import { ExerciseThumb } from "./ExerciseThumb";
 import { Alternatives, ExerciseFacts, GoalSuitability, TrainingParams } from "./ExerciseInsights";
 import { AppHeader } from "@/shared/ui/AppHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
+import { bodyWeightAt, liftedKg } from "@/shared/lib/volume";
+import { BackBar } from "@/shared/ui/BackBar";
 
 type Tab = "summary" | "history" | "info";
 const TABS: { id: Tab; label: string }[] = [
@@ -60,14 +61,7 @@ export function ExerciseDetailTabs({ name, onBack }: { name: string; onBack?: ()
   return (
     <div className={onBack ? "px-4 pt-3 pb-6" : "pt-2"}>
       {!onBack && <AppHeader />}
-      <button
-        type="button"
-        onClick={() => (onBack ? onBack() : router.back())}
-        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-[6px] px-1.5 py-2 text-[15px] font-medium text-muted"
-      >
-        <BackIcon />
-        Terug
-      </button>
+      <BackBar onBack={() => (onBack ? onBack() : router.back())} inSheet={Boolean(onBack)} />
 
       <div className="mb-7 flex items-center gap-3.5">
         <ExerciseThumb name={name} />
@@ -187,7 +181,11 @@ type Stats = {
   latest1rm: { value: number; set: TopSet; ts: number } | null;
 };
 
-function computeStats(matchesDesc: ExerciseHistoryMatch[], assisted: boolean): Stats {
+function computeStats(
+  matchesDesc: ExerciseHistoryMatch[],
+  assisted: boolean,
+  weighings: { ts: number; weight?: number }[] = []
+): Stats {
   const asc = [...matchesDesc].reverse();
   const s: Stats = {
     times: asc.length,
@@ -204,13 +202,16 @@ function computeStats(matchesDesc: ExerciseHistoryMatch[], assisted: boolean): S
   const byReps = new Map<number, { weight: number; ts: number }>();
   for (const m of asc) {
     const sets = workingSets(m.sets, assisted);
+    // With help: what she really lifted, body weight minus the help.
+    const bodyWeight = assisted ? bodyWeightAt(weighings, m.ts) : null;
     let volume = 0;
     let session1rm: { value: number; set: TopSet } | null = null;
     for (const set of sets) {
       if (!s.heaviest || isBetter(set, s.heaviest.set, assisted)) s.heaviest = { set, ts: m.ts };
       if (!s.mostReps || set.reps > s.mostReps.set.reps) s.mostReps = { set, ts: m.ts };
+      const kg = liftedKg(set.weight, assisted, bodyWeight);
+      if (kg !== null) volume += kg * set.reps;
       if (!assisted) {
-        volume += set.weight * set.reps;
         if (!s.bestSet || set.weight * set.reps > s.bestSet.set.weight * s.bestSet.set.reps) s.bestSet = { set, ts: m.ts };
         const orm = estimated1RM(set.weight, set.reps);
         if (orm !== null) {
@@ -223,7 +224,7 @@ function computeStats(matchesDesc: ExerciseHistoryMatch[], assisted: boolean): S
         byReps.set(set.reps, { weight: set.weight, ts: m.ts });
       }
     }
-    if (!assisted && sets.length > 0) {
+    if (sets.length > 0 && (!assisted || bodyWeight !== null)) {
       s.volumes.push({ ts: m.ts, volume });
       if (!s.bestSession || volume > s.bestSession.volume) s.bestSession = { volume, ts: m.ts };
     }
@@ -258,7 +259,7 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
 
   if (matches === undefined || pref === undefined) return <div className="h-60 animate-pulse rounded-card bg-surface" />;
   const assisted = pref.assisted;
-  const s = computeStats(matches, assisted);
+  const s = computeStats(matches, assisted, measurements ?? []);
   const held = longestHold(matches);
   const bodyWeight = measurements?.find((m) => m.weight !== undefined)?.weight ?? null;
 
@@ -309,11 +310,13 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
 
   return (
     <>
-      {!assisted && recent.length >= 2 && (
+      {recent.length >= 2 && (
         <Card className="px-6 pt-6 pb-5">
           <div className="mb-3 flex items-baseline justify-between">
             <span className="text-[17px] font-medium tracking-tight">Sessievolume</span>
-            <span className="text-[12.5px] text-muted">gewicht × herhalingen</span>
+            <span className="text-[12.5px] text-muted">
+              {assisted ? "(lichaamsgewicht − hulp) × herh." : "gewicht × herhalingen"}
+            </span>
           </div>
           <BarChart
             points={recent.map((v, i) => ({
@@ -342,6 +345,7 @@ function StrengthSummary({ name, matches }: { name: string; matches: ExerciseHis
                 note={`met ${formatKg(s.mostReps.set.weight)} kg`}
               />
             )}
+            {s.bestSession && <Row label="Beste sessievolume" value={`${formatKg(s.bestSession.volume)} kg`} />}
           </>
         ) : (
           <>

@@ -3,6 +3,7 @@ import { v, type Infer } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { requireUserId } from "./lib/auth";
+import { assistedByDefault } from "../shared/lib/assisted";
 import { assistedNames } from "./lib/sessionAnalysis";
 import { workingSets } from "../shared/lib/records";
 
@@ -163,12 +164,12 @@ export const getExercisePref = query({
   returns: v.object({ assisted: v.boolean() }),
   handler: async (ctx, { name }) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) return { assisted: false };
+    if (!userId) return { assisted: assistedByDefault(name) };
     const pref = await ctx.db
       .query("exercisePrefs")
       .withIndex("by_user_name", (q) => q.eq("userId", userId).eq("name", name))
       .unique();
-    return { assisted: pref?.assisted ?? false };
+    return { assisted: pref?.assisted ?? assistedByDefault(name) };
   },
 });
 
@@ -184,6 +185,22 @@ export const setExerciseAssisted = mutation({
       .unique();
     if (pref) await ctx.db.patch(pref._id, { assisted });
     else await ctx.db.insert("exercisePrefs", { userId, name: trimmed, assisted });
+  },
+});
+
+/** The saved "met hulpgewicht" switches, so the app can tell which
+ * exercises are assisted (together with assistedByDefault). */
+export const getAssistedPrefs = query({
+  args: {},
+  returns: v.array(v.object({ name: v.string(), assisted: v.boolean() })),
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+    const prefs = await ctx.db
+      .query("exercisePrefs")
+      .withIndex("by_user_name", (q) => q.eq("userId", userId))
+      .take(1000);
+    return prefs.map((p) => ({ name: p.name, assisted: p.assisted }));
   },
 });
 

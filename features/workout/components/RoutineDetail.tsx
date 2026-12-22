@@ -9,12 +9,12 @@ import { MusclePanel } from "@/features/exercises/components/MusclePanel";
 import { ActiveStrengthScreen } from "@/features/logging/components/ActiveStrengthScreen";
 import { useActiveWorkout } from "@/features/logging/context/ActiveWorkoutContext";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
-import { BackIcon } from "@/shared/ui/icons";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { SetTable } from "@/shared/ui/SetTable";
 import { RoutineEditorSheet } from "../editors/RoutineEditorSheet";
 import { RoutineTrendChart } from "./RoutineTrendChart";
 import { AppHeader } from "@/shared/ui/AppHeader";
+import { BackBar } from "@/shared/ui/BackBar";
 
 export function RoutineDetail({
   preloaded,
@@ -45,14 +45,7 @@ export function RoutineDetail({
   return (
     <div className="pt-2">
       <AppHeader />
-      <button
-        type="button"
-        onClick={() => router.push("/training")}
-        className="mb-2 -ml-1.5 flex items-center gap-1 rounded-[6px] px-1.5 py-2 text-[15px] font-medium text-muted"
-      >
-        <BackIcon />
-        Training
-      </button>
+      <BackBar onBack={() => router.push("/training")} label="Training" />
 
       <h1 className="mb-4 text-[26px] leading-tight font-medium tracking-[-0.03em]">
         {routine.name}

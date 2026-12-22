@@ -20,6 +20,8 @@ import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
 import { warmupSecOf, withoutTickTimes } from "../lib/warmup";
 import { WorkoutClock } from "./WorkoutClock";
 import { WorkoutSummaryScreen } from "./WorkoutSummaryScreen";
+import { computeSessionVolume } from "@/shared/lib/volume";
+import { useVolumeOptions } from "../lib/useVolumeOptions";
 
 function hasValue(s: DraftSet): boolean {
   return Boolean(s.reps || s.weight || s.sec || s.min);
@@ -62,6 +64,7 @@ export function ActiveStrengthScreen({
   const finishStrengthSession = useMutation(api.logging.finishStrengthSession);
   const updateSessionNotes = useMutation(api.logging.updateSessionNotes);
   const customExercises = useQuery(api.exercises.listCustomExercises) ?? [];
+  const volumeOptions = useVolumeOptions();
 
   const [exercises, setExercises] = useState<DraftExercise[]>(initialExercises);
   const [phase, setPhase] = useState<"log" | "summary">("log");
@@ -232,7 +235,8 @@ export function ActiveStrengthScreen({
   }
 
   if (phase === "summary") {
-    let volume = 0;
+    // Assisted exercises count body weight minus the help (shared/lib/volume).
+    const volume = computeSessionVolume(exercises, volumeOptions.at(startTs));
     let setCount = 0;
     exercises.forEach((ex) => {
       ex.sets.forEach((s) => {
@@ -243,11 +247,7 @@ export function ActiveStrengthScreen({
           if ((Number(s.sec) || 0) > 0) setCount++;
         } else {
           const reps = Number(s.reps) || 0;
-          const w = Number(s.weight) || 0;
-          if (reps > 0) {
-            setCount++;
-            volume += w * reps;
-          }
+          if (reps > 0) setCount++;
         }
       });
     });
