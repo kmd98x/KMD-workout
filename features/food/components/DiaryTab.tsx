@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "convex/react";
-import { BookmarkPlus, Pencil, Trash2 } from "lucide-react";
+import { BookmarkPlus, Copy, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
@@ -18,6 +18,7 @@ import {
 } from "../lib/food";
 import { formatDay } from "../lib/days";
 import { entryToItem } from "../lib/recipes";
+import { CopySheet } from "./CopySheet";
 import { DayNav } from "./DayNav";
 import { EntrySheet } from "./EntrySheet";
 import { QuickEntrySheet } from "./QuickEntrySheet";
@@ -46,6 +47,18 @@ export function DiaryTab({
       <RecipeEditorSheet
         initialName={`${MOMENT_LABEL[moment]} van ${formatDay(day).toLowerCase()}`}
         initialItems={rows.map(entryToItem)}
+      />,
+    );
+
+  const copy = (rows: Doc<"foodEntries">[], moment?: MomentKey) =>
+    push(
+      "food-copy",
+      <CopySheet
+        fromDay={day}
+        moment={moment}
+        count={rows.length}
+        kcal={sumNutrients(rows).kcal}
+        onCopied={onDayChange}
       />,
     );
 
@@ -81,6 +94,7 @@ export function DiaryTab({
                 setPendingDelete(entry);
               }}
               onSaveAsRecipe={(rows) => saveAsRecipe(m, rows)}
+              onCopy={(rows) => copy(rows, m)}
             />
           ))}
 
@@ -97,6 +111,14 @@ export function DiaryTab({
                 total={{ label: "Totaal", values: sumNutrients(entries) }}
               />
             </div>
+            <button
+              type="button"
+              onClick={() => copy(entries)}
+              className="mt-3 flex items-center gap-2 px-1 py-1.5 text-[13.5px] text-muted hover:text-ink"
+            >
+              <Copy className="h-4 w-4" strokeWidth={1.6} />
+              Hele dag kopiëren
+            </button>
             {missing > 0 && (
               <p className="mt-4 px-1 text-[13px] leading-snug text-orange">
                 {missing === 1 ? "1 regel heeft" : `${missing} regels hebben`} nog geen voedingswaarden en{" "}
@@ -138,12 +160,14 @@ function MomentSection({
   onOpen,
   onDelete,
   onSaveAsRecipe,
+  onCopy,
 }: {
   moment: MomentKey;
   entries: Doc<"foodEntries">[];
   onOpen: (entry: Doc<"foodEntries">) => void;
   onDelete: (entry: Doc<"foodEntries">) => void;
   onSaveAsRecipe: (rows: Doc<"foodEntries">[]) => void;
+  onCopy: (rows: Doc<"foodEntries">[]) => void;
 }) {
   return (
     <section className="mb-12" aria-label={MOMENT_LABEL[moment]}>
@@ -188,14 +212,24 @@ function MomentSection({
         />
       </div>
 
-      <button
-        type="button"
-        onClick={() => onSaveAsRecipe(entries)}
-        className="mt-3 flex items-center gap-2 px-1 py-1.5 text-[13.5px] text-muted hover:text-ink"
-      >
-        <BookmarkPlus className="h-4 w-4" strokeWidth={1.6} />
-        Bewaar {MOMENT_LABEL[moment].toLowerCase()} als recept
-      </button>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 px-1">
+        <button
+          type="button"
+          onClick={() => onSaveAsRecipe(entries)}
+          className="flex items-center gap-2 py-1.5 text-[13.5px] text-muted hover:text-ink"
+        >
+          <BookmarkPlus className="h-4 w-4" strokeWidth={1.6} />
+          Bewaar {MOMENT_LABEL[moment].toLowerCase()} als recept
+        </button>
+        <button
+          type="button"
+          onClick={() => onCopy(entries)}
+          className="flex items-center gap-2 py-1.5 text-[13.5px] text-muted hover:text-ink"
+        >
+          <Copy className="h-4 w-4" strokeWidth={1.6} />
+          Kopiëren
+        </button>
+      </div>
     </section>
   );
 }

@@ -234,6 +234,61 @@ export const addEntry = mutation({
   },
 });
 
+/** Most rows one copy may make (a whole day is far less). */
+const COPY_CAP = 100;
+
+/**
+ * Copies a meal, or a whole day, to another day (Martina: "zet het ontbijt
+ * van gisteren ook op vandaag"). The copies are new rows with the same
+ * product, amount and values; changing one later leaves the other alone.
+ * `moment` left out = the whole day, each row in its own meal; `toMoment`
+ * puts a copied meal in another meal (e.g. lunch → diner).
+ */
+export const copyEntries = mutation({
+  args: {
+    fromDate: v.string(),
+    toDate: v.string(),
+    moment: v.optional(foodMoment),
+    toMoment: v.optional(foodMoment),
+  },
+  returns: v.number(),
+  handler: async (ctx, { fromDate, toDate, moment, toMoment }) => {
+    const userId = await requireUserId(ctx);
+    checkDate(fromDate);
+    checkDate(toDate);
+    const rows = (
+      await ctx.db
+        .query("foodEntries")
+        .withIndex("by_user_date", (q) => q.eq("userId", userId).eq("date", fromDate))
+        .take(COPY_CAP + 1)
+    ).filter((e) => !e.isWeekendEstimate && (moment === undefined || e.moment === moment));
+    if (rows.length > COPY_CAP) throw new Error("Too many rows to copy.");
+    const now = Date.now();
+    for (const e of rows) {
+      await ctx.db.insert("foodEntries", {
+        userId,
+        date: toDate,
+        moment: moment !== undefined && toMoment !== undefined ? toMoment : e.moment,
+        group: e.group,
+        isRedMeat: e.isRedMeat,
+        productId: e.productId,
+        productName: e.productName,
+        grams: e.grams,
+        kcal: e.kcal,
+        fat: e.fat,
+        saturatedFat: e.saturatedFat,
+        carbs: e.carbs,
+        sugar: e.sugar,
+        protein: e.protein,
+        estimated: e.estimated,
+        valuesMissing: e.valuesMissing,
+        createdAt: now,
+      });
+    }
+    return rows.length;
+  },
+});
+
 /** Recomputes the nutrients from the chosen product. If the entry's
  * product has since been deleted (or it was imported without one), the
  * entry's own per-gram values are rescaled instead. */
