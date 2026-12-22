@@ -111,8 +111,29 @@ function SessionRow({ session, first }: { session: Doc<"sessions">; first: boole
         <div className="truncate text-[16px] leading-tight font-medium tracking-tight text-ink">{title}</div>
         {when.length > 0 && <div className="mt-2 text-[13px] text-muted tabular-nums">{dotted(when)}</div>}
         <div className="mt-1 text-[12.5px] text-muted-2">{dotted(what)}</div>
+        {session.warmupSec !== undefined && session.warmupSec < durationSec && (
+          <MiniSplit warmupSec={session.warmupSec} durationSec={durationSec} />
+        )}
       </div>
     </Link>
+  );
+}
+
+/** Warm-up and training as one thin bar, like after a workout but small:
+ * the warm-up minutes on the left, the training on the right. */
+function MiniSplit({ warmupSec, durationSec }: { warmupSec: number; durationSec: number }) {
+  const share = Math.min(92, Math.max(8, (warmupSec / durationSec) * 100));
+  return (
+    <div className="mt-3 max-w-56">
+      <div aria-hidden="true" className="flex h-0.75 gap-0.5">
+        <span className="rounded-full bg-muted-2/55" style={{ width: `${share}%` }} />
+        <span className="flex-1 rounded-full bg-beige/80" />
+      </div>
+      <div className="mt-1.5 flex justify-between text-[11.5px] text-muted-2 tabular-nums">
+        <span>Warming-up {formatDuration(warmupSec)}</span>
+        <span>Training {formatDuration(durationSec - warmupSec)}</span>
+      </div>
+    </div>
   );
 }
 
