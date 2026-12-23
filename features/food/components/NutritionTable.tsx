@@ -17,12 +17,12 @@ export const NUTRITION_COLUMNS = [
 /** Fixed width per value column (phone / laptop), so every table on a page
  * has its columns in exactly the same place, whatever the numbers are. */
 const COLUMN_WIDTH: Record<(typeof NUTRITION_COLUMNS)[number][0], string> = {
-  kcal: "w-[4.5rem] md:w-[5rem]",
-  fat: "w-[3.5rem] md:w-[4.5rem]",
-  saturatedFat: "w-[4rem] md:w-[6.5rem]",
-  carbs: "w-[4.25rem] md:w-[7rem]",
-  sugar: "w-[3.75rem] md:w-[4.75rem]",
-  protein: "w-[3.75rem] md:w-[4.75rem]",
+  kcal: "w-[4.5rem] @3xl:w-[5rem]",
+  fat: "w-[3.5rem] @3xl:w-[4.5rem]",
+  saturatedFat: "w-[4rem] @3xl:w-[6.5rem]",
+  carbs: "w-[4.25rem] @3xl:w-[7rem]",
+  sugar: "w-[3.75rem] @3xl:w-[4.75rem]",
+  protein: "w-[3.75rem] @3xl:w-[4.75rem]",
 };
 
 /** Every nutrient value with exactly two decimals, never rounded away:
@@ -66,10 +66,17 @@ export function NutritionTable({
 }) {
   const hasTrailing = rows.some((r) => r.trailing);
   const spacer = !hasTrailing && alignWithActions;
-  const stickyCell = "sticky left-0 z-10 bg-tile shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)] md:bg-transparent md:shadow-none";
-  const num = "px-1.5 text-right whitespace-nowrap md:px-2";
+  // The name stays put while the values scroll sideways; its background and
+  // shadow are only needed then, so they go once the whole table fits (in a
+  // window on a laptop the tile behind it is another colour).
+  const stickyCell = `sticky left-0 z-10 bg-tile shadow-[8px_0_8px_-8px_rgba(0,0,0,0.7)] @3xl:bg-transparent @3xl:shadow-none ${
+    hasTrailing
+      ? "@min-[33.5rem]:bg-transparent @min-[33.5rem]:shadow-none"
+      : "@min-[29rem]:bg-transparent @min-[29rem]:shadow-none"
+  }`;
+  const num = "px-1.5 text-right whitespace-nowrap @3xl:px-2";
   // Headers may wrap ("Verzadigd / vet") on a phone; values never do.
-  const head = "px-1.5 text-right md:px-2";
+  const head = "px-1.5 text-right @3xl:px-2";
   // The actions (edit, delete) at the end of the row. On a phone they
   // scroll along with the values (Martina: "potlood en prullenbak hoeven
   // niet fixed te zijn"), so the values get all the room.
@@ -83,22 +90,25 @@ export function NutritionTable({
   };
 
   return (
-    <div className="overflow-x-auto [scrollbar-width:none]">
+    // The wide layout depends on the room the table has, not on the screen:
+    // in a window on a laptop (e.g. "Kies een product") it keeps the phone
+    // layout, otherwise the name column was squeezed to nothing.
+    <div className="@container overflow-x-auto [scrollbar-width:none]">
       <table
-        className={`w-full table-fixed border-collapse text-[13.5px] tabular-nums md:min-w-0 md:text-[14px] ${
+        className={`w-full table-fixed border-collapse text-[13.5px] tabular-nums @3xl:min-w-0 @3xl:text-[14px] ${
           hasTrailing ? "min-w-[33.5rem]" : "min-w-[29rem]"
         }`}
       >
         <colgroup>
           {/* On the phone the name column is narrow (Martina: "die linker
               balk iets minder lang"), so more values fit next to it; long
-              names take a third line. On a laptop it takes what's left. */}
-          <col className="w-[5.25rem] md:w-auto" />
+              names take a third line. With room (a laptop page) it takes what's left. */}
+          <col className="w-[5.25rem] @3xl:w-auto" />
           {NUTRITION_COLUMNS.map(([k]) => (
             <col key={k} className={COLUMN_WIDTH[k]} />
           ))}
           {hasTrailing && <col className="w-18" />}
-          {spacer && <col className="w-0 md:w-18" />}
+          {spacer && <col className="w-0 @3xl:w-18" />}
         </colgroup>
         <thead>
           <tr className="align-bottom text-[12.5px] leading-tight font-medium text-muted">
@@ -112,8 +122,8 @@ export function NutritionTable({
                   label.replace("Koolhydraten", "Koolhy\u00addraten")
                 ) : k === "saturatedFat" ? (
                   <>
-                    <span className="md:hidden">Verz. vet</span>
-                    <span className="hidden md:inline">{label}</span>
+                    <span className="@3xl:hidden">Verz. vet</span>
+                    <span className="hidden @3xl:inline">{label}</span>
                   </>
                 ) : (
                   label
@@ -135,9 +145,9 @@ export function NutritionTable({
                 r.onOpen ? "cursor-pointer focus-visible:outline-2 focus-visible:outline-blue" : ""
               }`}
             >
-              <th scope="row" className={`${stickyCell} py-4 pr-2 text-left font-normal md:pr-3`}>
+              <th scope="row" className={`${stickyCell} py-4 pr-2 text-left font-normal @3xl:pr-3`}>
                 <span
-                  className={`line-clamp-3 text-[14px] leading-snug hyphens-auto [overflow-wrap:anywhere] md:line-clamp-2 ${r.quiet ? "text-muted" : "text-ink"}`}
+                  className={`line-clamp-3 text-[14px] leading-snug hyphens-auto [overflow-wrap:anywhere] @3xl:line-clamp-2 ${r.quiet ? "text-muted" : "text-ink"}`}
                 >
                   {r.title}
                 </span>
@@ -170,7 +180,7 @@ export function NutritionTable({
         {total && (
           <tfoot>
             <tr className="border-t border-line">
-              <th scope="row" className={`${stickyCell} py-4 pr-2 text-left font-medium md:pr-3`}>
+              <th scope="row" className={`${stickyCell} py-4 pr-2 text-left font-medium @3xl:pr-3`}>
                 {total.label}
               </th>
               {NUTRITION_COLUMNS.map(([k]) => (
