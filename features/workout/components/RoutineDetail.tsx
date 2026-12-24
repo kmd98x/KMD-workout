@@ -122,7 +122,7 @@ export function RoutineDetail({
       <button
         type="button"
         onClick={() => setConfirmingDelete(true)}
-        className="mx-auto mt-8 block text-[15px] font-medium text-danger"
+        className="mx-auto mt-8 block text-[15px] font-medium text-muted hover:text-ink"
       >
         Schema verwijderen
       </button>

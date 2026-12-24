@@ -166,7 +166,7 @@ export function MeasurementSheet({
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-danger"
+          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-muted hover:text-ink"
         >
           Meting verwijderen
         </button>

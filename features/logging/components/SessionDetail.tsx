@@ -77,7 +77,7 @@ export function SessionDetail({
             type="button"
             aria-label="Training verwijderen"
             onClick={() => setConfirmingDelete(true)}
-            className="rounded-[6px] p-3 text-danger cursor-pointer"
+            className="rounded-[6px] p-3 text-muted cursor-pointer hover:text-ink"
           >
             <TrashIcon />
           </button>

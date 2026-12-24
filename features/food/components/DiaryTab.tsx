@@ -204,7 +204,7 @@ function MomentSection({
                   onClick={() => onDelete(e)}
                   aria-label={`${e.productName} verwijderen`}
                   title="Verwijderen"
-                  className="flex h-10 w-9 items-center justify-center text-muted-2 hover:text-danger"
+                  className="flex h-10 w-9 items-center justify-center text-muted-2 hover:text-ink"
                 >
                   <Trash2 className="h-4 w-4" strokeWidth={1.6} />
                 </button>

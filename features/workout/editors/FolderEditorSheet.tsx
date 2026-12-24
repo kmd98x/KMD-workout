@@ -105,7 +105,7 @@ export function FolderEditorSheet({
         <button
           type="button"
           onClick={() => setConfirmingDelete(true)}
-          className="mx-auto mt-4.5 block text-[15px] font-medium text-danger"
+          className="mx-auto mt-4.5 block text-[15px] font-medium text-muted hover:text-ink"
         >
           Map verwijderen
         </button>
