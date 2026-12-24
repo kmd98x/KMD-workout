@@ -34,6 +34,7 @@ export function DiaryTab({
   onDayChange: (d: string) => void;
 }) {
   const entries = useQuery(api.food.getDay, { date: day });
+  const limits = useQuery(api.food.getLimits);
   const deleteEntry = useMutation(api.food.deleteEntry);
   const { push } = useSheet();
   const [pendingDelete, setPendingDelete] = useState<Doc<"foodEntries"> | null>(
@@ -108,7 +109,8 @@ export function DiaryTab({
                   const rows = entries.filter((e) => e.moment === m);
                   return { key: m, title: MOMENT_LABEL[m], values: sumNutrients(rows), quiet: rows.length === 0 };
                 })}
-                total={{ label: "Totaal", values: sumNutrients(entries) }}
+                // Above the daily limit: red, as in the Overzicht tab.
+                total={{ label: "Totaal", values: sumNutrients(entries), limits }}
               />
             </div>
             <button

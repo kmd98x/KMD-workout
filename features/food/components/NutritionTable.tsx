@@ -59,7 +59,9 @@ export function NutritionTable({
 }: {
   firstLabel: string;
   rows: NutritionTableRow[];
-  total?: { label: string; values: Nutrients };
+  /** The totals row. With `limits`, a value above its daily limit is red
+   * (same rule as the Overzicht tab). */
+  total?: { label: string; values: Nutrients; limits?: Nutrients };
   /** No actions here, but keep their room on a laptop, so the columns line
    * up with the tables above that do have the pencil and the bin. */
   alignWithActions?: boolean;
@@ -184,7 +186,12 @@ export function NutritionTable({
                 {total.label}
               </th>
               {NUTRITION_COLUMNS.map(([k]) => (
-                <td key={k} className={`${num} py-4 font-medium`}>
+                <td
+                  key={k}
+                  className={`${num} py-4 font-medium ${
+                    total.limits && total.values[k] > total.limits[k] ? "text-danger" : ""
+                  }`}
+                >
                   {formatNutrient(total.values[k])}
                 </td>
               ))}
