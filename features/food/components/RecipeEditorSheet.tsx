@@ -240,7 +240,7 @@ export function RecipeEditorSheet({
                     setItems((list) => list.filter((x) => x.key !== it.key))
                   }
                   aria-label={`${it.productName} uit recept halen`}
-                  className="flex h-10 w-10 items-center justify-center text-muted-2 hover:text-danger"
+                  className="flex h-10 w-10 items-center justify-center text-muted-2 hover:text-ink"
                 >
                   <X className="h-4.5 w-4.5" strokeWidth={2.2} />
                 </button>
@@ -278,7 +278,7 @@ export function RecipeEditorSheet({
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-danger"
+          className="mx-auto mt-5 mb-1 block text-[15px] font-medium text-muted hover:text-ink"
         >
           Recept verwijderen
         </button>

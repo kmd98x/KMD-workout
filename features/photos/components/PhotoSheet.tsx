@@ -95,7 +95,7 @@ export function PhotoSheet({ photo, photoKey, vault }: { photo: Photo; photoKey:
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="flex items-center gap-2 py-2 text-[14px] text-muted hover:text-danger"
+            className="flex items-center gap-2 py-2 text-[14px] text-muted hover:text-ink"
           >
             <Trash2 className="h-4 w-4" strokeWidth={1.6} aria-hidden />
             Foto verwijderen

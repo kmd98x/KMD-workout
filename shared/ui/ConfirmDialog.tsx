@@ -47,9 +47,9 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`cursor-pointer rounded-[6px] px-4.5 py-2.75 text-sm font-medium text-bg ${
-              danger ? "bg-danger" : "bg-beige"
-            }`}
+            // Champagne for deleting too, like every other button (Martina
+            // chose this over the pink; the word already says what happens).
+            className="cursor-pointer rounded-[6px] bg-beige px-4.5 py-2.75 text-sm font-semibold text-bg"
           >
             {confirmLabel ?? (danger ? "Verwijderen" : "OK")}
           </button>
