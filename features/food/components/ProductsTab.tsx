@@ -9,6 +9,7 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import { NutritionTable } from "./NutritionTable";
 import { ImportSheet } from "./ImportSheet";
 import { ProductEditorSheet } from "./ProductEditorSheet";
+import { searchByName } from "../lib/search";
 
 const PAGE = 100;
 
@@ -20,7 +21,7 @@ export function ProductsTab() {
 
   const q = query.trim().toLowerCase();
   const matches = useMemo(
-    () => (products ?? []).filter((p) => !q || p.nameLower.includes(q)),
+    () => searchByName(products ?? [], (p) => p.name, q),
     [products, q]
   );
 

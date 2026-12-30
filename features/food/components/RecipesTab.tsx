@@ -10,6 +10,7 @@ import { divideNutrients, savedRecipeTotals } from "../lib/recipes";
 import { NutritionTable } from "./NutritionTable";
 import { RecipeAddSheet } from "./RecipeAddSheet";
 import { RecipeEditorSheet } from "./RecipeEditorSheet";
+import { searchByName } from "../lib/search";
 
 export function RecipesTab({ day }: { day: string }) {
   const recipes = useQuery(api.food.listRecipes);
@@ -17,7 +18,7 @@ export function RecipesTab({ day }: { day: string }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const matches = useMemo(
-    () => (recipes ?? []).filter((r) => !q || r.nameLower.includes(q)),
+    () => searchByName(recipes ?? [], (r) => r.name, q),
     [recipes, q]
   );
 
