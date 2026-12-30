@@ -10,6 +10,7 @@ import { useSheet } from "@/shared/ui/SheetHost";
 import type { Nutrients } from "../lib/food";
 import { NutritionTable } from "./NutritionTable";
 import { ProductEditorSheet } from "./ProductEditorSheet";
+import { searchByName } from "../lib/search";
 
 export type PickedProduct = { _id: Id<"foodProducts">; name: string } & Nutrients;
 
@@ -30,12 +31,8 @@ export function ProductPickerSheet({ onPick }: { onPick: (p: PickedProduct) => v
   const matches = useMemo(() => {
     if (!products) return [];
     if (!q) return products;
-    const hits = products.filter((p) => p.nameLower.includes(q));
-    // Names that start with the query first, then the rest, both A–Z.
-    return [
-      ...hits.filter((p) => p.nameLower.startsWith(q)),
-      ...hits.filter((p) => !p.nameLower.startsWith(q)),
-    ];
+    // Every word anywhere in the name; names that start with it first.
+    return searchByName(products, (p) => p.name, q);
   }, [products, q]);
 
   function pick(p: PickedProduct) {

@@ -19,6 +19,7 @@ import { momentForNow } from "../lib/days";
 import { formatNutrient } from "./NutritionTable";
 import type { PickedProduct } from "./ProductPickerSheet";
 import { QuickEntrySheet } from "./QuickEntrySheet";
+import { searchByName } from "../lib/search";
 
 const MAX_SUGGESTIONS = 6;
 
@@ -115,11 +116,7 @@ export function QuickAddForm({ day }: { day: string }) {
   const suggestions: PickedProduct[] = useMemo(() => {
     if (!q) return (recent ?? []).slice(0, MAX_SUGGESTIONS);
     if (!products) return [];
-    const hits = products.filter((p) => p.nameLower.includes(q));
-    return [...hits.filter((p) => p.nameLower.startsWith(q)), ...hits.filter((p) => !p.nameLower.startsWith(q))].slice(
-      0,
-      MAX_SUGGESTIONS
-    );
+    return searchByName(products, (p) => p.name, q).slice(0, MAX_SUGGESTIONS);
   }, [q, products, recent]);
   // The last option: type something new, fill it in yourself.
   const showTypeOwn = q.length > 0 && !suggestions.some((p) => p.name.toLowerCase() === q);
