@@ -17,8 +17,10 @@ export type StrengthWorkoutDraft = {
 };
 
 /** A workout with no activity for this long stops by itself (Martina:
- * "als ik vergeet een workout te stoppen … na 15 min automatisch stopt"). */
-export const IDLE_LIMIT_MS = 15 * 60 * 1000;
+ * "als ik vergeet een workout te stoppen … automatisch stopt"; first 15
+ * min, since 30 dec 2026 25 min because 15 was too soon). */
+export const IDLE_LIMIT_MIN = 25;
+export const IDLE_LIMIT_MS = IDLE_LIMIT_MIN * 60 * 1000;
 
 /** When the workout was last used. Drafts saved before this was tracked
  * get at most an hour after the start, so a forgotten workout doesn't
