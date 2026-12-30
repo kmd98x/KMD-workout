@@ -6,6 +6,7 @@ import {
   scaleNutrients,
   type Nutrients,
 } from "../features/food/lib/food";
+import { fold, searchWords } from "../features/food/lib/search";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx } from "./_generated/server";
 import { foodGroup, foodMoment, nutrientFields } from "./lib/foodValidators";
@@ -543,23 +544,46 @@ export const importLegacyBatch = mutation({
 // ---------------------------------------------------------------- search
 
 const SEARCH_CAP = 200;
+/** Recent entries looked through word by word (about a year of eating). */
+const SEARCH_SCAN = 4000;
 
-/** Every past diary entry whose product name matches the search words
- * (e.g. "bami"), newest first. Uses the full-text index, so it searches the
- * whole diary rather than only recent days. */
+/** Every past diary entry whose product name holds all the search words,
+ * in any order and also inside a longer word ("jumbo tijger" finds
+ * "Jumbo Boerentijger"), newest first. Looks through the recent entries
+ * word by word, and through older ones with the full-text index. */
 export const searchEntries = query({
   args: { text: v.string(), moment: v.optional(foodMoment) },
   handler: async (ctx, { text, moment }) => {
     const userId = await getAuthUserId(ctx);
     const q = text.trim();
     if (!userId || q.length < 2) return [];
-    const hits = await ctx.db
+    const words = searchWords(q);
+    const matches = (e: Doc<"foodEntries">) => {
+      const name = fold(e.productName);
+      return words.every((w) => name.includes(w));
+    };
+
+    const recent = await ctx.db
       .query("foodEntries")
-      .withSearchIndex("search_productName", (s) => s.search("productName", q).eq("userId", userId))
-      .take(SEARCH_CAP);
-    return hits
+      .withIndex("by_user_date", (s) => s.eq("userId", userId))
+      .order("desc")
+      .take(SEARCH_SCAN);
+    const found = new Map<Id<"foodEntries">, Doc<"foodEntries">>();
+    for (const e of recent) if (matches(e)) found.set(e._id, e);
+
+    // Older than the scan: whole words through the full-text index.
+    if (recent.length === SEARCH_SCAN) {
+      const indexed = await ctx.db
+        .query("foodEntries")
+        .withSearchIndex("search_productName", (s) => s.search("productName", q).eq("userId", userId))
+        .take(SEARCH_CAP);
+      for (const e of indexed) if (matches(e)) found.set(e._id, e);
+    }
+
+    return [...found.values()]
       .filter((e) => !moment || e.moment === moment)
-      .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1));
+      .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1))
+      .slice(0, SEARCH_CAP);
   },
 });
 
