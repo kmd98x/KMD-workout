@@ -14,7 +14,13 @@ export type StrengthWorkoutDraft = {
   notes: string;
   /** Last time something was typed, ticked or tapped in the workout. */
   lastActiveTs?: number;
+  /** Set when this continues a saved session ("Verder met training"). */
+  resume?: ResumeOf;
 };
+
+/** The saved session a workout continues: its id, its real start and the
+ * warm-up of its first part. */
+export type ResumeOf = { sessionId: Id<"sessions">; ts: number; warmupSec?: number };
 
 /** A workout with no activity for this long stops by itself (Martina:
  * "als ik vergeet een workout te stoppen … automatisch stopt"; first 15

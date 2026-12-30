@@ -85,6 +85,10 @@ export default defineSchema({
     routineId: v.optional(v.id("routines")),
     routineName: v.optional(v.string()),
     exercises: v.optional(v.array(loggedExercise)),
+    // A workout that stopped by itself after a while without activity keeps
+    // what wasn't ticked yet here (in workout order, empty rows included),
+    // so "Verder met training" can pick it up. Not counted in any stats.
+    unfinished: v.optional(v.array(loggedExercise)),
     cardioType: v.optional(v.string()),
     duration: v.optional(v.number()),
     intensity: v.optional(v.string()),

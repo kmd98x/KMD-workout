@@ -21,7 +21,7 @@ export function WorkoutDraftRestorer() {
     const draft = loadWorkoutDraft();
     if (!draft) return;
     const lastActive = lastActivityOf(draft);
-    // A workout that was left alone for 15+ minutes stops itself right away
+    // A workout left alone for IDLE_LIMIT_MIN+ minutes stops itself right away
     // (see ActiveStrengthScreen); keep it as the small bar meanwhile instead
     // of opening the full screen.
     const idle = Date.now() - lastActive >= IDLE_LIMIT_MS;
@@ -34,6 +34,7 @@ export function WorkoutDraftRestorer() {
         initialExercises={draft.exercises}
         initialNotes={draft.notes}
         initialLastActiveTs={lastActive}
+        resume={draft.resume}
       />,
       { minimized: idle }
     );

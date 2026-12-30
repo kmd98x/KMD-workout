@@ -19,6 +19,9 @@ import { useVolumeOptions } from "../lib/useVolumeOptions";
 import { BackBar } from "@/shared/ui/BackBar";
 import { exerciseNumbers } from "@/shared/lib/exerciseNumber";
 import { ExerciseNumber } from "@/shared/ui/ExerciseNumber";
+import { useActiveWorkout } from "../context/ActiveWorkoutContext";
+import { hasUnfinished, mergeUnfinished, unfinishedSetCount } from "../lib/unfinished";
+import { ActiveStrengthScreen } from "./ActiveStrengthScreen";
 
 export function SessionDetail({
   preloaded,
@@ -31,6 +34,7 @@ export function SessionDetail({
   const deleteSession = useMutation(api.logging.deleteSession);
   const router = useRouter();
   const { push } = useSheet();
+  const { start, isActive } = useActiveWorkout();
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
@@ -57,6 +61,26 @@ export function SessionDetail({
     session.type === "strength"
       ? computeSessionVolume(session.exercises ?? [], volumeOptions.at(session.ts))
       : 0;
+
+  // Stopped by itself with sets still to do: pick it up again, with the
+  // clock going on from the time already trained.
+  const canContinue = session.type === "strength" && hasUnfinished(session.unfinished);
+  function continueWorkout() {
+    if (!session || session.type !== "strength") return;
+    const startTs = Date.now() - session.durationSec * 1000;
+    start(
+      { title, startTs },
+      <ActiveStrengthScreen
+        routineId={session.routineId}
+        routineName={session.routineName}
+        startTs={startTs}
+        initialExercises={mergeUnfinished(session.exercises ?? [], session.unfinished)}
+        initialNotes={session.notes}
+        initialLastActiveTs={Date.now()}
+        resume={{ sessionId: session._id, ts: session.ts, warmupSec: session.warmupSec }}
+      />
+    );
+  }
 
   return (
     <div className="pt-2">
@@ -89,6 +113,24 @@ export function SessionDetail({
         {session.durationSec ? ` · ${formatDuration(session.durationSec)}` : ""}
         {volume > 0 ? ` · ${Math.round(volume * 10) / 10} kg volume` : ""}
       </div>
+
+      {canContinue && (
+        <div className="mb-7 rounded-card bg-surface px-4.5 pt-4 pb-4.5">
+          <p className="text-[14px] leading-relaxed text-muted">
+            Vanzelf gestopt. Nog niet afgevinkt: {unfinishedSetCount(session.unfinished)}{" "}
+            {unfinishedSetCount(session.unfinished) === 1 ? "set" : "sets"}. Je tijd telt door vanaf{" "}
+            {formatDuration(session.durationSec)}.
+          </p>
+          <button
+            type="button"
+            onClick={continueWorkout}
+            disabled={isActive}
+            className="mt-3.5 w-full rounded-[6px] bg-beige py-3.5 text-[15px] font-medium text-bg disabled:opacity-50"
+          >
+            {isActive ? "Er loopt al een training" : "Verder met training"}
+          </button>
+        </div>
+      )}
 
       {session.warmupSec !== undefined && session.warmupSec < session.durationSec && (
         <TimeSplit
