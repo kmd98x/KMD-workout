@@ -15,9 +15,16 @@ import { SetBlock, type DraftExercise, type DraftSet } from "@/shared/ui/SetBloc
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { useActiveWorkout } from "../context/ActiveWorkoutContext";
-import { IDLE_LIMIT_MIN, IDLE_LIMIT_MS, clearWorkoutDraft, saveWorkoutDraft } from "../lib/workoutDraft";
+import {
+  IDLE_LIMIT_MIN,
+  IDLE_LIMIT_MS,
+  clearWorkoutDraft,
+  saveWorkoutDraft,
+  type ResumeOf,
+} from "../lib/workoutDraft";
 import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
 import { warmupSecOf, withoutTickTimes } from "../lib/warmup";
+import { splitDone } from "../lib/unfinished";
 import { WorkoutClock } from "./WorkoutClock";
 import { WorkoutSummaryScreen } from "./WorkoutSummaryScreen";
 import { computeSessionVolume } from "@/shared/lib/volume";
@@ -45,8 +52,13 @@ export function ActiveStrengthScreen({
   routineName,
   startTs,
   initialLastActiveTs,
+  resume,
 }: {
   initialExercises: DraftExercise[];
+  /** "Verder met training": this continues a saved session that stopped by
+   * itself. Finishing updates that session, and its time adds up (startTs
+   * is then set back by the time already trained). */
+  resume?: ResumeOf;
   /** Last activity of a restored draft; a fresh workout starts "active now". */
   initialLastActiveTs?: number;
   /** Prefills the notes field when resuming a workout draft restored from
@@ -64,6 +76,7 @@ export function ActiveStrengthScreen({
   const { isAuthenticated } = useConvexAuth();
   const finishStrengthSession = useMutation(api.logging.finishStrengthSession);
   const updateSessionNotes = useMutation(api.logging.updateSessionNotes);
+  const updateStrengthSession = useMutation(api.logging.updateStrengthSession);
   const customExercises = useQuery(api.exercises.listCustomExercises) ?? [];
   const volumeOptions = useVolumeOptions();
 
@@ -83,6 +96,7 @@ export function ActiveStrengthScreen({
   // silently wipe unsaved sets — only in-memory React state did before.
   // Last time anything happened in this workout (typing, ticking a set,
   // tapping). After IDLE_LIMIT_MS without activity the workout stops itself.
+  // (A continued workout passes "now": its startTs lies in the past.)
   const lastActive = useRef(initialLastActiveTs ?? startTs);
   const snapshot = useRef<string | null>(null);
   useEffect(() => {
@@ -100,8 +114,9 @@ export function ActiveStrengthScreen({
       exercises,
       notes,
       lastActiveTs: lastActive.current,
+      resume,
     });
-  }, [phase, routineId, routineName, startTs, exercises, notes]);
+  }, [phase, routineId, routineName, startTs, exercises, notes, resume]);
 
   // Taps and scrolls in the workout count as activity too (stored at most
   // every 30 s).
@@ -110,32 +125,45 @@ export function ActiveStrengthScreen({
     if (now - lastActive.current < 30_000) return;
     lastActive.current = now;
     if (phase === "log") {
-      saveWorkoutDraft({ kind: "strength", routineId, routineName, startTs, exercises, notes, lastActiveTs: now });
+      saveWorkoutDraft({ kind: "strength", routineId, routineName, startTs, exercises, notes, lastActiveTs: now, resume });
     }
   }
 
-  // Forgotten workout: stop it after IDLE_LIMIT_MIN minutes without activity. Checked
-  // sets are saved with the time up to the last activity; nothing checked
-  // means nothing is saved.
+  // Forgotten workout: stop it after IDLE_LIMIT_MIN minutes without
+  // activity. Ticked sets are saved with the time up to the last activity,
+  // and the rest is kept with the session for "Verder met training".
+  // Nothing ticked means nothing is saved.
   const autoStopping = useRef(false);
   const autoStop = useCallback(async () => {
     if (autoStopping.current) return;
     autoStopping.current = true;
-    const done = exercises
-      .map((ex) => ({ ...ex, sets: ex.sets.filter((s) => s.done && hasValue(s)) }))
-      .filter((ex) => ex.sets.length > 0);
+    const { done, open } = splitDone(exercises);
+    const durationSec = Math.max(60, (lastActive.current - startTs) / 1000);
     try {
       if (done.length > 0) {
-        const id = await finishStrengthSession({
-          routineId,
-          routineName,
-          exercises: withoutTickTimes(done),
-          durationSec: Math.max(60, (lastActive.current - startTs) / 1000),
-          warmupSec: warmupSecOf(exercises, startTs, lastActive.current),
-          ts: startTs,
-        });
-        if (notes.trim()) await updateSessionNotes({ id, notes });
-        notify(`Je training is vanzelf afgerond na ${IDLE_LIMIT_MIN} minuten zonder activiteit. Je afgevinkte sets zijn opgeslagen.`);
+        if (resume) {
+          await updateStrengthSession({
+            id: resume.sessionId,
+            exercises: withoutTickTimes(done),
+            unfinished: withoutTickTimes(open),
+            durationSec,
+            notes,
+          });
+        } else {
+          const id = await finishStrengthSession({
+            routineId,
+            routineName,
+            exercises: withoutTickTimes(done),
+            unfinished: withoutTickTimes(open),
+            durationSec,
+            warmupSec: warmupSecOf(exercises, startTs, lastActive.current),
+            ts: startTs,
+          });
+          if (notes.trim()) await updateSessionNotes({ id, notes });
+        }
+        notify(
+          `Je training is vanzelf afgerond na ${IDLE_LIMIT_MIN} minuten zonder activiteit. Je afgevinkte sets zijn opgeslagen. Ga je verder? Open de training bij Prestaties en tik op Verder met training.`
+        );
       } else {
         notify(`Je training is vanzelf gestopt na ${IDLE_LIMIT_MIN} minuten zonder activiteit. Er was niets afgevinkt, dus er is niets opgeslagen.`);
       }
@@ -146,7 +174,19 @@ export function ActiveStrengthScreen({
       // again at the next check.
       autoStopping.current = false;
     }
-  }, [exercises, finishStrengthSession, routineId, routineName, startTs, notes, updateSessionNotes, notify, end]);
+  }, [
+    exercises,
+    finishStrengthSession,
+    updateStrengthSession,
+    routineId,
+    routineName,
+    startTs,
+    notes,
+    updateSessionNotes,
+    notify,
+    end,
+    resume,
+  ]);
 
   useEffect(() => {
     if (phase !== "log" || finishing || !isAuthenticated) return;
@@ -197,16 +237,29 @@ export function ActiveStrengthScreen({
     const durationSec = (endTs - startTs) / 1000;
     // From the whole list (unticked rows included), so the warm-up block is
     // the same one the clock at the top used.
-    const warmupSec = warmupSecOf(current, startTs, endTs);
+    // A continued workout keeps the warm-up of its first part.
+    const warmupSec = resume ? resume.warmupSec : warmupSecOf(current, startTs, endTs);
     setFinishing(true);
-    const id = await finishStrengthSession({
-      routineId,
-      routineName,
-      exercises: withoutTickTimes(cleaned),
-      durationSec,
-      warmupSec,
-      ts: startTs,
-    });
+    let id: Id<"sessions">;
+    if (resume) {
+      await updateStrengthSession({
+        id: resume.sessionId,
+        exercises: withoutTickTimes(cleaned),
+        unfinished: [],
+        durationSec,
+        notes,
+      });
+      id = resume.sessionId;
+    } else {
+      id = await finishStrengthSession({
+        routineId,
+        routineName,
+        exercises: withoutTickTimes(cleaned),
+        durationSec,
+        warmupSec,
+        ts: startTs,
+      });
+    }
     clearWorkoutDraft();
     setExercises(cleaned);
     setFinishedDurationSec(durationSec);
@@ -257,7 +310,7 @@ export function ActiveStrengthScreen({
       <WorkoutSummaryScreen
         sessionId={sessionId}
         title={routineName ?? "Training"}
-        startTs={startTs}
+        startTs={resume?.ts ?? startTs}
         durationSec={finishedDurationSec}
         warmupSec={finishedWarmupSec}
         volume={volume}
@@ -321,6 +374,7 @@ export function ActiveStrengthScreen({
           key={i}
           number={numbers[i]}
           exercise={ex}
+          skipSessionId={resume?.sessionId}
           onChange={(next) => updateExercise(i, next)}
           onRemove={() => removeExercise(i)}
           onOpenDetail={() =>
@@ -356,12 +410,15 @@ export function ActiveStrengthScreen({
 function LoggingSetBlock({
   number,
   exercise,
+  skipSessionId,
   onChange,
   onRemove,
   onOpenDetail,
 }: {
   number: number | null;
   exercise: DraftExercise;
+  /** When continuing a saved workout: "last time" is the one before it. */
+  skipSessionId?: Id<"sessions">;
   onChange: (next: DraftExercise) => void;
   onRemove: () => void;
   onOpenDetail: () => void;
@@ -373,7 +430,7 @@ function LoggingSetBlock({
     ? undefined
     : history === undefined
       ? undefined
-      : (history.matches[0]?.sets ?? null);
+      : (history.matches.find((m) => m.sessionId !== skipSessionId)?.sets ?? null);
 
   return (
     <SetBlock

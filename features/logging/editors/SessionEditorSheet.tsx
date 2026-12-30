@@ -16,6 +16,7 @@ import { intensityLabel, INTENSITIES } from "../lib/intensity";
 import { FULL_HEIGHT_SHEET } from "@/shared/ui/Sheet";
 import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
 import { exerciseNumbers } from "@/shared/lib/exerciseNumber";
+import { hasUnfinished, mergeUnfinished, splitDone } from "../lib/unfinished";
 
 
 function hasValue(s: DraftSet): boolean {
@@ -31,11 +32,11 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
   const updateStrengthSession = useMutation(api.logging.updateStrengthSession);
   const updateCardioSession = useMutation(api.logging.updateCardioSession);
 
+  // A workout that stopped by itself also shows what wasn't ticked yet;
+  // ticked sets count, the rest stays "nog te doen" (lib/unfinished).
+  const withOpen = hasUnfinished(session.unfinished);
   const [exercises, setExercises] = useState<DraftExercise[]>(() =>
-    (session.exercises ?? []).map((ex) => ({
-      ...ex,
-      sets: ex.sets.map((s) => ({ ...s })),
-    }))
+    mergeUnfinished(session.exercises ?? [], session.unfinished)
   );
   const [cardioType, setCardioType] = useState(session.cardioType ?? CARDIO[0]);
   const [duration, setDuration] = useState(String(session.duration ?? ""));
@@ -68,14 +69,23 @@ export function SessionEditorSheet({ session }: { session: Doc<"sessions"> }) {
     setSaving(true);
     try {
       if (session.type === "strength") {
-        const cleaned = exercises
-          .map((ex) => ({ ...ex, sets: ex.sets.filter(hasValue) }))
-          .filter((ex) => ex.sets.length > 0);
-        if (cleaned.length === 0) {
-          setAlert("Voeg minstens één set toe.");
-          return;
+        if (withOpen) {
+          const { done, open } = splitDone(exercises);
+          if (done.length === 0) {
+            setAlert("Vink minstens één set af.");
+            return;
+          }
+          await updateStrengthSession({ id: session._id, exercises: done, unfinished: open, notes });
+        } else {
+          const cleaned = exercises
+            .map((ex) => ({ ...ex, sets: ex.sets.filter(hasValue) }))
+            .filter((ex) => ex.sets.length > 0);
+          if (cleaned.length === 0) {
+            setAlert("Voeg minstens één set toe.");
+            return;
+          }
+          await updateStrengthSession({ id: session._id, exercises: cleaned, notes });
         }
-        await updateStrengthSession({ id: session._id, exercises: cleaned, notes });
       } else {
         await updateCardioSession({
           id: session._id,

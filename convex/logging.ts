@@ -41,6 +41,22 @@ function stripEmpty(exercises: Infer<typeof loggedExercise>[]) {
     .filter((ex) => ex.sets.length > 0);
 }
 
+const UNFINISHED_EXERCISE_CAP = 60;
+const UNFINISHED_SET_CAP = 60;
+
+/** The not-yet-ticked part of a workout as it is stored: every exercise in
+ * workout order (also ones with nothing left, so the order can be rebuilt),
+ * or undefined when nothing is left to do. */
+function keepUnfinished(exercises: Infer<typeof loggedExercise>[] | undefined) {
+  if (!exercises) return undefined;
+  const list = exercises.slice(0, UNFINISHED_EXERCISE_CAP).map((ex) => ({
+    ...ex,
+    sets: ex.sets.slice(0, UNFINISHED_SET_CAP).map((s) => ({ ...s, done: false })),
+    notes: ex.notes?.trim() || undefined,
+  }));
+  return list.some((ex) => ex.sets.length > 0) ? list : undefined;
+}
+
 /** Upserts this user's `userStats` counter row. Called once per saved
  * session so `getTotalSessionsCount` never has to scan the sessions table. */
 async function incrementSessionCount(ctx: MutationCtx, userId: Id<"users">) {
@@ -65,8 +81,10 @@ export const finishStrengthSession = mutation({
     warmupSec: v.optional(v.number()),
     notes: v.optional(v.string()),
     ts: v.number(),
+    /** What wasn't ticked yet, when the workout stopped by itself. */
+    unfinished: v.optional(v.array(loggedExercise)),
   },
-  handler: async (ctx, { routineId, routineName, exercises, durationSec, warmupSec, notes, ts }) => {
+  handler: async (ctx, { routineId, routineName, exercises, durationSec, warmupSec, notes, ts, unfinished }) => {
     const userId = await requireUserId(ctx);
     const cleaned = stripEmpty(exercises);
     if (cleaned.length === 0) throw new Error("Nothing to save.");
@@ -82,6 +100,7 @@ export const finishStrengthSession = mutation({
       routineId,
       routineName,
       exercises: cleaned,
+      unfinished: keepUnfinished(unfinished),
     });
     await incrementSessionCount(ctx, userId);
     return id;
@@ -133,15 +152,26 @@ export const updateStrengthSession = mutation({
     id: v.id("sessions"),
     exercises: v.array(loggedExercise),
     notes: v.optional(v.string()),
+    /** Given: replaces what is still to do (empty = all done). */
+    unfinished: v.optional(v.array(loggedExercise)),
+    /** Given: the new total training time, after "Verder met training". */
+    durationSec: v.optional(v.number()),
   },
-  handler: async (ctx, { id, exercises, notes }) => {
+  handler: async (ctx, { id, exercises, notes, unfinished, durationSec }) => {
     const userId = await requireUserId(ctx);
     const session = await ctx.db.get(id);
     if (!session || session.userId !== userId) throw new Error("Session not found");
     if (session.type !== "strength") throw new Error("Not a strength session");
     const cleaned = stripEmpty(exercises);
     if (cleaned.length === 0) throw new Error("Workout needs at least one set.");
-    await ctx.db.patch(id, { exercises: cleaned, notes: notes?.trim() || undefined });
+    const patch: Partial<typeof session> = { exercises: cleaned, notes: notes?.trim() || undefined };
+    if (unfinished !== undefined) patch.unfinished = keepUnfinished(unfinished);
+    if (durationSec !== undefined) {
+      if (!(durationSec > 0) || durationSec > 24 * 3600) throw new Error("Ongeldige duur.");
+      patch.durationSec = durationSec;
+      if (session.warmupSec !== undefined && session.warmupSec >= durationSec) patch.warmupSec = undefined;
+    }
+    await ctx.db.patch(id, patch);
   },
 });
 
