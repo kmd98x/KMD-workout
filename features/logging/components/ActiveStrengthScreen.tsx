@@ -15,7 +15,7 @@ import { SetBlock, type DraftExercise, type DraftSet } from "@/shared/ui/SetBloc
 import { SheetHeader } from "@/shared/ui/SheetHeader";
 import { useSheet } from "@/shared/ui/SheetHost";
 import { useActiveWorkout } from "../context/ActiveWorkoutContext";
-import { IDLE_LIMIT_MS, clearWorkoutDraft, saveWorkoutDraft } from "../lib/workoutDraft";
+import { IDLE_LIMIT_MIN, IDLE_LIMIT_MS, clearWorkoutDraft, saveWorkoutDraft } from "../lib/workoutDraft";
 import { blankSet, timedByDefault } from "@/features/exercises/library/timed";
 import { warmupSecOf, withoutTickTimes } from "../lib/warmup";
 import { WorkoutClock } from "./WorkoutClock";
@@ -114,7 +114,7 @@ export function ActiveStrengthScreen({
     }
   }
 
-  // Forgotten workout: stop it after 15 minutes without activity. Checked
+  // Forgotten workout: stop it after IDLE_LIMIT_MIN minutes without activity. Checked
   // sets are saved with the time up to the last activity; nothing checked
   // means nothing is saved.
   const autoStopping = useRef(false);
@@ -135,9 +135,9 @@ export function ActiveStrengthScreen({
           ts: startTs,
         });
         if (notes.trim()) await updateSessionNotes({ id, notes });
-        notify("Je training is vanzelf afgerond na 15 minuten zonder activiteit. Je afgevinkte sets zijn opgeslagen.");
+        notify(`Je training is vanzelf afgerond na ${IDLE_LIMIT_MIN} minuten zonder activiteit. Je afgevinkte sets zijn opgeslagen.`);
       } else {
-        notify("Je training is vanzelf gestopt na 15 minuten zonder activiteit. Er was niets afgevinkt, dus er is niets opgeslagen.");
+        notify(`Je training is vanzelf gestopt na ${IDLE_LIMIT_MIN} minuten zonder activiteit. Er was niets afgevinkt, dus er is niets opgeslagen.`);
       }
       clearWorkoutDraft();
       end();
