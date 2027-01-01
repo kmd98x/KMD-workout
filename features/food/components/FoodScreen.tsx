@@ -54,7 +54,8 @@ export function FoodScreen() {
         </button>
       </AppHeader>
 
-      <div className="mb-9">
+      {/* From tablet width up the tabs stay pinned at the top while scrolling. */}
+      <div className="mb-9 md:sticky md:top-0 md:z-20 md:bg-page md:pt-3">
         <Segmented label="Voeding" options={TABS} value={tab} onChange={setTab} />
       </div>
 
