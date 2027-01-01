@@ -3,7 +3,8 @@
 /** Quiet text tabs for switching between views of one screen: plain words
  * on a hairline, the chosen one in full ink with a line under it. The
  * row scrolls sideways when the labels don't fit, so nothing is cut off.
- * Choices inside forms keep using Chip. */
+ * From tablet width up the tabs sit in the middle. Choices inside forms
+ * keep using Chip. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -19,7 +20,7 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className={`flex overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)] [scrollbar-width:none] md:justify-start md:gap-9 ${
+      className={`flex overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)] [scrollbar-width:none] md:justify-center md:gap-9 ${
         options.length > 4 ? "justify-between gap-3" : "gap-8"
       }`}
     >
